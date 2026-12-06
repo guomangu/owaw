@@ -85,6 +85,7 @@ export interface CmsEntityType {
   draftAndPublish?: boolean;
   i18nEnabled?: boolean;
   slugField?: string | null;
+  pathPattern?: string;
   mainField?: string | null;
   listConfig?: Record<string, unknown>;
   editConfig?: Record<string, unknown>;

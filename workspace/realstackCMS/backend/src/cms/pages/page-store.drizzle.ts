@@ -13,6 +13,7 @@ const pageRow = (r: Record<string, unknown>): Page => ({
   pageKind: String(r.pageKind ?? 'static') as Page['pageKind'],
   boundEntityUid: r.boundEntityUid == null ? null : String(r.boundEntityUid),
   blocks: (r.blocks ?? []) as Page['blocks'],
+  tree: (r.tree ?? []) as Page['tree'],
   seo: (r.seo ?? {}) as Record<string, unknown>,
   status: String(r.status ?? 'draft') as Page['status'],
   locale: String(r.locale ?? 'fr'),

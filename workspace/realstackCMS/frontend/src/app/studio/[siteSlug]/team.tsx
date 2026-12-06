@@ -79,7 +79,7 @@ export default function TeamScreen() {
       </GlassSurface>
       <GlassSurface depth={2} style={styles.panel}>
         <ThemedText type="smallBold">Tokens API ({tokens.data?.items?.length ?? 0})</ThemedText>
-        <TokenCreatePanel onError={setMsg} />
+        <TokenCreatePanel onError={setMsg} onCreated={tokens.reload} />
         <TokenListPanel items={tokens.data?.items ?? []} onChanged={tokens.reload} />
       </GlassSurface>
       <AdminRolePanel />

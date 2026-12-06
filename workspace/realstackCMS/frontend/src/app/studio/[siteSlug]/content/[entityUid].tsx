@@ -37,7 +37,8 @@ export default function ContentScreen() {
   const docEditor = usePreviewEdit(slug, docs.reload);
   const entityFields = entity?.fields ?? [];
   const openedSingle = useRef<string | null>(null);
-  useEffect(() => { const doc = docs.data?.items[0]; if (entity?.kind === 'single' && doc && openedSingle.current !== doc.id) { openedSingle.current = doc.id; docEditor.open(doc, ''); } }, [entity?.kind, docs.data?.items, docEditor.open]);
+  const openDocument = docEditor.open;
+  useEffect(() => { const doc = docs.data?.items[0]; if (entity?.kind === 'single' && doc && openedSingle.current !== doc.id) { openedSingle.current = doc.id; openDocument(doc, ''); } }, [entity?.kind, docs.data?.items, openDocument]);
 
   return <ScreenShell title={`Contenus : ${entity?.displayName ?? entityUid}`}>
         <ChoiceRow options={(entities.data?.items ?? []).map((item) => `${item.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${item.displayName}`)} selected={`${entity?.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${entity?.displayName ?? entityUid}`} onSelect={(label) => { const selected = entities.data?.items.find((item) => `${item.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${item.displayName}` === label); if (selected) router.push(`/studio/${slug}/content/${selected.uid}`); }} />

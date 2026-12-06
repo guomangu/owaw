@@ -1,5 +1,6 @@
 import type { RenderedPage } from './page-renderer.js'
 import { buildSeoMeta, type SeoMeta } from '../seo/seo-meta.js'
+import { renderCanvasNodes, renderGlobalRegions } from './ssr-canvas-html.js'
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -26,6 +27,8 @@ function renderBodyHtml(rendered: RenderedPage): string {
     )
   }
   if (rendered.page) parts.push(`<h1>${escapeHtml(rendered.page.title)}</h1>`)
+  parts.push(renderGlobalRegions(rendered.globalRegions))
+  if (rendered.resolvedTree?.length) parts.push(renderCanvasNodes(rendered.resolvedTree))
   if (rendered.entity) {
     for (const [key, value] of Object.entries(rendered.entity.data ?? {})) {
       if (typeof value === 'string' && value.trim()) parts.push(`<p data-field="${escapeHtml(key)}">${escapeHtml(value)}</p>`)

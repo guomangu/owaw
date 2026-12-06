@@ -1,10 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { View } from 'react-native';
 import { ScreenShell } from '@/cms/studio/screen-shell';
 import { AsyncSection } from '@/components/async-section';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';

@@ -59,8 +59,9 @@ export function createAdminTokensRouter(deps: AdminTokensDeps): Hono {
 
   router.patch('/api/v1/admin/tokens/:tokenId', async (c) => {
     await auth.authorize(c, 'tokens:manage')
-    const patch = TokenInputSchema.partial().pick({ name: true, kind: true, description: true, scopes: true, allowedSiteIds: true }).parse(await c.req.json().catch(() => ({})))
-    await deps.tokens.update(c.req.param('tokenId'), patch)
+    const patch = TokenInputSchema.partial().pick({ name: true, kind: true, description: true, scopes: true, allowedSiteIds: true, rateLimitRpm: true, expiresAt: true }).parse(await c.req.json().catch(() => ({})))
+    const { expiresAt, ...rest } = patch
+    await deps.tokens.update(c.req.param('tokenId'), { ...rest, ...(expiresAt !== undefined ? { expiresAt: expiresAt ? new Date(expiresAt) : null } : {}) })
     return c.json({ id: c.req.param('tokenId'), updated: true })
   })
   router.post('/api/v1/admin/tokens/:tokenId/regenerate', async (c) => {

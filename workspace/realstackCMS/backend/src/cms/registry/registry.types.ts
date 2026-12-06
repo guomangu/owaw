@@ -5,6 +5,7 @@ export const FIELD_TYPES = [
   'date', 'datetime', 'email', 'url', 'slug', 'enum',
   'media', 'geo_point', 'relation', 'json', 'computed', 'component', 'blocks',
   'decimal', 'biginteger', 'time', 'password', 'color',
+  'taxonomy',
 ] as const
 export type FieldType = (typeof FIELD_TYPES)[number]
 
@@ -60,6 +61,7 @@ export interface EntityTypeDef {
   mainField?: string | null
   listConfig?: Record<string, unknown>
   editConfig?: Record<string, unknown>
+  pathPattern?: string | null
 }
 
 export interface SiteDef {

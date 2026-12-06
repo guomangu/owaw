@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, View } from 'react-native';
+import { StudioBtn } from '@/cms/studio/studio-btn';
+import { useRouter } from 'expo-router';
 import { ScreenShell } from '@/cms/studio/screen-shell';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
@@ -20,6 +20,7 @@ import type { CmsPage } from '@/cms/types';
 /** Atelier 4 — Pages, sections L1 et Design Tokens avec garde-fou WCAG AA. */
 export default function PagesScreen() {
   const theme = useTheme();
+  const router = useRouter();
   const slug = useStudioSiteSlug();
   const { data, loading, error: loadError, reload } = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listPages(slug, s), [slug]), `admin:${slug}:pages`);
   const site = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.getSite(slug, s), [slug]), `admin:${slug}:site`);
@@ -34,11 +35,12 @@ export default function PagesScreen() {
           {((data?.items ?? []) as CmsPage[]).map((page) => (
             <GlassSurface key={page.id} depth={2}>
               <ThemedText type="smallBold">{page.title}</ThemedText>
+              <StudioBtn onPress={() => router.push(`/studio/${slug}/canvas?pageId=${page.id}` as never)}><ThemedText>Éditer dans Canvas</ThemedText></StudioBtn>
               <ThemedText style={{ color: theme.textSecondary, fontSize: 13 }}>ADRESSE WEB</ThemedText>
               <ThemedText style={{ color: theme.textSecondary }}>/s/{slug}{page.path === '/' ? '' : page.path} — {STATUS_LABELS[page.status] ?? page.status}</ThemedText>
-              <Pressable accessibilityRole="button" onPress={() => removePage(page)} {...agentProps('delete-page', page.slug)} style={{ minHeight: 44, alignSelf: 'flex-start', justifyContent: 'center' }}>
+              <StudioBtn variant="danger" onPress={() => removePage(page)} {...agentProps('delete-page', page.slug)}>
                 <ThemedText style={{ color: theme.danger, fontWeight: '600' }}>Supprimer la page</ThemedText>
-              </Pressable>
+              </StudioBtn>
             </GlassSurface>
           ))}
         </AsyncSection>

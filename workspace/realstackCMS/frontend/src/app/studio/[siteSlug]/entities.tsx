@@ -12,8 +12,7 @@ import { FieldAddBubble } from '@/cms/studio/field-add-bubble';
 import { FieldConfigPanel } from '@/cms/studio/field-config-panel';
 import { EntitySettingsBubble } from '@/cms/studio/entity-settings-bubble';
 import { EntityFoldersPanel } from '@/cms/studio/entity-folders-panel';
-import type { CmsField } from '@/cms/types';
-import type { CmsEntityType } from '@/cms/types';
+import type { CmsEntityType, CmsField } from '@/cms/types';
 
 /** Atelier 1 — Entités, champs & liens (cartes L2 + bulles progressives, <= 95 lignes). */
 export default function EntitiesScreen() {
@@ -53,8 +52,8 @@ export default function EntitiesScreen() {
       {(data?.items ?? []).filter((entity) => entity.displayName.toLowerCase().includes(filter.query.toLowerCase()) && (filter.group === 'Tous' || entity.groupId === filter.group)).map((entity: CmsEntityType) => <View key={entity.uid}>
         <EntityCardEditor siteSlug={slug} entity={entity} onAddField={() => setAddingFor(entity.uid)} onRename={renameEntity} onDelete={removeEntity} onDeleteField={(fieldName) => removeField(entity, fieldName)} onEditField={(field) => setEditingField({ entity, field })} onSettings={() => setSettingsFor(entity)} onMoveField={(fieldName, offset) => { const index = entity.fields.findIndex((field) => field.name === fieldName); const next = index + offset; if (next >= 0 && next < entity.fields.length) void Promise.all([cmsAdmin.patchField(slug, entity.uid, entity.fields[index].name, { position: next }), cmsAdmin.patchField(slug, entity.uid, entity.fields[next].name, { position: index })]).then(reload); }} />
         {addingFor === entity.uid ? <FieldAddBubble siteSlug={slug} entity={entity} entities={data?.items ?? []} onDone={reload} onClose={() => setAddingFor(null)} /> : null}
-        {editingField?.entity.uid === entity.uid ? <FieldConfigPanel field={editingField.field} fields={entity.fields.map((field) => field.name)} onCancel={() => setEditingField(null)} onSave={(field) => void cmsAdmin.patchField(slug, entity.uid, field.name, field as unknown as Record<string, unknown>).then(() => { setEditingField(null); reload(); })} /> : null}
-        {settingsFor?.uid === entity.uid ? <EntitySettingsBubble siteSlug={slug} entity={entity} onClose={() => setSettingsFor(null)} onSave={(body) => void cmsAdmin.patchEntityType(slug, entity.uid, body).then(() => { setSettingsFor(null); reload(); })} /> : null}
+        {editingField?.entity.uid === entity.uid ? <FieldConfigPanel field={editingField.field} fields={entity.fields.map((field) => field.name)} onCancel={() => setEditingField(null)} onSave={async (field) => { await cmsAdmin.patchField(slug, entity.uid, field.name, field as unknown as Record<string, unknown>); setEditingField(null); reload(); }} /> : null}
+        {settingsFor?.uid === entity.uid ? <EntitySettingsBubble siteSlug={slug} entity={entity} onClose={() => setSettingsFor(null)} onSave={async (body) => { await cmsAdmin.patchEntityType(slug, entity.uid, body); setSettingsFor(null); reload(); }} /> : null}
       </View>)}
     </AsyncSection>
     <EntityCreateBubble siteSlug={slug} onCreated={reload} />

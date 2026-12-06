@@ -27,7 +27,7 @@ export default function MediaScreen() {
   const entities = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listEntityTypes(slug, s), [slug]), `admin:${slug}:entities`);
   const [focalMode, setFocalMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]); const [detail, setDetail] = useState<CmsMediaItem | null>(null);
-  const [filters, setFilters] = useState({ query: '', kind: 'Tous', folder: '' });
+  const [filters, setFilters] = useState({ query: '', kind: 'Tous', folder: '', sort: 'Nom' });
   const entityList = (entities.data?.items ?? []) as CmsEntityType[];
 
   const pick = () => {
@@ -61,7 +61,7 @@ export default function MediaScreen() {
           <ThemedText style={{ color: theme.text }}>{focalMode ? '🎯 Point focal : actif' : 'Définir le point focal'}</ThemedText>
         </Pressable>
       </View>
-      <MediaLibraryToolbar siteSlug={slug} selected={selected} onFilter={(query, kind, folder) => setFilters({ query, kind, folder })} onBulkDone={() => { setSelected([]); media.reload(); }} />
+      <MediaLibraryToolbar siteSlug={slug} selected={selected} onFilter={(query, kind, folder, sort) => setFilters({ query, kind, folder, sort })} onBulkDone={() => { setSelected([]); media.reload(); }} />
       {entityList.length > 0 ? (
         <GlassSurface depth={2} style={styles.bridge}>
           <ThemedText type="smallBold">Accès rapide aux fiches de contenu</ThemedText>
@@ -76,12 +76,12 @@ export default function MediaScreen() {
       ) : null}
       <AsyncSection loading={media.loading} error={media.error} isEmpty={!media.data || media.data.items.length === 0} loadingLabel="Chargement des médias…" emptyTitle="Aucun média" emptyDescription="Importez une image ou un PDF pour l’utiliser dans vos fiches." onRetry={media.reload}>
         <View style={styles.grid}>
-          {(media.data?.items ?? []).filter((item) => item.filename.toLowerCase().includes(filters.query.toLowerCase()) && (filters.kind === 'Tous' || (filters.kind === 'Images' ? item.mimeType.startsWith('image/') : !item.mimeType.startsWith('image/'))) && (!filters.folder || item.folderId === filters.folder)).map((item: CmsMediaItem) => (
+          {[...(media.data?.items ?? [])].filter((item) => item.filename.toLowerCase().includes(filters.query.toLowerCase()) && (filters.kind === 'Tous' || (filters.kind === 'Images' ? item.mimeType.startsWith('image/') : !item.mimeType.startsWith('image/'))) && (!filters.folder || item.folderId === filters.folder)).sort((a, b) => filters.sort === 'Nom' ? a.filename.localeCompare(b.filename) : b.id.localeCompare(a.id)).map((item: CmsMediaItem) => (
             <MediaCard key={item.id} siteSlug={slug} item={item} focalMode={focalMode} selected={selected.includes(item.id)} onToggle={() => setSelected((ids) => ids.includes(item.id) ? ids.filter((id) => id !== item.id) : [...ids, item.id])} onDetails={() => setDetail(item)} onChanged={media.reload} />
           ))}
         </View>
       </AsyncSection>
-      <MediaDetailModal siteSlug={slug} item={detail} onClose={() => setDetail(null)} onSaved={media.reload} />
+      <MediaDetailModal key={detail?.id ?? 'closed'} siteSlug={slug} item={detail} onClose={() => setDetail(null)} onSaved={media.reload} />
     </ScreenShell>
   );
 }

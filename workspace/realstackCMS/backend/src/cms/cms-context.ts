@@ -24,36 +24,31 @@ import type { MediaStore } from './media/media-repo.js'
 import type { ComponentStore } from './registry/component-store.js'
 import type { EntityGroupStore } from './admin/entity-group-store.js'
 import type { MediaFolderStore } from './media/media-folder-store.js'
-
-/** Contexte CMS complet, avec injections possibles pour les tests. */
+import type { MediaDamStore } from './media/media-dam-store.js'
+import type { WorkflowStore } from './collaboration/workflow-store.js'
+import type { RoleStore } from './auth/role-store.js'
+import type { EndUserStore } from './auth/end-user-store.js'
+import type { CanvasStore } from './canvas/canvas-store.js'
 export interface CmsContext {
-  sites: SiteStore
-  entities: EntityStore
-  fields: FieldStore
-  registry: SchemaRegistry
+  sites: SiteStore; entities: EntityStore
+  fields: FieldStore; registry: SchemaRegistry
   schemaService: SchemaService
   docStore: DocumentStore
   documents: ReturnType<typeof createDocumentService>
   tagCache: TagCache
   authorizer: Authorizer
-  cards: CardStore
-  views: ViewStore
-  pages: PageStore
-  aliases: AliasStore
-  tokens: TokenStore
-  snapshots: SnapshotStore
-  audit: AuditStore
-  media: MediaStore
-  domains: DomainStore
-  events: EventBus
-  webhooks: WebhookStore
-  expo: ExpoStore
-  users: AuthStore
-  components: ComponentStore
-  entityGroups: EntityGroupStore
-  mediaFolders: MediaFolderStore
+  cards: CardStore; views: ViewStore
+  pages: PageStore; aliases: AliasStore
+  tokens: TokenStore; snapshots: SnapshotStore
+  audit: AuditStore; media: MediaStore
+  domains: DomainStore; events: EventBus
+  webhooks: WebhookStore; expo: ExpoStore
+  users: AuthStore; endUsers: EndUserStore
+  components: ComponentStore; entityGroups: EntityGroupStore
+  mediaFolders: MediaFolderStore; mediaDam: MediaDamStore
+  workflows: WorkflowStore; roles: RoleStore
+  canvas: CanvasStore
 }
-
 /** Construit le contexte CMS par d\u00e9faut (Drizzle/Postgres) avec surcharges de test possibles. */
 export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContext {
   const d = createDefaultStores()
@@ -68,6 +63,11 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
   const components = overrides.components ?? d.components
   const entityGroups = overrides.entityGroups ?? d.entityGroups
   const mediaFolders = overrides.mediaFolders ?? d.mediaFolders
+  const mediaDam = overrides.mediaDam ?? d.mediaDam
+  const workflows = overrides.workflows ?? d.workflows
+  const roles = overrides.roles ?? d.roles
+  const endUsers = overrides.endUsers ?? d.endUsers
+  const canvas = overrides.canvas ?? d.canvas
   const documentDeps: DocumentServiceDeps = { store: docStore, registry, tagCache, aliases: d.aliases, events, components }
   return {
     sites,
@@ -95,5 +95,10 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
     components,
     entityGroups,
     mediaFolders,
+    mediaDam,
+    workflows,
+    roles,
+    endUsers,
+    canvas,
   }
 }

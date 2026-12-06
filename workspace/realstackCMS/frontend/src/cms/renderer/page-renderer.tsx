@@ -8,6 +8,7 @@ import type { CmsCardTemplate, CmsView, RenderedPage } from '../types';
 import { BreadcrumbScrollSpy, type BreadcrumbSection } from './breadcrumb-scrollspy';
 import { RecursiveCard } from './recursive-card';
 import { ViewRenderer } from './view-renderer';
+import { CanvasRenderer } from './canvas-renderer';
 
 /** Assemble les blocs L1 d'une page publique + fil d'Ariane ScrollSpy + SEO (titre). */
 export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
@@ -33,6 +34,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
   return (
     <ScrollView style={[styles.screen, { backgroundColor: theme.background }]} contentContainerStyle={styles.container}>
       <View style={styles.inner}>
+        {(rendered.globalRegions ?? []).filter((region) => region.name === 'Header' || region.name === 'Announcement').map((region) => <CanvasRenderer key={region.id} nodes={region.tree} />)}
         <BreadcrumbScrollSpy sections={[{ id: 'section-top', label: site.name }, ...sections]} />
         {navItems.length ? (
           <View style={[styles.nav, { borderColor: theme.border }]}>
@@ -52,6 +54,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
             </ThemedText>
           </View>
         ) : null}
+        {rendered.canvasTree?.length ? <CanvasRenderer nodes={rendered.canvasTree} data={Object.values(viewsData).flatMap((pageData) => pageData.items.map((item) => item.data))} /> : null}
         {(page?.blocks ?? []).map((block, index) => (
           <View
             key={`${block.type}-${index}`}
@@ -79,12 +82,11 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
             ) : null}
           </View>
         ))}
-        {entity && page?.pageKind === 'entity_detail' ? null : null}
+        {(rendered.globalRegions ?? []).filter((region) => region.name === 'Sidebar' || region.name === 'Footer').map((region) => <CanvasRenderer key={region.id} nodes={region.tree} />)}
       </View>
     </ScrollView>
   );
 }
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   container: { alignItems: 'center', paddingHorizontal: Spacing.three, paddingVertical: Spacing.four },

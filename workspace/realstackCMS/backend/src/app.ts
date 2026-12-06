@@ -11,6 +11,8 @@ import type { AdminSitesDeps } from './routes/cms-admin-sites.js'
 import type { AdminSchemaDeps } from './routes/cms-admin-schema.js'
 import type { CmsDocumentsDeps } from './routes/cms-documents.js'
 import type { PresentationDeps } from './routes/cms-admin-presentation.js'
+import type { TaxonomyStore } from './cms/canvas/taxonomy-store.js'
+import type { CanvasStore } from './cms/canvas/canvas-store.js'
 import type { RenderRouterDeps } from './routes/cms-render.js'
 import type { SsrRouterDeps } from './routes/cms-ssr.js'
 import type { CmsAiDeps } from './routes/cms-ai.js'
@@ -30,6 +32,14 @@ import type { SearchDeps } from './routes/cms-search.js'
 import type { ReleasesDeps } from './routes/cms-releases-helpers.js'
 import type { EntityGroupStore } from './cms/admin/entity-group-store.js'
 import type { MediaFolderStore } from './cms/media/media-folder-store.js'
+import type { MediaDamStore } from './cms/media/media-dam-store.js'
+import type { WorkflowStore } from './cms/collaboration/workflow-store.js'
+import type { DocumentStore } from './cms/documents/document-store.types.js'
+import type { RoleStore } from './cms/auth/role-store.js'
+import type { EndUserStore } from './cms/auth/end-user-store.js'
+import type { PasswordHasher } from './cms/auth/password-hasher.js'
+import type { EmailService } from './cms/email/email-service.js'
+import type { TransferDeps } from './cms/transfer/transfer-service.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import type { CmsPlugin } from './cms/plugins/plugin.types.js'
@@ -49,6 +59,14 @@ export interface AppDeps {
   tokens?: AdminTokensDeps; media?: CmsMediaDeps; authorizer?: Authorizer
   entityGroups?: { sites: AdminSitesDeps['sites']; groups: EntityGroupStore }
   mediaFolders?: { sites: AdminSitesDeps['sites']; folders: MediaFolderStore }
+  mediaDam?: { sites: AdminSitesDeps['sites']; media: CmsMediaDeps['media']; dam: MediaDamStore; storage: NonNullable<CmsMediaDeps['storage']> }
+  workflows?: { sites: AdminSitesDeps['sites']; workflows: WorkflowStore; docs: DocumentStore; authorizer?: Authorizer }
+  roles?: RoleStore
+  endUsers?: { sites: AdminSitesDeps['sites']; users: EndUserStore; hasher: PasswordHasher; secret: string }
+  email?: EmailService
+  transfer?: TransferDeps & { sites: AdminSitesDeps['sites'] }
+  taxonomies?: { sites: AdminSitesDeps['sites']; store: TaxonomyStore }
+  canvas?: { sites: AdminSitesDeps['sites']; store: CanvasStore; preview?: (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => Promise<Record<string, unknown>[]> }
 }
 
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */

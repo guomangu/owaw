@@ -22,6 +22,7 @@ export const cmsEntityTypes = pgTable(
     defaultCardUid: text('default_card_uid'),
     config: jsonb('config').notNull().default({}),
     groupId: uuid('group_id'),
+    pathPattern: text('path_pattern'),
     mainField: text('main_field'),
     listConfig: jsonb('list_config').notNull().default({}),
     editConfig: jsonb('edit_config').notNull().default({}),

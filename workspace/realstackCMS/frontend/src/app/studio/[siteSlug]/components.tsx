@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { StudioBtn } from '@/cms/studio/studio-btn';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
 import { ComponentBuilder } from '@/cms/studio/component-builder';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
@@ -32,8 +33,8 @@ export default function ComponentsScreen() {
   };
 
   const remove = async (c: CmsComponent) => {
-    await cmsAdmin.deleteComponent(slug, c.uid);
-    components.reload();
+    try { await cmsAdmin.deleteComponent(slug, c.uid); components.reload(); setError(null); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Suppression impossible.'); }
   };
 
   return (
@@ -51,11 +52,11 @@ export default function ComponentsScreen() {
                 <View>
                   <ThemedText type="smallBold">{c.displayName} ({c.uid})</ThemedText>
                   <ThemedText style={{ color: theme.textSecondary }}>{c.fields.map((f) => `${f.name}:${f.fieldType}`).join(', ') || 'aucun champ'}</ThemedText>
-                  <Pressable onPress={() => setEditing(c)}><ThemedText>Modifier</ThemedText></Pressable>
+                  <StudioBtn onPress={() => setEditing(c)}><ThemedText>Modifier</ThemedText></StudioBtn>
                 </View>
-                <Pressable accessibilityRole="button" onPress={() => void remove(c)} style={[styles.btn, { backgroundColor: theme.backgroundElement, borderRadius: Radius.pill }]}>
+                <StudioBtn variant="danger" onPress={() => void remove(c)}>
                   <ThemedText style={{ color: theme.text }}>Supprimer</ThemedText>
-                </Pressable>
+                </StudioBtn>
               </View>
             </GlassSurface>
           ))}
@@ -67,6 +68,4 @@ export default function ComponentsScreen() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
-  btn: { minHeight: 44, paddingHorizontal: Spacing.three, justifyContent: 'center' },
-  btnText: { color: '#ffffff', fontWeight: '600' },
 });

@@ -21,6 +21,10 @@ const DEFAULT_COMPONENTS: Record<string, string> = {
   password: 'PasswordField',
   richtext: 'RichText',
   blocks: 'Blocks',
+  HorizontalCarousel: 'HorizontalCarousel',
+  VisualQueryList: 'VisualQueryList',
+  ContentCard: 'ContentCard',
+  GlobalRegion: 'GlobalRegion',
 }
 
 /** Registre de composants SDUI : surcharge par nom de type, fallback texte. */

@@ -31,6 +31,7 @@ export const cmsAdmin = {
   listPages: (slug: string, signal?: AbortSignal): Promise<{ items: unknown[] }> => cmsGet(`${base(slug)}/pages`, signal),
   createPage: (slug: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> => cmsSend('POST', `${base(slug)}/pages`, body, signal),
   deletePage: (slug: string, id: string, signal?: AbortSignal): Promise<unknown> => cmsSend('DELETE', `${base(slug)}/pages/${id}`, undefined, signal),
+  patchPage: (slug: string, id: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> => cmsSend('PATCH', `${base(slug)}/pages/${id}`, body, signal),
   listRedirects: (slug: string, signal?: AbortSignal): Promise<{ items: unknown[] }> => cmsGet(`${base(slug)}/redirects`, signal),
   createRedirect: (slug: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> => cmsSend('POST', `${base(slug)}/redirects`, body, signal),
   patchRedirect: (slug: string, id: string, body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> => cmsSend('PATCH', `${base(slug)}/redirects/${id}`, body, signal),

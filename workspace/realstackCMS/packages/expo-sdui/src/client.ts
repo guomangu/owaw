@@ -28,7 +28,7 @@ export function createSduiClient(opts: SduiClientOptions) {
         err.status = res.status
         throw err
       }
-      return (await res.json()) as SduiNode
+      return normalizeCanvasResult(await res.json())
     },
     async getSingle(siteSlug: string, entityUid: string, opts2: Record<string, string> = {}): Promise<unknown> {
       const params = new URLSearchParams(opts2)
@@ -48,4 +48,25 @@ export function createSduiClient(opts: SduiClientOptions) {
     if (!res.ok) throw Object.assign(new Error(`SDUI HTTP ${res.status}`), { status: res.status })
     return res.json()
   }
+}
+
+export function normalizeCanvasResult(result: unknown): SduiNode {
+  if (!result || typeof result !== 'object') throw new Error('Invalid Canvas render response')
+  const data = result as Record<string, unknown>
+  const tree = data.resolvedTree ?? data.tree ?? result
+  const root = Array.isArray(tree) ? { type: 'Screen', props: {}, children: tree } : normalizeCanvasNode(tree)
+  if (!root) throw new Error('Canvas response has no resolvedTree')
+  return { ...root, ...(data.globalRegions ? { globalRegions: normalizeRegions(data.globalRegions) } : {}) }
+}
+function normalizeRegions(value: unknown): SduiNode['globalRegions'] {
+  if (!value || typeof value !== 'object') return {}
+  return Object.fromEntries(Object.entries(value).map(([name, nodes]) => [name, (Array.isArray(nodes) ? nodes : [nodes]).map(normalizeCanvasNode).filter((node): node is SduiNode => !!node)]))
+}
+function normalizeCanvasNode(value: unknown): SduiNode | null {
+  if (!value || typeof value !== 'object') return null
+  const node = value as Record<string, unknown>
+  const type = node.type ?? node.component ?? node.name
+  if (typeof type !== 'string') return null
+  const children = Array.isArray(node.children) ? node.children.map(normalizeCanvasNode).filter((child): child is SduiNode => !!child) : []
+  return { type, props: (node.props && typeof node.props === 'object' ? node.props : {}) as Record<string, unknown>, children }
 }

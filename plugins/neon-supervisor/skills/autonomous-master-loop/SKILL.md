@@ -1,54 +1,56 @@
 ---
 name: autonomous-master-loop
-description: >-
-  Boucle de développement autonome continue et potentiellement infinie (multi-heures ou multi-jours,
-  façon Akira) pilotée par l'achèvement réel des objectifs des workers via neon-wait-jobs (zéro
-  timer aveugle) : veille GitHub, plans massifs, enchaînement immédiat par vagues jusqu'à
-  épuisement de NEON_DEV_HOURS, QA navigateur et validation production neon-prod-verify.
+description: Boucle autonome éternelle économique en tokens à 3 types d'agents maximum (Concepteur-Analyste Long Terme, >= 3 Développeurs-Workers Court Terme sur objectifs massifs, Testeur-Contrôleur Moyen Terme en audit groupé et routage dual) pilotée par achèvement groupé de vagues via neon-wait-jobs, bornée par NEON_DEV_HOURS (.env), avec audit concurrentiel et neon-prod-verify.
 ---
 
-# Boucle Autonome Continue Pilotée par Objectifs (Multi-Jours / Façon Akira)
+# Boucle Autonome Éternelle Tri-Agent Économique en Tokens (Multi-Jours / Façon Akira)
 
-Utiliser cette skill pour développer et faire évoluer un projet complexe de zéro à la production en autonomie totale, **sans jamais attendre passivement un timer aveugle**. Le développement fonctionne par **vagues d'objectifs massives** qui s'enchaînent dès que les workers terminent, jusqu'à épuisement du budget temps global `NEON_DEV_HOURS` (de quelques heures à plusieurs jours).
+Ce skill orchestre une évolution logicielle continue sans dépasser **3 types d'agents maximum**, tout en **maximisant l'économie de tokens** (gros objectifs amortissant le chargement du contexte, minimum 3 workers parallèles, attente et contrôle groupés par vague, réutilisation cache chaud via `codex_resume`).
 
-## Phase 1 — Initialisation, Budget `.env` & Veille Concurrentielle
-1. Vérifier que le projet cible est initialisé en Git (`git status`). Sinon, l'initialiser :
+## 0. Les 3 Types d'Agents (Plafond Strict, Horizons & Économie de Tokens)
+
+| Type d'agent | Horizon | Rôle & Outils | Frontière, Économie & Pouvoir |
+| :--- | :--- | :--- | :--- |
+| **1. Concepteur-Analyste** | **Long Terme** | Antigravity / Gemini Neon (Stratège) + `research` (lecture seule) | Veille concurrentielle (`copier-et-faire-mieux`), architecture, contrats partagés, `COMPETITOR_AUDIT.md`, `MASTER_PLAN.md`. Émet des **ordres massifs répartis sur minimum 3 workers parallèles**. |
+| **2. Développeur-Worker** | **Court Terme** | Codex CLI `gpt-6-luna` via `codex-worker` (`codex_batch_exec`, `codex_exec`, `codex_resume`) | **Au minimum 3 workers parallèles** sur *lanes* disjointes (`allowed_paths` stricts). Objectifs **immenses** de bout en bout pour amortir le coût de contexte cache chaud (`session_mode: "auto"`). |
+| **3. Testeur-Contrôleur** | **Moyen Terme** | Antigravity / Gemini Neon (Contrôleur) + `browser` / BrowserOS neo + `neon-prod-verify` | Attend la vague complète et vérifie **en un seul lot groupé** tous les workers (Backend ↔ Frontend ↔ DB ↔ CLI/MCP ↔ Docs, tests, E2E, UI). **Routage dual** : mineur $\rightarrow$ `codex_resume` Workers ; majeur $\rightarrow$ Concepteur-Analyste. |
+
+*(Interdiction absolue de créer un 4e type d'agent — toute sous-tâche relève de l'un de ces 3 rôles.)*
+
+## Phase 1 — Initialisation & Concepteur-Analyste (Long Terme)
+
+1. Vérifier la santé système avec `codex_health` et lire `supervision` (`NEON_DEV_HOURS` multi-heures/multi-jours ; `NEON_CHECK_INTERVAL_MINUTES` = simple plafond watchdog).
+2. Exécuter `neon-loop-checkpoint <project_dir> --init --hours <NEON_DEV_HOURS>`.
+3. En rôle **Concepteur-Analyste**, appliquer `copier-et-faire-mieux`, rejeter tout candidat avec $A < 5$ ou licence `GPL`/`AGPL`, puis figer dans `COMPETITOR_AUDIT.md` et `MASTER_PLAN.md` :
+   - Un macro-chantier massif regroupant plusieurs sous-objectifs complémentaires ;
+   - Les **contrats partagés inter-couches** (routes API, DTO, types TS, migrations DB, UX no-code) **avant** le fan-out pour éviter tout gaspillage de tokens en aller-retour.
+
+## Phase 2 — Développeur-Worker (Court Terme — Minimum 3 Workers, Objectifs Immenses)
+
+1. Découper systématiquement l'ordre du Concepteur en **minimum 3 workers parallèles** sur *lanes* cache chaudes aux `allowed_paths` strictement disjoints (ex. `core-engine`, `api-backend`, `ui-frontend`, `+ tests-e2e`).
+2. Confier à chaque worker un **objectif immense et dense** (`max_commands: 250..500`, `timeout_sec: 1800..3600`, `lean_mode: true`, `reasoning_effort: "medium"` constant par lane) incluant code + migrations + tests locaux — **jamais recharger un contexte worker pour une micro-tâche**.
+3. **Barrière anti-collision :** tant qu'un worker actif tourne sur le dépôt, ne jamais modifier `MASTER_PLAN.md`, `COMPETITOR_AUDIT.md` ou des fichiers hors lanes (`auto_revert_violations`).
+
+## Phase 3 — Réveil Groupé & Testeur-Contrôleur (Moyen Terme + Routage Dual)
+
+1. **Attente groupée (économie maximale de tokens, zéro timer aveugle) :** lancer immédiatement en arrière-plan (`run_command`, `WaitMsBeforeAsync=500`, `NotificationTimeoutSeconds=<check_interval_sec+30>`) :
    ```bash
-   neon-project-init <chemin_projet>
+   neon-wait-jobs --jobs <id1>,<id2>,<id3> --max-wait <check_interval_sec>
    ```
-2. Appeler `codex_health` et lire `supervision` (issu du `.env` central) :
-   - `dev_hours` / `dev_minutes` : horizon global en autonomie (ex. `5h`, `24h`, `72h`, `168h` sur plusieurs jours — borne principale du développement continu)
-   - `check_interval_minutes` / `check_interval_sec` : plafond **garde-fou** anti-dérive uniquement (`neon-wait-jobs --max-wait`) ; dès qu'une vague finit plus tôt, Neon reprend immédiatement sans attendre
-   - `worker_timeout_sec` (ex. `1800s`, jusqu'à `3600s` par vague massive)
-3. Exécuter le protocole `copier-et-faire-mieux` (`neon-github-harvester` sur les dépôts concurrents GitHub + `search_web`) pour synthétiser `COMPETITOR_AUDIT.md` et `MASTER_PLAN.md` structuré par modules et `lane`s disjointes.
+   *(Sans `--any` par défaut : on attend la fin de la vague complète afin que le Testeur-Contrôleur inspecte tous les développements ensemble en un seul passage.)* Puis terminer le tour.
+2. Au réveil, le **Testeur-Contrôleur** exécute **en un seul audit groupé** sur tous les workers de la vague :
+   - `codex_job_status` groupé (`guard_audit.passed`, `scope_violations`, `observed_evidence`, `cache_metrics`) ;
+   - **Audit de Contrat Inter-Lanes** (Backend ↔ Frontend ↔ DB ↔ CLI/MCP) + limites structurelles (`wc -l`, modularité) ;
+   - `typecheck`, `lint`, tests unitaires + DB réelle + E2E Playwright ;
+   - Contrôle visuel navigateur (**BrowserOS neo** en priorité si connecté, sinon sous-agent `browser` / `chrome-devtools`).
+3. **Routage du Verdict (Économie + Droit de Véto) :**
+   - **Défaut mineur / ciblé** (bug local, test cassé, ajustement UI, petit écart de champ) $\rightarrow$ regroupé en un batch correctif renvoyé directement aux **Développeurs-Workers** concernés via **`codex_resume`** (réutilisation directe du contexte en cache, zéro cold-start).
+   - **Défaut majeur / architectural / dérive de conception ou contrat** $\rightarrow$ **VÉTO** et remontée directe au **Concepteur-Analyste** pour corriger le plan, les contrats et la répartition avant de relancer la grande vague suivante.
+   - **FEU VERT :** exécuter `neon-loop-checkpoint <project_dir> --tick`, mettre à jour `MASTER_PLAN.md` et la doc d'avancement, commiter atomiquement, puis vérifier `remaining_hours`.
 
-## Phase 2 — Émission de Plans Massifs à Codex (`gpt-6-luna`)
-- Construire des Work Orders complets et massifs (architecture, migrations, API, UI, cas limites, tests unitaires + intégration + E2E) afin que les workers exploitent tout leur créneau sans micro-gestion ni retour partiel (`"No partial returns: finish every item and verify before final ACK"`).
-- Utiliser `codex_exec(async: true, timeout_sec: <worker_timeout_sec>, max_commands: 500)` pour un module lourd ou `codex_batch_exec` pour jusqu'à 4-6 modules indépendants aux `allowed_paths` strictement disjoints.
-- Garder des noms de `lane` stables par domaine (`core-engine`, `api-backend`, `ui-frontend`, `tests-e2e`) afin de préserver les caches de contexte entre cycles (`CODEX_LANE_IDLE_MINUTES`, défaut `90` min).
-- Par défaut, utiliser les valeurs `.env` (`gpt-6-luna` + `medium`) ; n'élever à `profile: "heavy"` (`high`) ou `"max"` (`max`) que pour les conceptions critiques ou déblocages complexes.
+## Phase 4 — Boucle Éternelle, Hygiène Périodique & Garde-Fous Structurels
 
-## Phase 3 — Réveil Immédiat par Achèvement d'Objectifs (Zéro Timer Aveugle)
-1. Juste après avoir lancé les workers asynchrones (`cx_*`), lancer la détection événementielle d'achèvement :
-   ```bash
-   neon-wait-jobs --jobs <id1>,<id2>,... --max-wait <check_interval_sec>
-   ```
-   via `run_command(WaitMsBeforeAsync=500, NotificationTimeoutSeconds=<check_interval_sec + 30>)`, puis terminer son tour sans poll ni timer aveugle :
-   - Dès que **tous** les workers Codex terminent leurs objectifs, `neon-wait-jobs` sort à la milliseconde et réveille Neon immédiatement (**zéro minute perdue**).
-   - `--max-wait <check_interval_sec>` ne sert que de **filet de sécurité anti-dérive** si un worker très long n'a pas encore rendu la main.
-   - Ne plus utiliser `schedule` comme temporisation aveugle entre vagues Codex.
-2. À chaque réveil (vagues `#1, #2, ..., ∞` tant que `elapsed_minutes < dev_budget_minutes`) :
-   - Exécuter `neon-loop-checkpoint <chemin_projet> --tick` pour tracer la vague (`waves_completed`), le temps écoulé/restant sur `NEON_DEV_HOURS` (potentiellement sur **plusieurs jours**, ex. `24h`, `72h`, `168h`), les lanes chaudes, `git diff --stat` et `MASTER_PLAN.md`.
-   - Appeler `codex_job_status` sur les jobs actifs/terminés et inspecter `guard_audit` + `observed_evidence` + respecter les limites de taille/qualité du dépôt cible.
-   - Lancer les commandes de build/tests locales critiques pour confirmer la réalité terrain et mettre à jour la stack locale si modifiée.
-   - **Expansion infinie organique (*façon Akira*)** : dès que la vague actuelle compile et passe tests/QA navigateur, tant qu'il reste du budget dans `NEON_DEV_HOURS`, ne pas s'arrêter au minimum viable ! Auditer de nouveaux angles concurrents, approfondir la parité fonctionnelle, enrichir les tests E2E Playwright, améliorer UX/accessibilité WCAG, optimiser performances/cache, durcir la sécurité production, mettre à jour `MASTER_PLAN.md` et relancer immédiatement la vague suivante via `codex_resume` ou `codex_batch_exec`.
-   - Clôturer uniquement quand `loop.status == "BUDGET_REACHED"` (`elapsed_minutes >= dev_budget_minutes`) ou quand tous les critères finaux + `neon-prod-verify` sont explicitement validés.
-
-## Phase 4 — Contrôle Visuel Navigateur & Vérification Zero-to-Production
-Dès qu'une interface utilisateur, API web ou dashboard est généré ou modifié :
-1. Rebuilder et démarrer l'application localement (vérifier le port/healthcheck) et **ouvrir la page réelle dans le navigateur** :
-   - Utiliser **BrowserOS neo** en priorité (si connecté, conformément à la skill `browseros-neo`).
-   - Sinon, utiliser le sous-agent `browser` d'Antigravity ou `chrome-devtools` (`a2a-gateway`).
-2. Vérifier visuellement le rendu, la mise en page, la console (`0` erreur JS/hydratation/réseau `4xx`/`5xx`), les formulaires/labels et parcours critiques de bout en bout.
-3. Convertir immédiatement chaque défaut visuel ou fonctionnalité manquante en directive corrective ciblée pour le prochain cycle Codex.
-4. Avant mise en production, exécuter `neon-prod-verify <chemin_projet> --api-url <url_api> --web-url <url_web>` et vérifier `ready_for_production: true`.
+1. **Rotation Hygiène & Cohérence (anti-entropie) :** tous les 2 à 3 jalons, imposer une vague dédiée à la déduplication, au respect de la taille max des fichiers, à la purge du code mort et à la synchronisation documentation ↔ code réel.
+2. **Persistance multi-jours (anti-amnésie) :** toute vérité reste sur disque (`MASTER_PLAN.md`, `COMPETITOR_AUDIT.md`, `docs/`, `data/loops/*.json`, commits Git atomiques).
+3. **Boucle continue :** tant que `elapsed_minutes < dev_budget_minutes`, le **Concepteur-Analyste** conçoit un nouveau macro-lot complet et relance `>= 3` workers massifs.
+4. **Validation Zero-to-Production :** avant clôture (ou à chaque jalon majeur), exécuter `neon-prod-verify <project_dir> --api-url ... --web-url ...` et exiger `ready_for_production: true`.

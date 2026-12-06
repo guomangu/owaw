@@ -58,6 +58,14 @@ export function createAdminViewsPagesRouter(deps: AdminViewsPagesDeps): Hono {
     return c.json(await deps.pages.upsert(sid, null, input as never), 201)
   })
 
+  router.patch(`${base}/pages/:pageId`, async (c) => {
+    await auth.authorize(c, 'pages:write')
+    const sid = await siteIdOf(deps.sites, c), id = c.req.param('pageId')
+    const current = await deps.pages.findById(id)
+    if (!current || current.siteId !== sid) throw new ApiError(404, 'PAGE_NOT_FOUND', 'Page introuvable.')
+    return c.json(await deps.pages.upsert(sid, id, { ...current, ...await c.req.json() }))
+  })
+
   router.delete(`${base}/pages/:pageId`, async (c) => {
     await auth.authorize(c, 'pages:write')
     const sid = await siteIdOf(deps.sites, c)

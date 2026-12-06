@@ -24,10 +24,11 @@ function parseArgs(argv) {
       (Number(process.env.NEON_CHECK_INTERVAL_MINUTES) || DEFAULT_CONFIG.supervision.check_interval_minutes) * 60
   );
   let quiet = false;
+  let anyMode = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') {
-      console.log('Usage: neon-wait-jobs --jobs id1,id2,... [--max-wait SEC] [--quiet]');
+      console.log('Usage: neon-wait-jobs --jobs id1,id2,... [--any] [--max-wait SEC] [--quiet]');
       process.exit(0);
     } else if (a === '--jobs' && argv[i + 1]) {
       jobsArg = argv[++i];
@@ -37,6 +38,8 @@ function parseArgs(argv) {
       maxWaitSec = Math.max(1, Number(argv[++i]) || maxWaitSec);
     } else if (a.startsWith('--max-wait=')) {
       maxWaitSec = Math.max(1, Number(a.slice('--max-wait='.length)) || maxWaitSec);
+    } else if (a === '--any') {
+      anyMode = true;
     } else if (a === '--quiet') {
       quiet = true;
     }
@@ -60,7 +63,7 @@ function parseArgs(argv) {
       }
     } catch {}
   }
-  return { jobs: [...new Set(jobs)], maxWaitSec, quiet };
+  return { jobs: [...new Set(jobs)], maxWaitSec, quiet, anyMode };
 }
 
 function readMeta(jobId) {
@@ -95,8 +98,9 @@ function inspectAll(jobIds) {
   return { results, done, running };
 }
 
-const { jobs, maxWaitSec, quiet } = parseArgs(process.argv.slice(2));
+const { jobs, maxWaitSec, quiet, anyMode } = parseArgs(process.argv.slice(2));
 const startedAt = Date.now();
+const initiallyRunning = new Set(inspectAll(jobs).running.map((r) => r.id));
 
 if (jobs.length === 0) {
   console.log(JSON.stringify({ all_done: true, reason: 'no_jobs_specified_or_active', elapsed_sec: 0, jobs: [] }, null, 2));
@@ -132,8 +136,9 @@ function finish(reason) {
 }
 
 function checkNow() {
-  const { running } = inspectAll(jobs);
+  const { done, running } = inspectAll(jobs);
   if (running.length === 0) finish('all_jobs_finished');
+  else if (anyMode && done.some((r) => initiallyRunning.has(r.id))) finish('any_job_finished');
 }
 
 fs.mkdirSync(JOBS_DIR, { recursive: true });

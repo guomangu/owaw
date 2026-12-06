@@ -47,6 +47,9 @@ export function registerErrorHandlers(app: Hono): void {
     if (error instanceof HTTPException) {
       return c.json({ error: { code: 'HTTP_ERROR', message: error.message } }, error.status)
     }
+    const pgCode = (error as { code?: string; cause?: { code?: string } })?.code ?? (error as { cause?: { code?: string } })?.cause?.code
+    if (pgCode === '23505') return c.json({ error: { code: 'CONFLICT', message: 'Ressource déjà existante.' } }, 409)
+    if (pgCode === '22P02') return c.json({ error: { code: 'INVALID_ID', message: 'Identifiant invalide.' } }, 400)
     console.error('❌ Erreur interne backend :', error)
     return c.json({ error: { code: 'INTERNAL_ERROR', message: 'Erreur interne du serveur.' } }, 500)
   })

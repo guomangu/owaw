@@ -61,6 +61,7 @@ export const EntityTypeInputSchema = z.object({
   mainField: z.string().nullable().optional(),
   listConfig: z.record(z.string(), z.unknown()).default({}),
   editConfig: z.record(z.string(), z.unknown()).default({}),
+  pathPattern: z.string().max(512).nullable().optional(),
   fields: z.array(FieldInputSchema).max(100).default([]),
 })
 

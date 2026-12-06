@@ -3,7 +3,6 @@ import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { ScreenShell } from '@/cms/studio/screen-shell';
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAi } from '@/cms/api/cms-ai-client';

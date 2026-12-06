@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import Head from 'expo-router/head';
-import { useRouter } from 'expo-router';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,7 +9,6 @@ import { useTheme } from '@/hooks/use-theme';
 
 /** Enveloppe d'écran Studio : fond `neutral100`, en-tête façon HeaderLayout, contenu centré. */
 export function ScreenShell({ title, headTitle, headerRight, breadcrumb, children }: { title: string; headTitle?: string; headerRight?: ReactNode; breadcrumb?: ReactNode; children: ReactNode }) {
-  const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -27,7 +25,7 @@ export function ScreenShell({ title, headTitle, headerRight, breadcrumb, childre
           <ThemedText accessibilityRole="header" aria-level={1} type="subtitle" style={[styles.heading, { color: theme.text }]}>{title}</ThemedText>
           {headerRight}
         </View>
-        <Pressable accessibilityRole="link" onPress={() => router.push('/studio')}><ThemedText style={{ color: theme.accent }}>← Hub Studio</ThemedText></Pressable>
+        <Pressable accessibilityRole="link" onPress={() => { if (typeof window !== 'undefined') window.location.assign('/studio'); }}><ThemedText style={{ color: theme.accent }}>← Hub Studio</ThemedText></Pressable>
         <View>{children}</View>
       </View>
     </ScrollView>

@@ -61,7 +61,13 @@ if [ ! -f "$TARGET_DIR/MASTER_PLAN.md" ]; then
 # MASTER_PLAN — $PROJECT_NAME
 
 > **Objectif :** [Décrire la proposition de valeur & l'ADN du projet]
-> **Paradigme :** Développement autonome continu piloté par l'achèvement des objectifs (\`neon-wait-jobs\`, zéro timer aveugle), borné uniquement par le budget temps total \`.env\` (\`${NEON_DEV_HOURS}h\` = \`${NEON_DEV_MINUTES} min\`, extensible sur plusieurs jours · garde-fou \`${NEON_CHECK_INTERVAL_MINUTES} min\` · modèle \`${CODEX_DEFAULT_MODEL}\`)
+> **Paradigme :** Boucle éternelle à **3 types d'agents maximum** économique en tokens (**Concepteur-Analyste** Long Terme · **>= 3 Développeurs-Workers** Court Terme sur gros objectifs · **Testeur-Contrôleur** Moyen Terme en audit groupé et routage dual), pilotée par achèvement groupé (\`neon-wait-jobs\`, sans \`--any\`, zéro timer aveugle), bornée uniquement par \`.env\` (\`${NEON_DEV_HOURS}h\` = \`${NEON_DEV_MINUTES} min\`, extensible sur plusieurs jours · garde-fou \`${NEON_CHECK_INTERVAL_MINUTES} min\` · modèle \`${CODEX_DEFAULT_MODEL}\`)
+
+## Garde-Fous Structurels & Économie de Tokens
+- Aucun 4e type d'agent : toute sous-tâche appartient à Concepteur-Analyste, Développeur-Worker ou Testeur-Contrôleur.
+- Minimum **3 workers parallèles disjoints** à chaque ordre du Concepteur, avec **objectifs immenses** amortissant le chargement de contexte en cache chaud (\`codex_resume\` pour correctifs ciblés).
+- Ne jamais éditer \`MASTER_PLAN.md\` / \`COMPETITOR_AUDIT.md\` pendant qu'un worker actif tourne (collision Watchdog \`auto_revert_violations\`).
+- Chaque vague passe en **un seul lot groupé** un **Audit de Contrat Inter-Lanes** : défaut mineur $\rightarrow$ Workers (\`codex_resume\`), défaut majeur $\rightarrow$ Concepteur-Analyste ; **Vague Hygiène & Refactoring** tous les 2–3 jalons.
 > **Créé le :** $(date +%Y-%m-%d)
 
 ## Répartition des Lanes Parallèles (Disjointes)
@@ -85,7 +91,11 @@ if [ ! -f "$TARGET_DIR/MASTER_PLAN.md" ]; then
 - [ ] Valider les parcours réels dans le navigateur (BrowserOS neo / Antigravity, 0 erreur console/hydratation/réseau)
 - [ ] Valider le déploiement et les checks finaux avec \`neon-prod-verify .\` (\`ready_for_production: true\`)
 
-### Jalon 4 — Expansion Continue Organique (Tant que \`remaining_hours > 0\`)
+### Jalon 4 — Expansion Continue Organique Tri-Agent (Tant que \`remaining_hours > 0\`)
+- [ ] **Concepteur-Analyste (Long Terme)** : nouvel audit concurrentiel ciblé, priorisation \$S=(I\\times A)/E\$ (rejet \$A<5\$), verrouillage des contrats inter-couches
+- [ ] **Développeur-Worker (Court Terme)** : implémentation massive par lanes disjointes et tests locaux
+- [ ] **Testeur-Contrôleur (Moyen Terme — Véto)** : audit de cohérence Backend ↔ Frontend ↔ DB ↔ Docs, QA navigateur live et validation production
+- [ ] **Vague Hygiène Périodique (Anti-Entropie)** : factorisation, limites de taille fichiers, purge code mort, synchro docs & commit atomique
 - [ ] Enchaîner de nouvelles vagues d'approfondissement (nouveaux benchmarks concurrents, couverture E2E/sécurité/perfs, finition UX/DX, documentation) jusqu'à épuisement du budget temps \`NEON_DEV_HOURS\`
 EOF
   echo "[neon-project-init] Created $TARGET_DIR/MASTER_PLAN.md"

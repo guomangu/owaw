@@ -10,6 +10,7 @@ import { findByIdOrSlugWithFallback } from '../i18n/document-locale-fallback.js'
 import type { RedirectStore } from '../seo/redirect-store.js'
 import type { ComponentStore } from '../registry/component-store.js'
 import type { ReleaseStore } from '../releases/release-store.js'
+import type { WorkflowStore } from '../collaboration/workflow-store.js'
 import { makeFindOne } from './document-find.js'
 import { projectDocumentData } from './document-projection.js'
 import type { DocumentStore } from './document-store.types.js'
@@ -34,6 +35,7 @@ export interface DocumentServiceDeps {
   redirects?: RedirectStore
   components?: ComponentStore
   releases?: ReleaseStore
+  workflows?: WorkflowStore
 }
 
 export interface DocumentServiceApi extends DocumentMutations {
@@ -66,7 +68,7 @@ export interface DocumentServiceApi extends DocumentMutations {
         const offset = query.cursor ? decodeCursor(query.cursor) : clampOffset(query.offset)
         const status = query.status ?? 'published'
         const q = query.q?.trim().slice(0, 200)
-        const cacheKey = hashKey('findMany', siteId, entityUid, { ast, sort, limit, offset, status, locale: query.locale, q, near: query.near })
+        const cacheKey = hashKey('findMany', siteId, entityUid, { ast, sort, limit, offset, status, locale: query.locale, q, near: query.near, fields: query.fields })
         const cached = tagCache ? await tagCache.get<DocumentPage>(cacheKey) : null
         if (cached) return cached
         const { items, total } = await deps.store.queryDocuments({

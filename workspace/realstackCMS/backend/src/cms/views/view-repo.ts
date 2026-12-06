@@ -24,6 +24,10 @@ function rowToView(r: Record<string, unknown>): ViewConfig {
     cardTemplateUid: String(r.cardTemplateUid),
     layoutConfig: (r.layoutConfig ?? {}) as Record<string, unknown>,
     cacheTtlSec: Number(r.cacheTtlSec ?? 60),
+    filterLogic: String(r.filterLogic ?? 'AND') as 'AND' | 'OR',
+    contextualFilters: (r.contextualFilters ?? []) as unknown[],
+    viewMode: String(r.viewMode ?? 'card'),
+    paginationConfig: (r.paginationConfig ?? { mode: 'limit', limit: 20 }) as Record<string, unknown>,
   }
 }
 

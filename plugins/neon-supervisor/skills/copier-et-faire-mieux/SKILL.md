@@ -16,7 +16,9 @@ Utiliser cette skill dès que l'utilisateur demande d'analyser un projet face à
 3. **Règle d'or de l'ADN :** chaque ajout doit élever la vision et la simplicité du projet d'origine.
 4. **Transmutation (« Faire Mieux ») :** adapter à nos conventions et notre stack, simplifier l'API/implémentation, éliminer les dépendances superflues, mieux tester et mieux documenter que l'original.
 
-## Workflow en 5 Phases
+## Workflow en 5 Phases (Piloté par Concepteur-Analyste, Contrôlé par Testeur-Contrôleur)
+
+Ce protocole est exécuté en continu par le **Concepteur-Analyste (Long Terme)**, implémenté par le **Développeur-Worker (Court Terme)** et validé sous droit de véto par le **Testeur-Contrôleur (Moyen Terme)** (sans jamais dépasser 3 types d'agents).
 
 ### Phase 1 : Audit Interne (Base de Référence)
 Analyser notre dépôt avant de regarder la concurrence :

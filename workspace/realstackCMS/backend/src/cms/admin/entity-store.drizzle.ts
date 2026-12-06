@@ -62,6 +62,7 @@ export function createDrizzleEntityStore(): EntityStore {
           i18nEnabled: input.i18nEnabled ?? false,
           config: input.config ?? {},
           groupId: input.groupId ?? null,
+          pathPattern: input.pathPattern ?? null,
           mainField: input.mainField ?? null,
           listConfig: input.listConfig ?? {},
           editConfig: input.editConfig ?? {},

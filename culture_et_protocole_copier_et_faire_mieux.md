@@ -106,3 +106,12 @@ En tant qu'agent autonome, tu dois impérativement respecter ces règles :
 
 Pour exécuter ce protocole sur un projet, l'agent attend simplement une instruction de la forme :
 > *« Analyse mon dépôt actuel [URL/Chemin] par rapport à ces dépôts concurrents : [Liste des 10 URLs]. Identifie ce qu'il me manque, corrige mes défauts en prenant le meilleur de chacun sans dénaturer mon projet, puis applique le plan d'amélioration. »*
+
+
+## 6. INTÉGRATION DANS LA BOUCLE ÉTERNELLE À 3 TYPES D'AGENTS (MAX 3 STRICT & ÉCONOMIE DE TOKENS)
+
+Cette culture « Copier et Faire Mieux » s'exécute sans fin sur un budget multi-heures/multi-jours (`.env` `NEON_DEV_HOURS`) avec **strictement 3 types d'agents maximum** et un **groupement maximal pour économiser les tokens** :
+
+1. **Concepteur-Analyste (Long Terme)** — *Antigravity / Gemini Neon + sous-agent `research` (lecture seule)* : applique les Phases 1 à 4 ci-dessus (veille concurrentielle, score $S=(I\times A)/E$, rejet strict si $A<5$ ou licence `GPL`/`AGPL`, maintien de `COMPETITOR_AUDIT.md`, `MASTER_PLAN.md`, verrouillage des contrats inter-couches) et découpe chaque ordre en **gros objectifs sur au minimum 3 workers parallèles**.
+2. **Développeur-Worker (Court Terme)** — *Codex CLI `gpt-6-luna` via `codex-worker`* : **minimum 3 workers parallèles** en Phase 5 sur des tranches **immenses et disjointes** (`allowed_paths` stricts, `strict_guard: true`) afin d'amortir le chargement de contexte en cache chaud (jamais de micro-rechargement).
+3. **Testeur-Contrôleur (Moyen Terme — Audit Groupé & Routage Dual)** — *Antigravity / Gemini Neon QA + `browser` / BrowserOS neo + `neon-prod-verify`* : attend la fin de toute la vague (`neon-wait-jobs` sans `--any`) et contrôle **ensemble en un seul lot** la cohérence transversale (contrats Backend ↔ Frontend ↔ DB ↔ CLI/MCP ↔ Docs, modularité, tests réels, E2E, UI live). Il renvoie les **défauts mineurs groupés aux Workers** (`codex_resume` cache chaud), escalade tout **défaut majeur au Concepteur-Analyste**, et déclenche périodiquement une **Vague d'Hygiène & Déduplication** contre l'entropie.

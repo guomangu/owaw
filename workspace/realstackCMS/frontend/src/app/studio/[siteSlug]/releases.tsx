@@ -1,14 +1,14 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
+import { StudioBtn } from '@/cms/studio/studio-btn';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
-import { Radius, Spacing } from '@/constants/theme';
+import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
-import { cmsContent } from '@/cms/api/cms-content-client';
 import { ScreenShell } from '@/cms/studio/screen-shell';
 import { FormField } from '@/cms/studio/form-field';
 import { ReleaseContentPicker } from '@/cms/studio/release-content-picker';
@@ -32,9 +32,7 @@ export default function ReleasesScreen() {
 
   const create = async () => {
     if (!name.trim()) return;
-    await cmsAdmin.createRelease(slug, { name: name.trim() });
-    setName('');
-    releases.reload();
+    await act(async () => { await cmsAdmin.createRelease(slug, { name: name.trim() }); setName(''); }, 'Création');
   };
   const act = async (fn: () => Promise<unknown>, label: string) => {
     try { await fn(); setMsg(`${label} OK`); releases.reload(); detail.reload(); }
@@ -46,37 +44,37 @@ export default function ReleasesScreen() {
       <GlassSurface depth={2}>
         <View style={styles.row}>
           <FormField label="Nom de la release" value={name} onChangeText={setName} />
-          <Pressable accessibilityRole="button" onPress={() => void create()} style={[styles.btn, { backgroundColor: theme.accent, borderRadius: Radius.pill }]}>
-            <ThemedText style={styles.btnText}>Créer</ThemedText>
-          </Pressable>
+          <StudioBtn variant="primary" onPress={() => void create()}>
+            <ThemedText style={{ color: '#fff' }}>Créer</ThemedText>
+          </StudioBtn>
         </View>
-        {msg ? <ThemedText style={{ color: theme.textSecondary }}>{msg}</ThemedText> : null}
+        {msg ? <ThemedText accessibilityRole={msg.includes('échec') || msg.includes('impossible') ? 'alert' : undefined} style={{ color: theme.textSecondary }}>{msg}</ThemedText> : null}
       </GlassSurface>
       <AsyncSection loading={releases.loading} error={releases.error} isEmpty={!releases.data || releases.data.items.length === 0} emptyTitle="Aucune release" emptyDescription="Créez-en une ci-dessus." onRetry={releases.reload}>
         <View style={{ gap: Spacing.two }}>
           {(releases.data?.items ?? []).map((r: CmsRelease) => (
             <GlassSurface key={r.id} depth={2}>
-              <Pressable accessibilityRole="button" onPress={() => setSelected(r.id === selected ? null : r.id)}>
+              <StudioBtn onPress={() => setSelected(r.id === selected ? null : r.id)}>
                 <ThemedText type="smallBold">{r.name} — {STATUS_LABEL[r.status] ?? r.status}</ThemedText>
                 {r.scheduledAt ? <ThemedText style={{ color: theme.textSecondary }}>planifiée le {r.scheduledAt}</ThemedText> : null}
-              </Pressable>
+              </StudioBtn>
               {selected === r.id ? (
                 <View style={{ gap: Spacing.two, marginTop: Spacing.two }}>
                   <ReleaseContentPicker siteSlug={slug} releaseId={r.id} onAdd={(body) => void act(() => cmsAdmin.addReleaseItem(slug, r.id, body), 'Ajout')} />
                   <ThemedText style={{ color: theme.textSecondary }}>{(detail.data?.items ?? []).length} document(s) dans la release</ThemedText>
                   <View style={styles.row}>
-                    <Pressable accessibilityRole="button" onPress={() => void act(() => cmsAdmin.publishRelease(slug, r.id), 'Publication')} style={[styles.btn, { backgroundColor: theme.accent, borderRadius: Radius.pill }]}>
-                      <ThemedText style={styles.btnText}>Publier</ThemedText>
-                    </Pressable>
-                    <Pressable accessibilityRole="button" onPress={() => void act(() => cmsAdmin.rollbackRelease(slug, r.id), 'Rollback')} style={[styles.btn, { backgroundColor: theme.backgroundElement, borderRadius: Radius.pill }]}>
+                    <StudioBtn variant="primary" onPress={() => void act(() => cmsAdmin.publishRelease(slug, r.id), 'Publication')}>
+                      <ThemedText style={{ color: '#fff' }}>Publier</ThemedText>
+                    </StudioBtn>
+                    <StudioBtn onPress={() => void act(() => cmsAdmin.rollbackRelease(slug, r.id), 'Rollback')}>
                       <ThemedText style={{ color: theme.text }}>Rollback</ThemedText>
-                    </Pressable>
-                    <Pressable accessibilityRole="button" onPress={() => void act(() => cmsAdmin.scheduleRelease(slug, r.id, new Date(Date.now() + 3_600_000).toISOString()), 'Planification')} style={[styles.btn, { backgroundColor: theme.backgroundElement, borderRadius: Radius.pill }]}>
+                    </StudioBtn>
+                    <StudioBtn onPress={() => void act(() => cmsAdmin.scheduleRelease(slug, r.id, new Date(Date.now() + 3_600_000).toISOString()), 'Planification')}>
                       <ThemedText style={{ color: theme.text }}>+1h</ThemedText>
-                    </Pressable>
-                    <Pressable accessibilityRole="button" onPress={() => void act(() => cmsAdmin.deleteRelease(slug, r.id), 'Suppression')} style={[styles.btn, { backgroundColor: theme.backgroundElement, borderRadius: Radius.pill }]}>
+                    </StudioBtn>
+                    <StudioBtn onPress={() => void act(() => cmsAdmin.deleteRelease(slug, r.id), 'Suppression')}>
                       <ThemedText style={{ color: theme.danger }}>Supprimer</ThemedText>
-                    </Pressable>
+                    </StudioBtn>
                   </View>
                 </View>
               ) : null}

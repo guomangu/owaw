@@ -12,6 +12,7 @@ import { DomainInputSchema } from '../cms/domains/domain.types.js'
 import { handleTranslateTool } from './cms-mcp-translate.js'
 import { handleBlueprintDiffTool, handleSemanticSearchTool } from './cms-mcp-semantic.js'
 import type { McpDeps } from './cms-mcp-handler.js'
+import { callCanvasMcp } from './mcp-canvas-tools.js'
 
 export const MCP_TOOL_NAMES = [
   'cms_capabilities',
@@ -25,6 +26,7 @@ export const MCP_TOOL_NAMES = [
   'cms_translate_document_blueprint',
   'cms_semantic_search',
   'cms_blueprint_diff',
+  'cms_list_canvas_components', 'cms_validate_canvas_tree', 'cms_save_page_tree',
 ] as const
 
 const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
@@ -90,6 +92,8 @@ export async function callMcpTool(deps: McpDeps, name: string, args: Record<stri
       return handleSemanticSearchTool(deps, args, aiActor)
     case 'cms_blueprint_diff':
       return handleBlueprintDiffTool(deps, args)
+    case 'cms_list_canvas_components': case 'cms_validate_canvas_tree': case 'cms_save_page_tree':
+      return callCanvasMcp(deps, name, args)
     default:
       throw new ApiError(400, 'UNKNOWN_TOOL', `Outil MCP inconnu : ${name}`)
   }

@@ -13,7 +13,7 @@ export const FIELD_TYPE_CATEGORIES: FieldTypeCategory[] = [
     field('email', 'E-mail', 'Adresse de contact'), field('url', 'Lien web', 'Adresse HTTPS'),
     field('slug', 'Identifiant web', 'Pour une URL'), field('enum', 'Liste de choix', 'Choix prédéfinis'),
     field('password', 'Mot de passe', 'Valeur confidentielle'), field('color', 'Couleur', 'Code couleur'),
-    field('json', 'JSON', 'Données structurées'), field('geo_point', 'Position GPS', 'Coordonnées'),
+    field('json', 'JSON', 'Données structurées'), field('geo_point', 'Position GPS', 'Coordonnées'), field('taxonomy', 'Taxonomie', 'Terme classé'),
   ] },
   { category: 'Relations & Blocs', fields: [
     field('relation', 'Relation', 'Lien vers une fiche'), field('media', 'Image ou fichier', 'Médiathèque'),

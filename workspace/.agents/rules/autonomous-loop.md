@@ -1,5 +1,11 @@
-# Protocole de Supervision Autonome Continue & Benchmarking (Gemini Neon)
+# Protocole de Supervision Autonome Éternelle à 3 Types d'Agents (Gemini Neon)
 
-1. Tout nouveau projet dans ce workspace doit être un dépôt **Git** (`neon-project-init <dir>`) pour garantir le suivi `git diff` et le rollback automatique `auto_revert_violations`.
-2. Maintenir `MASTER_PLAN.md` et `COMPETITOR_AUDIT.md` à la racine du projet actif selon le protocole `copier-et-faire-mieux`.
-3. **Abandon du timer aveugle & développement infini borné par `NEON_DEV_HOURS` :** surveiller l'achèvement réel des workers via `neon-wait-jobs --jobs <ids> --max-wait <check_interval_sec>` (réveil immédiat sans attente fixe, `NEON_CHECK_INTERVAL_MINUTES` = simple garde-fou anti-dérive). Enchaîner organiquement les vagues massives (`codex_resume` / `codex_batch_exec`, `neon-loop-checkpoint <dir> --tick`) tant que `elapsed_minutes < dev_budget_minutes` (y compris sur **plusieurs jours**, ex. `24h`, `72h`, `168h` — logique d'auto-expansion façon *Akira*), avec tests complets, inspection navigateur réelle et validation finale `neon-prod-verify <dir>`.
+1. **Plafond strict — 3 Types d'Agents Maximum & Économie de Tokens :**
+   - **Concepteur-Analyste (Long Terme)** — *Antigravity / Gemini Neon (Stratège) + `research` (lecture seule)* : veille concurrentielle (« Copier et Faire Mieux », $S=(I\times A)/E$, rejet $A<5$, respect strict des licences), architecture, contrats partagés, `COMPETITOR_AUDIT.md` & `MASTER_PLAN.md`. Regroupe ses commandes en **vagues massives d'au minimum 3 workers parallèles**.
+   - **Développeur-Worker (Court Terme)** — *Codex CLI `gpt-6-luna` via `codex-worker`* : **minimum 3 workers parallèles** sur *lanes* disjointes (`allowed_paths` stricts, `strict_guard: true`), dotés d'**objectifs immenses** amortissant le chargement du contexte en cache chaud (jamais de micro-rechargement).
+   - **Testeur-Contrôleur (Moyen Terme — Contrôle Groupé & Routage Dual)** — *Antigravity / Gemini Neon (Contrôleur QA) + `browser` / BrowserOS neo* : attend la fin de la vague complète et vérifie **simultanément** tous les workers (contrats Backend ↔ Frontend ↔ DB ↔ CLI/MCP ↔ Docs, modularité, tests réels, E2E, UI live, `neon-prod-verify`). **Routage :** défaut mineur $\rightarrow$ renvoyé groupé aux Workers via `codex_resume` ; défaut majeur architectural $\rightarrow$ escalade au Concepteur-Analyste.
+2. **Boucle Éternelle Pilotée par Objectifs (.env `NEON_DEV_HOURS`, Zéro Timer Aveugle) :**
+   - Attendre la vague groupée via `neon-wait-jobs --jobs <ids> --max-wait <check_interval_sec>` (`WaitMsBeforeAsync=500`, sans `--any` par défaut), tracer via `neon-loop-checkpoint <dir> --tick`, et enchaîner tant que `remaining_hours > 0`.
+3. **Garde-Fous Structurels Obligatoires :**
+   - Ne jamais éditer `MASTER_PLAN.md` / `COMPETITOR_AUDIT.md` pendant qu'un worker actif tourne (anti-revert Watchdog).
+   - Exécuter une **Vague d'Hygiène, Refactoring & Sync Docs** périodique (anti-entropie / anti-bloat) et commiter atomiquement chaque jalon vert.

@@ -43,6 +43,7 @@ describe('expo-sdui — registry', () => {
     assert.equal(registry.resolve({ type: 'Inconnu', props: {} }), null)
     assert.ok(registry.has('Custom'))
     assert.ok(registry.knownTypes().includes('HeroCard'))
+    for (const type of ['HorizontalCarousel', 'VisualQueryList', 'ContentCard', 'GlobalRegion']) assert.ok(registry.knownTypes().includes(type))
   })
 })
 describe('expo-sdui — client SDUI', () => {

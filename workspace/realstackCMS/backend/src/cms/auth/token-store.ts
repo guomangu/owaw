@@ -32,7 +32,7 @@ export interface TokenStore {
   findByPrefix: (prefix: string) => Promise<TokenRecord | null>
   revoke: (id: string) => Promise<void>
   touchLastUsed: (id: string) => Promise<void>
-  update: (id: string, patch: Partial<Pick<TokenInput, 'name' | 'kind' | 'description' | 'scopes' | 'allowedSiteIds'>>) => Promise<void>
+  update: (id: string, patch: Partial<Pick<TokenInput, 'name' | 'kind' | 'description' | 'scopes' | 'allowedSiteIds' | 'rateLimitRpm' | 'expiresAt'>>) => Promise<void>
   regenerate: (id: string, prefix: string, hash: string) => Promise<void>
 }
 const rowToToken = (r: Record<string, unknown>): TokenRecord => ({

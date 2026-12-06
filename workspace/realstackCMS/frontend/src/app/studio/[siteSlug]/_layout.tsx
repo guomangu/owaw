@@ -74,6 +74,9 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="transfer" options={{ href: null }} />
         <Tabs.Screen name="end-users" options={{ href: null }} />
         <Tabs.Screen name="settings" options={{ href: null }} />
+        <Tabs.Screen name="canvas" options={{ title: 'Canvas', href: null }} />
+        <Tabs.Screen name="taxonomies" options={{ title: 'Taxonomies', href: null }} />
+        <Tabs.Screen name="code-components" options={{ title: 'Code Components', href: null }} />
       </Tabs>
     </StudioSiteSlugProvider>
   );

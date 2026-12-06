@@ -17,6 +17,7 @@ export interface EntityTypeInput {
   mainField?: string | null
   listConfig?: Record<string, unknown>
   editConfig?: Record<string, unknown>
+  pathPattern?: string | null
 }
 
 export type EntityTypePatch = Partial<EntityTypeInput>

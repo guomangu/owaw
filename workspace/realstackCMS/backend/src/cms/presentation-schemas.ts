@@ -25,6 +25,10 @@ export const ViewInputSchema = z.object({
   cardTemplateUid: z.union([SlugSchema, z.literal('')]).default(''),
   layoutConfig: z.record(z.string(), z.unknown()).default({}),
   cacheTtlSec: z.number().int().min(0).max(86_400).default(60),
+  filterLogic: z.enum(['AND', 'OR']).default('AND'),
+  contextualFilters: z.array(z.record(z.string(), z.unknown())).default([]),
+  viewMode: z.string().default('card'),
+  paginationConfig: z.record(z.string(), z.unknown()).default({ mode: 'limit', limit: 20 }),
 })
 
 export const PageInputSchema = z.object({
@@ -34,6 +38,7 @@ export const PageInputSchema = z.object({
   pageKind: z.enum(['static', 'collection', 'entity_detail']).default('static'),
   boundEntityUid: SlugSchema.nullable().optional(),
   blocks: z.array(z.record(z.string(), z.unknown())).default([]),
+  tree: z.array(z.record(z.string(), z.unknown())).optional(),
   seo: z.record(z.string(), z.unknown()).default({}),
   status: z.enum(['draft', 'published']).default('draft'),
   locale: z.string().max(10).default('fr'),

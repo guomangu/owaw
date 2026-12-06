@@ -16,10 +16,10 @@ import { getDb } from './db/client.js'
 import { createEmbedder } from './cms/ai/embeddings.js'
 import { wireEmbeddingIndexer } from './bootstrap-events.js'
 import { createDrizzleEmbeddingStore } from './cms/ai/embedding-store.drizzle.js'
+import { createEmailService } from './cms/email/email-service.js'
+import { transferDeps, schemaSlugTaken, canvasDeps } from './bootstrap-deps-parity.js'
 export const SCHEDULED_QUEUE = 'cms-scheduled-publish'
 const redirects = createDrizzleRedirectStore()
-
-/** Construit les AppDeps complets depuis le contexte CMS (plugins, bus→webhooks, services câblés). */
 export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps; cmsFull: CmsContext }> {
   wireEmbeddingIndexer(cms)
   const plugins = await loadEnabledPlugins(process.env.ENABLED_PLUGINS, { cms })
@@ -34,21 +34,22 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     aliases: cms.aliases,
     redirects,
     releases: createDrizzleReleaseStore(),
+    workflows: cms.workflows,
     events: cms.events,
     enqueueScheduledPublish: async (docId, at) => void enqueueCmsJob(SCHEDULED_QUEUE, 'publish', { docId, action: 'publish' }, { jobId: `sched-${docId}-publish`, delay: Math.max(at.getTime() - Date.now(), 0) }),
     enqueueScheduledTransition: async (docId, at, action) => void enqueueCmsJob(SCHEDULED_QUEUE, action, { docId, action }, { jobId: `sched-${docId}-${action}`, delay: Math.max(at.getTime() - Date.now(), 0) }),
     siteResolver: (siteId) => cms.sites.findById(siteId),
   })
-  const cmsFull: CmsContext = { ...cms, documents }
+  const cmsFull: CmsContext = { ...cms, documents }, email = createEmailService(), authDeps = Object.assign(buildAuthDeps(cms), { email })
   const tokenAuth = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN ? createTokenAuthorizer({ tokens: cms.tokens, bootstrapToken: process.env.CMS_BOOTSTRAP_ADMIN_TOKEN }) : null
   const userAuth = createUserAuthorizer({ users: cms.users, sites: cms.sites })
   const authorizer = createCompositeAuthorizer([...(tokenAuth ? [tokenAuth] : []), userAuth])
-  const renderBase = { sites: cms.sites, pages: cms.pages, aliases: cms.aliases, redirects, views: cms.views, cards: cms.cards, registry: cms.registry, documents: (siteId: string, entityUid: string) => cms.documents.documents(siteId, entityUid), service: cms.documents }
+  const renderBase = { sites: cms.sites, pages: cms.pages, aliases: cms.aliases, redirects, views: cms.views, cards: cms.cards, registry: cms.registry, canvas: cms.canvas, documents: (siteId: string, entityUid: string) => cms.documents.documents(siteId, entityUid), service: cms.documents }
   const appDeps: AppDeps = {
+    ...canvasDeps(cms),
     cms: cmsFull,
-    entityGroups: { sites: cms.sites, groups: cms.entityGroups },
-    mediaFolders: { sites: cms.sites, folders: cms.mediaFolders },
-    plugins,
+    entityGroups: { sites: cms.sites, groups: cms.entityGroups }, mediaFolders: { sites: cms.sites, folders: cms.mediaFolders }, mediaDam: { sites: cms.sites, media: cms.media, dam: cms.mediaDam, storage: createStorageDriver() }, workflows: { sites: cms.sites, workflows: cms.workflows, docs: cms.docStore },
+    plugins, roles: cms.roles, email, transfer: transferDeps(cms), endUsers: { sites: cms.sites, users: cms.endUsers, hasher: authDeps.hasher, secret: process.env.END_USER_JWT_SECRET || process.env.AUTH_SECRET || 'development-end-user-secret' },
     authorizer,
     tokens: { tokens: cms.tokens },
     media: {
@@ -61,13 +62,13 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     internalTls: { domains: cms.domains, secret: process.env.CMS_INTERNAL_SECRET || undefined },
     adminDomains: { sites: cms.sites, domains: cms.domains, tagCache: cms.tagCache, cnameTarget: process.env.CMS_PUBLIC_CNAME_TARGET || undefined },
     adminSites: { sites: cms.sites },
-    adminSchema: { sites: cms.sites, service: cms.schemaService, events: cms.events },
+    adminSchema: { sites: cms.sites, service: cms.schemaService, events: cms.events, isSlugTaken: schemaSlugTaken(cms) },
     adminComponents: { sites: cms.sites, components: cms.components },
     releases: { sites: cms.sites, releases: createDrizzleReleaseStore(), docStore: cms.docStore, tagCache: cms.tagCache, events: cms.events, enqueue: enqueueCmsJob, tx: (fn) => getDb().transaction(fn) },
     search: (process.env.EMBEDDING_PROVIDER ?? 'mock') !== 'off' ? { sites: cms.sites, service: documents, embeddings: createDrizzleEmbeddingStore(), embedder: createEmbedder() } : undefined,
-    documents: { sites: cms.sites, service: documents },
+    documents: { sites: cms.sites, service: documents, registry: cms.registry },
     adminWebhooks: { sites: cms.sites, webhooks: cms.webhooks, enqueue: enqueueCmsJob, dlq: createDrizzleDlqStore() },
-    auth: buildAuthDeps(cms),
+    auth: authDeps,
     collaboration: { sites: cms.sites, service: documents, docStore: cms.docStore, locks: createDrizzleLockStore(), events: cms.events, audit: cms.audit },
     i18n: { sites: cms.sites, service: documents, docStore: cms.docStore, registry: cms.registry, events: cms.events },
     seo: { sites: cms.sites, redirects },
@@ -94,7 +95,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
       embeddings: createDrizzleEmbeddingStore(),
       embedder: createEmbedder(),
       plugins,
+      canvas: cms.canvas,
     },
   }
-  return { appDeps, cmsFull }
-}
+  return { appDeps, cmsFull } }

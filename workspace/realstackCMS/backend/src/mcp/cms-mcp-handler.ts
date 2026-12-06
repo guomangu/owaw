@@ -15,6 +15,7 @@ import { MCP_TOOL_NAMES, callMcpTool } from './cms-mcp-tools.js'
 import type { EmbeddingStore } from '../cms/ai/embedding-store.js'
 import type { Embedder } from '../cms/ai/embeddings.js'
 import type { CmsPlugin } from '../cms/plugins/plugin.types.js'
+import type { CanvasStore } from '../cms/canvas/canvas-store.js'
 import { collectPluginMcpTools } from '../cms/plugins/plugin-registry.js'
 import { ApiError } from '../lib/errors.js'
 
@@ -36,6 +37,7 @@ export interface McpDeps {
   embeddings?: EmbeddingStore
   embedder?: Embedder
   plugins?: CmsPlugin[]
+  canvas?: CanvasStore
 }
 
 interface JsonRpcRequest {

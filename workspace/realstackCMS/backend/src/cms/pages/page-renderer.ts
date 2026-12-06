@@ -12,6 +12,8 @@ import { matchPage, normalizePath } from './route-matcher.js'
 import type { DocumentEnvelope, DocumentPage } from '../documents/document.types.js'
 import type { SiteDef } from '../registry/registry.types.js'
 import type { CardTemplate } from '../cards/card.types.js'
+import type { CanvasStore } from '../canvas/canvas-store.js'
+import { renderPageCanvas } from '../canvas/page-canvas-render.js'
 
 export interface RenderDeps {
   sites: SiteStore
@@ -21,6 +23,7 @@ export interface RenderDeps {
   cards: CardStore
   registry: SchemaRegistry
   documents: (siteId: string, entityUid: string) => DocumentServiceApi
+  canvas?: CanvasStore
 }
 
 export interface RenderedPage {
@@ -34,6 +37,9 @@ export interface RenderedPage {
   cardTemplates: CardTemplate[]
   seo: Record<string, unknown>
   etag: string
+  resolvedTree?: Awaited<ReturnType<typeof renderPageCanvas>>['resolvedTree']
+  globalRegions?: Awaited<ReturnType<typeof renderPageCanvas>>['globalRegions']
+  breadcrumbs?: Awaited<ReturnType<typeof renderPageCanvas>>['breadcrumbs']
 }
 
 export interface RenderRedirect {
@@ -74,7 +80,8 @@ export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: s
   if (page?.boundEntityUid) entityUids.add(page.boundEntityUid)
   const cardTemplates = allCards.filter((c) => entityUids.has(c.entityUid))
   const seo = { title: page?.title ?? site.name, ...(site.seoDefaults ?? {}), ...(page?.seo ?? {}) }
+  const canvas = deps.canvas ? await renderPageCanvas({ store: deps.canvas, siteId: site.id, tree: page?.tree, path, routeParams, entity: entity as never, views: deps.views, docs: (uid) => deps.documents(site.id, uid) }) : undefined
   const body = { site: site.slug, path, page: page?.id ?? null, entity: entity?.id ?? null, views: Object.keys(viewsData) }
   const etag = `"${createHash('sha1').update(JSON.stringify(body)).digest('hex')}"`
-  return { site, path, page, entity, routeParams, views: allViews, viewsData, cardTemplates, seo, etag }
+  return { site, path, page, entity, routeParams, views: allViews, viewsData, cardTemplates, seo, etag, ...canvas }
 }

@@ -63,6 +63,7 @@ function scalarValidator(field: ValidatorField, components?: Map<string, Compone
       const base = z.uuid('Identifiant m\u00e9dia (uuid) attendu.')
       return r.multiple === true ? z.array(base) : base
     }
+    case 'taxonomy': return z.union([z.string(), z.array(z.string())])
     case 'geo_point':
       return z.object({
         lat: z.number().min(-90).max(90, 'Latitude WGS 84 hors bornes [-90, 90].'),
@@ -90,8 +91,7 @@ function scalarValidator(field: ValidatorField, components?: Map<string, Compone
       return z.unknown()
   }
 }
-
-/** Construit le validateur Zod v4 d'un champ (relation/computed exclus : g\u00e9r\u00e9s autrement). */
+/** Construit le validateur Zod v4 d'un champ. */
 export function buildFieldValidator(field: ValidatorField, components?: Map<string, ComponentDef>, depth = 0): z.ZodType {
   if (field.fieldType === 'relation' || field.fieldType === 'computed') return z.unknown()
   if (depth > 3) return z.unknown()

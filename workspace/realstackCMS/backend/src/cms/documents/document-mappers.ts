@@ -24,6 +24,8 @@ export function docRow(r: Row): DocumentRow {
     authorId: strN(r.authorId),
     publishedAt: (r.publishedAt as Date | null) ?? null,
     firstPublishedAt: (r.firstPublishedAt as Date | null) ?? null,
+    workflowStageId: (r.workflowStageId as string | null) ?? null,
+    assigneeId: (r.assigneeId as string | null) ?? null,
     scheduledAt: (r.scheduledAt as Date | null) ?? null,
     scheduledUnpublishAt: (r.scheduledUnpublishAt as Date | null) ?? null,
     version: Number(r.version ?? 1),

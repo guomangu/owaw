@@ -1,7 +1,10 @@
 # Neon + Codex Luna Portable Infrastructure
 
 Stack de développement autonome **100 % portable et relocalisable** couplant :
-- **Google Antigravity (Gemini Neon)** : benchmark GitHub (*Copier et Faire Mieux*), `MASTER_PLAN.md`, enchaînement réactif piloté par l'achèvement des objectifs (`neon-wait-jobs`, zéro timer aveugle) sur des durées multi-heures ou **multi-jours** (extension organique façon *Akira* bornée uniquement par `NEON_DEV_HOURS`), QA visuelle navigateur et validation `neon-prod-verify`.
+- **Google Antigravity (Gemini Neon) + Codex CLI (`gpt-6-luna`) — Boucle Éternelle Tri-Agent Économique en Tokens (MAX 3 strict)** bornée par `.env` (`NEON_DEV_HOURS` sur plusieurs heures ou jours, attente groupée via `neon-wait-jobs`, zéro timer aveugle) :
+  1. **Concepteur-Analyste (Long Terme)** — Gemini Neon (Stratège) + `research` (lecture seule) : benchmark GitHub (*Copier et Faire Mieux*), architecture, contrats inter-couches, `COMPETITOR_AUDIT.md`, `MASTER_PLAN.md`, ordres massifs vers **minimum 3 workers parallèles**.
+  2. **Développeur-Worker (Court Terme)** — `codex-worker` (`gpt-6-luna`) : **minimum 3 workers parallèles** sur *lanes* disjointes (`allowed_paths` stricts, `strict_guard: true`) exécutant de **gros objectifs complets** pour amortir le chargement du contexte en cache chaud.
+  3. **Testeur-Contrôleur (Moyen Terme — Contrôle Groupé & Routage Dual)** — Gemini Neon (Contrôleur) + `browser` / **BrowserOS neo** + `neon-prod-verify` : vérifie **simultanément** les sorties de tous les workers (contrats inter-couches, tests/E2E, QA navigateur) puis renvoie les défauts mineurs groupés aux Workers (`codex_resume`) ou escalade les défauts majeurs au Concepteur-Analyste.
 - **OpenAI Codex CLI (`gpt-6-luna`)** : exécution autonome isolée dans `runtime/` + `codex-home/` via session OAuth ChatGPT (aucune clé API facturée à l'usage).
 - **Plugins Antigravity** :
   - `plugins/codex-executor` (`codex-worker` MCP stdio, garde-fous temps réel, cache lanes 90 min, 250–500 commandes max, kill récursif Linux, piloté par `.env`).

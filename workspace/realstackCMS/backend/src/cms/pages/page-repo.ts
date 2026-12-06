@@ -16,6 +16,7 @@ export interface Page {
   pageKind: 'static' | 'collection' | 'entity_detail'
   boundEntityUid: string | null
   blocks: PageBlock[]
+  tree?: import('../canvas/canvas.types.js').CanvasNode[]
   seo: Record<string, unknown>
   status: 'draft' | 'published'
   locale: string
@@ -29,6 +30,7 @@ export interface PageInput {
   pageKind?: Page['pageKind']
   boundEntityUid?: string | null
   blocks?: PageBlock[]
+  tree?: import('../canvas/canvas.types.js').CanvasNode[]
   seo?: Record<string, unknown>
   status?: 'draft' | 'published'
   locale?: string

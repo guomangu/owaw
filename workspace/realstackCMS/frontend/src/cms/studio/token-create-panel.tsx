@@ -5,6 +5,8 @@ import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { cmsAdmin } from '../api/cms-admin-client';
+import { FormField } from './form-field';
+import { ChoiceRow } from './choice-row';
 
 const SCOPE_GROUPS: { label: string; scopes: string[] }[] = [
   { label: 'Lecture', scopes: ['ai:read', 'content:read'] },
@@ -15,15 +17,17 @@ const SCOPE_GROUPS: { label: string; scopes: string[] }[] = [
 ];
 
 /** Panneau "+ Token IA" : cases à cocher de scopes puis génération (token affiché une seule fois). */
-export function TokenCreatePanel({ onError }: { onError: (message: string) => void }) {
+export function TokenCreatePanel({ onError, onCreated }: { onError: (message: string) => void; onCreated?: () => void }) {
   const theme = useTheme();
   const [scopes, setScopes] = useState<string[]>(['ai:read']);
   const [plainToken, setPlainToken] = useState<string | null>(null);
+  const [name, setName] = useState(''); const [description, setDescription] = useState(''); const [kind, setKind] = useState('api'); const [expiresAt, setExpiresAt] = useState('');
 
   const createToken = async () => {
     try {
-      const res = (await cmsAdmin.createToken({ name: `token-${Date.now()}`, scopes })) as { token?: string };
+      const res = (await cmsAdmin.createToken({ name: name.trim() || `token-${Date.now()}`, description, kind, scopes, expiresAt: expiresAt || null })) as { token?: string };
       setPlainToken(res.token ?? null);
+      onCreated?.();
     } catch (err) {
       onError(err instanceof Error ? err.message : 'Création impossible.');
     }
@@ -32,6 +36,10 @@ export function TokenCreatePanel({ onError }: { onError: (message: string) => vo
   return (
     <GlassSurface depth={2}>
       <ThemedText type="smallBold">+ Token IA (scopes)</ThemedText>
+      <FormField label="Nom du jeton" value={name} onChangeText={setName} />
+      <FormField label="Description" value={description} onChangeText={setDescription} />
+      <ChoiceRow options={['api', 'admin', 'transfer']} selected={kind} onSelect={setKind} />
+      <FormField label="Expiration ISO (facultative)" value={expiresAt} onChangeText={setExpiresAt} placeholder="2027-01-01T00:00:00Z" />
       {SCOPE_GROUPS.map((group) => (
         <View key={group.label} style={styles.rowWrap}>
           <ThemedText style={styles.groupLabel}>{group.label}</ThemedText>

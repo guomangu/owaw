@@ -25,6 +25,7 @@ const TS_TYPE: Record<string, string> = {
   time: 'string',
   password: 'string',
   color: 'string',
+  taxonomy: 'string | string[]',
 }
 
 function fieldTsType(field: SiteSchema['entityTypes'][number]['fields'][number]): string {

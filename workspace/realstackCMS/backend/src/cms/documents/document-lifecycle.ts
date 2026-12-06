@@ -13,6 +13,8 @@ export async function publishDocument(
 ): Promise<DocumentEnvelope> {
   const { deps, invalidate, mustRow, writeRevision, envelopeFor } = ctx
   const row = await mustRow(id)
+  const workflow = await deps.workflows?.findForEntity(ctx.siteId, ctx.entityUid)
+  if (workflow?.requiredStageId && row.workflowStageId !== workflow.requiredStageId) throw new ApiError(409, 'WORKFLOW_STAGE_REQUIRED', 'Le document doit être à l’étape requise avant publication.')
   const scheduledAt = opts.scheduledAt ? new Date(opts.scheduledAt) : null
   const now = new Date()
   const isScheduled = scheduledAt !== null && scheduledAt > now

@@ -61,6 +61,7 @@ export function entityRowToDef(row: Row, fields: FieldDef[] = []): EntityTypeDef
     defaultCardUid: row.defaultCardUid == null ? null : String(row.defaultCardUid),
     config: (row.config ?? {}) as Record<string, unknown>,
     groupId: row.groupId == null ? null : String(row.groupId),
+    pathPattern: row.pathPattern == null ? null : String(row.pathPattern),
     mainField: row.mainField == null ? null : String(row.mainField),
     listConfig: (row.listConfig ?? {}) as Record<string, unknown>,
     editConfig: (row.editConfig ?? {}) as Record<string, unknown>,

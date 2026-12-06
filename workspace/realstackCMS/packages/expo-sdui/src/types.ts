@@ -8,6 +8,12 @@ export interface SduiNode {
   url?: string
   focalPoint?: { x: number; y: number }
   blocks?: SduiNode[]
+  globalRegions?: Record<string, SduiNode | SduiNode[]>
+}
+
+export interface CanvasRenderResult {
+  resolvedTree: SduiNode
+  globalRegions: Record<string, SduiNode | SduiNode[]>
 }
 
 export interface SduiScreen extends SduiNode {

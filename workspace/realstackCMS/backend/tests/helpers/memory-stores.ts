@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { ApiError } from '../../src/lib/errors.js'
-import { entityRowToDef, fieldRowToDef, siteRowToDef } from '../../src/cms/admin/mappers.js'
+import { entityRowToDef, siteRowToDef } from '../../src/cms/admin/mappers.js'
+import { createMemoryFieldStore } from './memory-field-store.js'
 import type { EntityStore, FieldInput, FieldPatch, FieldStore, EntityTypeInput, EntityTypePatch } from '../../src/cms/admin/entity-store.types.js'
 import type { SiteInput, SitePatch, SiteStore } from '../../src/cms/admin/site-store.js'
 
@@ -10,7 +11,6 @@ type Row = Record<string, unknown>
 export function createMemoryStores() {
   const siteRows = new Map<string, Row>()
   const entityRows = new Map<string, Row>()
-  const fieldRows = new Map<string, Map<string, Row>>()
   const now = () => new Date()
 
   const sites: SiteStore = {
@@ -49,8 +49,7 @@ export function createMemoryStores() {
     },
   }
 
-  const fieldsOf = (entityTypeId: string) =>
-    [...(fieldRows.get(entityTypeId)?.values() ?? [])].sort((a, b) => Number(a.position) - Number(b.position)).map(fieldRowToDef)
+  const { fields, fieldsOf } = createMemoryFieldStore(now)
 
   const entities: EntityStore = {
     listBySite: async (siteId) =>
@@ -70,7 +69,7 @@ export function createMemoryStores() {
         singularName: input.singularName, pluralName: input.pluralName, kind: input.kind ?? 'collection',
         icon: input.icon ?? 'layers', description: input.description ?? null, slugField: input.slugField ?? null,
         hasGeo: input.hasGeo ?? false, draftAndPublish: input.draftAndPublish ?? true,
-        i18nEnabled: input.i18nEnabled ?? false, defaultCardUid: null, config: input.config ?? {},
+        i18nEnabled: input.i18nEnabled ?? false, defaultCardUid: null, config: input.config ?? {}, groupId: input.groupId ?? null, mainField: input.mainField ?? null, listConfig: input.listConfig ?? {}, editConfig: input.editConfig ?? {},
         version: 1, createdAt: now(), updatedAt: now(), deletedAt: null,
       }
       entityRows.set(row.id as string, row)
@@ -87,38 +86,6 @@ export function createMemoryStores() {
       const row = entityRows.get(id)
       if (!row || row.deletedAt) throw new ApiError(404, 'ENTITY_TYPE_NOT_FOUND', 'Entit\u00e9 introuvable.')
       row.deletedAt = now()
-    },
-  }
-
-  const fields: FieldStore = {
-    listByEntity: async (entityTypeId) => fieldsOf(entityTypeId),
-    findByName: async (entityTypeId, name) => {
-      const row = fieldRows.get(entityTypeId)?.get(name)
-      return row ? fieldRowToDef(row) : null
-    },
-    add: async (entityTypeId, input: FieldInput) => {
-      if (fieldRows.get(entityTypeId)?.has(input.name)) throw new ApiError(409, 'FIELD_CONFLICT', 'Champ d\u00e9j\u00e0 existant.')
-      const row: Row = {
-        id: randomUUID(), entityTypeId, name: input.name, label: input.label, fieldType: input.fieldType,
-        required: input.required ?? false, uniqueValue: input.uniqueValue ?? false, indexed: input.indexed ?? false,
-        searchable: input.searchable ?? true, localized: input.localized ?? false, defaultValue: input.defaultValue ?? null,
-        validationRules: input.validationRules ?? {}, relationConfig: input.relationConfig ?? null,
-        uiHints: input.uiHints ?? {}, position: input.position ?? 0, createdAt: now(), updatedAt: now(),
-      }
-      if (!fieldRows.has(entityTypeId)) fieldRows.set(entityTypeId, new Map())
-      fieldRows.get(entityTypeId)!.set(input.name, row)
-      return fieldRowToDef(row)
-    },
-    update: async (entityTypeId, name, patch: FieldPatch) => {
-      const row = fieldRows.get(entityTypeId)?.get(name)
-      if (!row) throw new ApiError(404, 'FIELD_NOT_FOUND', 'Champ introuvable.')
-      Object.assign(row, patch, { updatedAt: now() })
-      return fieldRowToDef(row)
-    },
-    remove: async (entityTypeId, name) => {
-      const map = fieldRows.get(entityTypeId)
-      if (!map?.has(name)) throw new ApiError(404, 'FIELD_NOT_FOUND', 'Champ introuvable.')
-      map.delete(name)
     },
   }
 

@@ -10,6 +10,8 @@ import { createAuthAdminRouter, type AuthAdminDeps } from './cms-auth-admin.js'
 import { createAuthSessionsRouter } from './cms-auth-sessions.js'
 import { createAuthStatusRouter } from './cms-auth-status.js'
 import { createAuthOidcRouter, type AuthOidcDeps } from './cms-auth-oidc.js'
+import { createAuthProfileRouter } from './cms-auth-profile.js'
+import type { EmailService } from '../cms/email/email-service.js'
 
 export interface AuthDeps extends AuthAdminDeps, AuthOidcDeps {
   users: AuthStore
@@ -17,6 +19,7 @@ export interface AuthDeps extends AuthAdminDeps, AuthOidcDeps {
   hasher: PasswordHasher
   rateLimiter?: RateLimiter
   authorizer?: Authorizer
+  email?: EmailService
 }
 
 /** Routes d'authentification Studio : sessions + admin + OIDC. */
@@ -26,6 +29,7 @@ export function createAuthRouter(deps: AuthDeps): Hono {
   const helpers = createSessionHelpers(deps.rateLimiter, secure)
   const userAuth = createUserAuthorizer({ users: deps.users, sites: deps.sites })
   router.route('/', createAuthStatusRouter(deps))
+  router.route('/', createAuthProfileRouter({ ...deps, authorizer: userAuth }))
   router.route('/', createAuthSessionsRouter(deps, { ...helpers, userAuth }))
   router.route('/', createAuthAdminRouter(deps))
   router.route('/', createAuthOidcRouter(deps))

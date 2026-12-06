@@ -28,5 +28,6 @@ function renderNode(node: ViewModel, registry: Registry, key: string): ReactNode
 export function SduiRenderer({ screen, registry, platforms }: { screen: SduiNode; registry: Registry; platforms?: string[] }) {
   const model = toViewModel(screen, platforms)
   if (!model) return null
-  return createElement(Fragment, null, renderNode(model, registry, 'root'))
+  const regions = Object.entries(screen.globalRegions ?? {}).flatMap(([name, value]) => (Array.isArray(value) ? value : [value]).map((region, i) => renderNode(toViewModel(region, platforms) ?? { type: 'GlobalRegion', props: { name }, source: null, children: [] }, registry, `region.${name}.${i}`)))
+  return createElement(Fragment, null, ...regions, renderNode(model, registry, 'root'))
 }

@@ -21,6 +21,10 @@ export interface ViewConfig {
   cardTemplateUid: string
   layoutConfig: Record<string, unknown>
   cacheTtlSec: number
+  filterLogic?: 'AND' | 'OR'
+  contextualFilters?: unknown[]
+  viewMode?: string
+  paginationConfig?: Record<string, unknown>
 }
 
 export interface ViewInput {
@@ -33,6 +37,10 @@ export interface ViewInput {
   cardTemplateUid: string
   layoutConfig?: Record<string, unknown>
   cacheTtlSec?: number
+  filterLogic?: 'AND' | 'OR'
+  contextualFilters?: unknown[]
+  viewMode?: string
+  paginationConfig?: Record<string, unknown>
 }
 
 export interface ViewExecuteParams {
@@ -42,4 +50,6 @@ export interface ViewExecuteParams {
   offset?: number
   cursor?: string
   near?: NearFilter
+  routeEntity?: Record<string, unknown>
+  currentDocId?: string
 }

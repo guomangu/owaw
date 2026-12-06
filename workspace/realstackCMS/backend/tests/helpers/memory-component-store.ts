@@ -18,7 +18,7 @@ export function createMemoryComponentStore(): ComponentStore & { rows: Map<strin
     create: async (siteId, input: ComponentInput) => {
       if (rows.has(key(siteId, input.uid))) throw new ApiError(409, 'COMPONENT_CONFLICT', `Composant "${input.uid}" déjà existant.`)
       const now = new Date().toISOString()
-      const row: ComponentDef = { id: randomUUID(), siteId, uid: input.uid, displayName: input.displayName, description: input.description ?? null, fields: input.fields, createdAt: now, updatedAt: now }
+      const row: ComponentDef = { id: randomUUID(), siteId, uid: input.uid, displayName: input.displayName, description: input.description ?? null, category: input.category ?? 'default', icon: input.icon ?? 'layers', fields: input.fields, createdAt: now, updatedAt: now }
       rows.set(key(siteId, input.uid), row)
       return toDef(row)
     },

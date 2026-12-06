@@ -4,7 +4,7 @@
 > **Système cible :** Fedora Linux 44 (x86_64 / aarch64)  
 > **Objectif :** Mettre en place une chaîne de développement multi-agents **100 % portable**, sans réinventer de code d'infrastructure, en exploitant exclusivement les **deux abonnements existants** (Google Antigravity pour la supervision + OpenAI ChatGPT OAuth pour l'exécution via `gpt-6-luna`), sans clé API facturée à l'usage.
 >
-> **Note d'implémentation :** L'ensemble de ce blueprint est automatisé par [`install.sh`](./install.sh) et piloté par [`.env`](./.env) selon un **paradigme événementiel sans timer aveugle** (`neon-wait-jobs` réveille Neon dès l'achèvement réel des workers, enchaînant des vagues organiques potentiellement **multi-jours** façon *Akira* dans la seule limite du budget total `NEON_DEV_HOURS` ; `NEON_CHECK_INTERVAL_MINUTES` sert de garde-fou anti-dérive uniquement, modèle `gpt-6-luna`, cache lanes `90` min, `250`–`500` commandes). Quand Codex et Antigravity sont déjà installés et connectés sur Fedora 44, `./install.sh` importe automatiquement la session OAuth et valide les plugins sans étape manuelle.
+> **Note d'implémentation :** L'ensemble de ce blueprint est automatisé par [`install.sh`](./install.sh) et piloté par [`.env`](./.env) selon une **boucle éternelle tri-agent économique en tokens (`Concepteur-Analyste` Long Terme · `>= 3 Développeurs-Workers` Court Terme sur objectifs immenses · `Testeur-Contrôleur` Moyen Terme en audit groupé et routage dual)** sans timer aveugle (`neon-wait-jobs` sans `--any` réveille Neon quand toute la vague termine, enchaînant des vagues organiques potentiellement **multi-jours** façon *Akira* dans la seule limite du budget total `NEON_DEV_HOURS` ; `NEON_CHECK_INTERVAL_MINUTES` sert de garde-fou anti-dérive uniquement, modèle `gpt-6-luna`, cache lanes `90` min, `250`–`500` commandes). Quand Codex et Antigravity sont déjà installés et connectés sur Fedora 44, `./install.sh` importe automatiquement la session OAuth et valide les plugins sans étape manuelle.
 
 ---
 
@@ -145,8 +145,9 @@ cat << 'EOF' > "$PORTABLE_ROOT/workspace/.agents/rules/autonomous-loop.md"
    - Maintenir des `lane` persistantes par domaine fonctionnel (`core-engine`, `ui-frontend`, `api-backend`, `tests-e2e`) et utiliser `codex_resume` pour la continuité de contexte.
 
 3. **Enchaînement Piloté par Objectifs & Extension Infinie Multi-Jours (Zéro Timer Aveugle) :**
-   - Abandonner les timers aveugles : lancer `neon-wait-jobs --jobs <ids> --max-wait <check_interval_sec>` juste après l'envoi des workers afin de se réveiller **dès que tous les workers achèvent leur vague** (`check_interval_sec` = filet anti-dérive uniquement).
-   - À chaque réveil (`neon-loop-checkpoint <dir> --tick`) : inspecter `codex_job_status`, `git diff` et tests réels ; tant que `elapsed_minutes < dev_budget_minutes` (`NEON_DEV_HOURS`, pouvant couvrir plusieurs jours façon *Akira*), étendre organiquement `MASTER_PLAN.md` et relancer sans temps mort via `codex_resume` ou `codex_batch_exec`.
+   - Rester strictement sur **3 types d'agents maximum** et **optimiser les tokens** : **Concepteur-Analyste (Long Terme)** émettant de gros objectifs vers **au minimum 3 Développeurs-Workers (Court Terme)** en cache chaud (`session_mode: "auto"`), et **Testeur-Contrôleur (Moyen Terme)** vérifiant toute la vague d'un seul bloc + vagues périodiques d'hygiène/contrats et zéro édition de plans globaux pendant qu'un worker actif tourne.
+   - Abandonner les timers aveugles tout en évitant les réveils unitaires coûteux : lancer `neon-wait-jobs --jobs <id1>,<id2>,<id3> --max-wait <check_interval_sec>` (sans `--any`) afin de réveiller le Testeur-Contrôleur **une seule fois quand tous les workers de la vague terminent** (`check_interval_sec` = filet anti-dérive uniquement).
+   - À chaque réveil groupé (`neon-loop-checkpoint <dir> --tick`) : le Testeur-Contrôleur vérifie simultanément `codex_job_status`, contrats inter-couches, `git diff`, tests réels et UI navigateur ; il renvoie les défauts mineurs directement aux Workers via `codex_resume` (cache chaud) ou escalade tout défaut majeur architectural au Concepteur-Analyste ; sinon, tant que `elapsed_minutes < dev_budget_minutes` (`NEON_DEV_HOURS`), le Concepteur étend organiquement `MASTER_PLAN.md` et relance `>= 3` workers massifs.
 
 4. **Contrôle Visuel Navigateur & Validation Production (`neon-prod-verify`) :**
    - Dès qu'une interface utilisateur, un dashboard ou un rendu web est produit ou modifié, rebuilder/démarrer l'application localement et **ouvrir BrowserOS neo ou le navigateur intégré d'Antigravity**.
@@ -195,9 +196,9 @@ chmod +x "$PORTABLE_ROOT/doctor.sh"
 
 ---
 
-## 4. Cycle Opérationnel Complet de Gemini Neon (Développement Infini Façon *Akira* Borné par `NEON_DEV_HOURS`)
+## 4. Cycle Opérationnel Tri-Agent Complet de Gemini Neon (Développement Infini Façon *Akira* Borné par `NEON_DEV_HOURS`)
 
-Dès que la stack est installée et validée, **Gemini Neon** opère selon la boucle continue événementielle suivante (**sans timer aveugle**) :
+Dès que la stack est installée et validée, le système opère avec **strictement 3 types d'agents maximum** (**Concepteur-Analyste** Long Terme · **Développeur-Worker** Court Terme · **Testeur-Contrôleur** Moyen Terme avec véto) selon la boucle continue événementielle suivante (**sans timer aveugle**) :
 
 ```text
 [1. Benchmarking GitHub Concurrents] ──► Extraction des meilleures idées & UX
@@ -218,8 +219,8 @@ Dès que la stack est installée et validée, **Gemini Neon** opère selon la bo
    - Pour tout nouveau projet ou fonctionnalité majeure, Neon explore les dépôts GitHub concurrents les plus étoilés/pertinents, recense leurs forces et consolide le meilleur de chacun dans `MASTER_PLAN.md`.
 2. **Phase 2 — Délégation de Plans Massifs à `gpt-6-luna` :**
    - Neon envoie des spécifications complètes et structurées (architecture, modèles, logique métier, tests E2E et UI) aux workers Codex via `codex_exec` ou `codex_batch_exec` (`allowed_paths` disjoints, sans retour partiel).
-3. **Phase 3 — Enchaînement Piloté par les Objectifs (Zéro Timer Aveugle, Multi-Jours Possible) :**
-   - Neon **n'attend plus passivement** un délai fixe : `neon-wait-jobs --max-wait <check_interval_sec>` réveille l'orchestrateur à la seconde où tous les workers achèvent leur vague (`check_interval_sec` = filet anti-dérive uniquement). Tant qu'il reste du budget temps global dans `NEON_DEV_HOURS` (qui peut couvrir **plusieurs jours**), le projet croît et se durcit continuellement.
+3. **Phase 3 — Réveil Groupé & Testeur-Contrôleur (Moyen Terme + Routage Dual, Multi-Jours Possible) :**
+   - Neon **n'attend ni sur un timer fixe ni worker par worker** : `neon-wait-jobs --jobs <ids> --max-wait <check_interval_sec>` réveille l'orchestrateur **une seule fois à l'achèvement de toute la vague (`>= 3` workers)**. Le Testeur-Contrôleur audite simultanément la cohérence transversale (Backend ↔ Frontend ↔ DB ↔ Docs), renvoie les défauts mineurs groupés directement aux Workers (`codex_resume`) et escalade tout défaut majeur au Concepteur-Analyste. Tant que `NEON_DEV_HOURS` reste positif, le cycle Conception massive $\rightarrow$ `>= 3` Workers $\rightarrow$ Contrôle groupé (+ Hygiène périodique) continue sans perte de contexte.
 4. **Phase 4 — Inspection Visuelle & Mise en Production (`neon-prod-verify`) :**
    - Après chaque vague touchant l'API ou l'UI, Neon rebuilde/recharge la stack locale, inspecte le rendu réel dans le navigateur (BrowserOS neo / Antigravity) et valide la maturité complète jusqu'à la production via `neon-prod-verify`.
 

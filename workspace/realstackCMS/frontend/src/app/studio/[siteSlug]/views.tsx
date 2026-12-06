@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, View } from 'react-native';
-
+import { View } from 'react-native';
+import { StudioBtn } from '@/cms/studio/studio-btn';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
@@ -17,9 +17,7 @@ import { viewConfigToState, type ViewBuilderState } from '@/cms/studio/view-quer
 import { emitAgentEvent } from '@/lib/agent-props';
 import type { CmsDocumentPage, CmsEntityType } from '@/cms/types';
 import { styles } from '@/cms/studio/styles/views-styles';
-
 type SavedView = { uid: string; name?: string; entityUid: string; queryConfig: Record<string, unknown>; displayMode?: string; cardTemplateUid?: string };
-
 /** Atelier Vues — « listes intelligentes » : briques visuelles sans code (<= 95 lignes). */
 export default function ViewsScreen() {
   const theme = useTheme();
@@ -35,14 +33,11 @@ export default function ViewsScreen() {
   const [msg, setMsg] = useState<string | null>(null);
   const selected = entityList.find((e) => e.uid === entityUid) ?? null;
   const savedViews = (views.data?.items ?? []) as SavedView[];
-
   const runPreview = async (config: Record<string, unknown>) => {
     if (!entityUid) return;
-    const res = await cmsContent.query(slug, entityUid, { ...config, status: 'all' });
-    setPreview(res);
-    emitAgentEvent('preview-view', 'success', entityUid);
+    try { const res = await cmsContent.query(slug, entityUid, { ...config, status: 'all' }); setPreview(res); emitAgentEvent('preview-view', 'success', entityUid); }
+    catch (error) { setMsg(error instanceof Error ? error.message : 'Aperçu impossible.'); emitAgentEvent('preview-view', 'error', entityUid); }
   };
-
   const save = async (config: Record<string, unknown>) => {
     if (!entityUid) return;
     const entityCard = ((cards.data?.items ?? []) as { uid: string; entityUid: string }[]).find((c) => c.entityUid === entityUid);
@@ -66,7 +61,6 @@ export default function ViewsScreen() {
       emitAgentEvent('save-view', 'error', entityUid);
     }
   };
-
   return (
     <ScreenShell title={`Listes intelligentes de /${slug}`}>
       <ThemedText type="smallBold">1. Quoi afficher ?</ThemedText>
@@ -74,9 +68,9 @@ export default function ViewsScreen() {
       <ChoiceRow options={entityList.length ? entityList.map((e) => e.displayName) : ['(créez d’abord un type de fiche dans Entités)']} selected={selected?.displayName ?? ''} onSelect={(label) => setEntityUid(entityList.find((e) => e.displayName === label)?.uid ?? '')} />
       {selected ? <ViewBuilder key={editingUid ?? 'new'} entity={selected} initial={editingState} onPreview={(c) => void runPreview(c)} onSave={(c) => void save(c)} /> : null}
       {editingUid ? (
-        <Pressable accessibilityRole="button" onPress={() => { setEditingUid(null); setEditingState(null); }} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <StudioBtn onPress={() => { setEditingUid(null); setEditingState(null); }} style={{ minHeight: 44, justifyContent: 'center' }}>
           <ThemedText style={{ color: theme.textSecondary, fontWeight: '600' }}>✕ Annuler la modification</ThemedText>
-        </Pressable>
+        </StudioBtn>
       ) : null}
       {msg ? <ThemedText style={styles.msg}>{msg}</ThemedText> : null}
       {preview ? (
@@ -90,12 +84,12 @@ export default function ViewsScreen() {
           <GlassSurface key={v.uid} depth={2} style={styles.panel}>
             <ThemedText type="smallBold">{v.name ?? v.uid}</ThemedText>
             <View style={styles.row}>
-              <Pressable accessibilityRole="button" onPress={() => { setEntityUid(v.entityUid); setEditingUid(v.uid); setEditingState(viewConfigToState(v.queryConfig)); setMsg(null); }} style={{ minHeight: 44, justifyContent: 'center' }}>
+              <StudioBtn onPress={() => { setEntityUid(v.entityUid); setEditingUid(v.uid); setEditingState(viewConfigToState(v.queryConfig)); setMsg(null); }} style={{ minHeight: 44, justifyContent: 'center' }}>
                 <ThemedText style={{ color: theme.accent, fontWeight: '600' }}>Modifier</ThemedText>
-              </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => confirmAction('Supprimer la liste', `Supprimer la liste « ${v.name ?? v.uid} » ?`, () => void cmsAdmin.deleteView(slug, v.uid).then(views.reload))} style={{ minHeight: 44, justifyContent: 'center' }}>
+              </StudioBtn>
+              <StudioBtn onPress={() => confirmAction('Supprimer la liste', `Supprimer la liste « ${v.name ?? v.uid} » ?`, () => void cmsAdmin.deleteView(slug, v.uid).then(views.reload))} style={{ minHeight: 44, justifyContent: 'center' }}>
                 <ThemedText style={styles.danger}>Supprimer</ThemedText>
-              </Pressable>
+              </StudioBtn>
             </View>
           </GlassSurface>
         ))}
