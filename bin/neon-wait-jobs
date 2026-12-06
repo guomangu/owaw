@@ -2,7 +2,7 @@
 /**
  * neon-wait-jobs: Reactive early-completion & max-cadence watcher for Codex async jobs.
  * Exits immediately when all specified jobs reach a terminal state (.meta.json written),
- * or when --max-wait seconds elapse (default: NEON_CHECK_INTERVAL_MINUTES * 60 from .env).
+ * or when --max-wait seconds elapse (default: NEON_WORKER_TIMEOUT_SEC or 1800s from .env).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,6 +21,7 @@ function parseArgs(argv) {
   let maxWaitSec = Math.max(
     10,
     Number(process.env.NEON_CHECK_INTERVAL_SEC) ||
+      Number(process.env.NEON_WORKER_TIMEOUT_SEC) ||
       (Number(process.env.NEON_CHECK_INTERVAL_MINUTES) || DEFAULT_CONFIG.supervision.check_interval_minutes) * 60
   );
   let quiet = false;

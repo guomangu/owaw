@@ -38,14 +38,18 @@ try {
 } catch {}
 
 const devHours = Math.max(0.25, Number(process.env.NEON_DEV_HOURS) || DEFAULT_CONFIG.supervision.dev_hours);
+const workerTimeoutSec = Math.min(
+  3600,
+  Math.max(15, Number(process.env.NEON_WORKER_TIMEOUT_SEC) || DEFAULT_CONFIG.supervision.worker_timeout_sec)
+);
 const checkIntervalMin = Math.max(
   1,
-  Number(process.env.NEON_CHECK_INTERVAL_MINUTES) || DEFAULT_CONFIG.supervision.check_interval_minutes
+  Number(process.env.NEON_CHECK_INTERVAL_MINUTES) || Math.ceil(workerTimeoutSec / 60)
 );
 const devMinutes = Math.max(1, Number(process.env.NEON_DEV_MINUTES) || Math.round(devHours * 60));
 const checkIntervalSec = Math.max(
   60,
-  Number(process.env.NEON_CHECK_INTERVAL_SEC) || checkIntervalMin * 60
+  Number(process.env.NEON_CHECK_INTERVAL_SEC) || workerTimeoutSec
 );
 const maxControlCycles = Math.max(
   1,
@@ -198,6 +202,7 @@ const summary = {
     env_file: fs.existsSync(ENV_FILE) ? ENV_FILE : null,
     dev_hours: devHours,
     dev_minutes: devMinutes,
+    worker_timeout_sec: workerTimeoutSec,
     check_interval_minutes: checkIntervalMin,
     check_interval_sec: checkIntervalSec,
     max_control_cycles: maxControlCycles,
@@ -231,7 +236,7 @@ if (jsonMode) {
 } else {
   console.log(`=== CHECKPOINT SUPERVISION (${summary.target_dir}) ===`);
   console.log(
-    `BUDGET .env : ${summary.supervision.dev_hours}h (${summary.supervision.dev_minutes} min) · garde-fou / ${summary.supervision.check_interval_minutes} min · enchaînement immédiat par objectifs (neon-wait-jobs)`
+    `BUDGET .env : ${summary.supervision.dev_hours}h (${summary.supervision.dev_minutes} min) · mode objectifs (worker timeout ${summary.supervision.worker_timeout_sec}s) · enchaînement immédiat (neon-wait-jobs)`
   );
   console.log(
     `PROGRESSION : vague #${summary.loop.waves_completed} · écoulé ${summary.loop.elapsed_minutes}/${summary.loop.dev_budget_minutes} min (reste ${summary.loop.remaining_hours}h) -> ${summary.loop.status}`

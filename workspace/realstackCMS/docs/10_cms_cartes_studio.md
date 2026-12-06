@@ -29,7 +29,7 @@ Table `cms_card_templates` → JSON : `{ uid, name, entityUid, defaultDepth: 1|2
 | :--- | :--- |
 | `app/s/[siteSlug]/index.tsx` & `[...path].tsx` | Site public SPA (`PageRenderer` : `navigation` avec `StyleSheet.flatten`, `CanvasRenderer` + `renderCanvasWidget`, `ETag`/`304`) |
 | `app/studio.tsx` + `app/studio/[siteSlug]/_layout.tsx` | Hub Studio (guide « Par où commencer ? » + `TemplatePicker` Modèles & Recettes Drupal 1-clic) + onglets temporels **Entités → Vues → Cartes → Pages → Médias → Plus** + ateliers Canvas / Taxonomies / Code Components |
-| `cms/renderer/*` | `RecursiveCard`, `CardSlotRenderer`, `FieldWidget`, `MediaGeoWidget`, `RelationChip`, `ViewRenderer`, `ViewFiltersBar`, `CanvasRenderer`, `canvas-widgets.tsx` (`renderCanvasWidget`, `ContentCard`/`CtaButton` cliquables `/s/:site/...`, `BadgeChip`), `BreadcrumbScrollSpy` (`scroll-margin-top: 84px`) |
+| `cms/renderer/*` | `RecursiveCard` (avec fallback scalaire si `slots` vides), `CardSlotRenderer`, `FieldWidget`, `MediaGeoWidget`, `RelationChip`, `ViewRenderer`, `ViewFiltersBar`, `CanvasRenderer`, `canvas-widgets.tsx` (`renderCanvasWidget`, `ContentCard`/`CtaButton` cliquables `/s/:site/...`, `BadgeChip`), `PageBreadcrumbs`, `BreadcrumbScrollSpy` (`scroll-margin-top: 84px`) |
 | `cms/api/*` + `cms/hooks/*` | Clients typés (`cmsAdmin`, `cmsContent`, `cmsRender`, `cmsAi`), `useCmsQuery` (cache SWR + `AbortController` + reset `loading` en `finally`), `useOfflineQueue` (mutations idempotentes `Idempotency-Key` + backoff) |
 | `services/local-cache.ts`, `services/storage-adapter.ts` | Cache persistant (localStorage web / mémoire natif), sans secret |
 

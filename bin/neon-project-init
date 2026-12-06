@@ -61,7 +61,7 @@ if [ ! -f "$TARGET_DIR/MASTER_PLAN.md" ]; then
 # MASTER_PLAN — $PROJECT_NAME
 
 > **Objectif :** [Décrire la proposition de valeur & l'ADN du projet]
-> **Paradigme :** Boucle éternelle à **3 types d'agents maximum** économique en tokens (**Concepteur-Analyste** Long Terme · **>= 3 Développeurs-Workers** Court Terme sur gros objectifs · **Testeur-Contrôleur** Moyen Terme en audit groupé et routage dual), pilotée par achèvement groupé (\`neon-wait-jobs\`, sans \`--any\`, zéro timer aveugle), bornée uniquement par \`.env\` (\`${NEON_DEV_HOURS}h\` = \`${NEON_DEV_MINUTES} min\`, extensible sur plusieurs jours · garde-fou \`${NEON_CHECK_INTERVAL_MINUTES} min\` · modèle \`${CODEX_DEFAULT_MODEL}\`)
+> **Paradigme :** Boucle éternelle à **3 types d'agents maximum** économique en tokens (**Concepteur-Analyste** Long Terme · **>= 3 Développeurs-Workers** Court Terme sur gros objectifs · **Testeur-Contrôleur** Moyen Terme `gpt-6-luna` auto-correctif + QA DOM-only), pilotée par achèvement groupé (\`neon-wait-jobs\`, sans \`--any\`, zéro timer aveugle), bornée par \`.env\` (\`${NEON_DEV_HOURS}h\` = \`${NEON_DEV_MINUTES} min\`, worker timeout \`${NEON_WORKER_TIMEOUT_SEC}s\`, modèle \`${CODEX_DEFAULT_MODEL}\`)
 
 ## Garde-Fous Structurels & Économie de Tokens
 - Aucun 4e type d'agent : toute sous-tâche appartient à Concepteur-Analyste, Développeur-Worker ou Testeur-Contrôleur.

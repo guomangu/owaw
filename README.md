@@ -32,14 +32,11 @@ Options utiles de `install.sh` : `--sync-auth` (re-synchroniser `~/.codex`), `--
 
 ## Configuration centralisée (`.env`)
 
-Toutes les variables clés sont centralisées dans [`.env`](./.env) (modèle [`.env.example`](./.env.example)), notamment l'**horizon total de développement autonome** (`NEON_DEV_HOURS`, qui peut couvrir **plusieurs jours**) et le plafond garde-fou anti-dérive (`NEON_CHECK_INTERVAL_MINUTES`) :
+Toutes les variables clés sont centralisées dans [`.env`](./.env) (modèle [`.env.example`](./.env.example)), pilotées par **budget temps global** (`NEON_DEV_HOURS`, ex. `12` ou `72`) et **achèvement immédiat des objectifs** (`neon-wait-jobs`, sans timer périodique ni `NEON_CHECK_INTERVAL_MINUTES`) :
 
 ```dotenv
-NEON_DEV_HOURS=72                 # Budget temps total en autonomie complète (ex. 5h, 24h, 72h, 168h)
-NEON_CHECK_INTERVAL_MINUTES=30    # Garde-fou max si un worker n'a pas encore fini (aucune attente si fini avant)
-NEON_MAX_CONTROL_CYCLES=          # Laisser vide : vagues illimitées tant que NEON_DEV_HOURS > 0
-NEON_ENFORCE_WAVE_CAP=0           # 0 = développement continu piloté par l'achèvement des objectifs
-NEON_WORKER_TIMEOUT_SEC=1800      # Timeout par défaut d'un worker Codex (30 min par vague massive)
+NEON_DEV_HOURS=12                 # Budget temps total en autonomie complète (ex. 5, 12, 24, 72)
+NEON_WORKER_TIMEOUT_SEC=1800      # Timeout max d'un worker Codex / plafond d'attente neon-wait-jobs (30 min)
 
 CODEX_DEFAULT_MODEL=gpt-6-luna
 CODEX_DEFAULT_REASONING_EFFORT=medium
@@ -52,8 +49,8 @@ CODEX_DEFAULT_MAX_COMMANDS=250
 - `neon-doctor [--quick|--live]` : vérifie `.env`, prérequis, `config.toml --strict-config`, sandbox Linux, auth OAuth, validation stricte des plugins Antigravity, MCP `codex-worker` et surfaces navigateur.
 - `neon-project-init [dir] [--name NAME] [--no-git]` : prépare un projet (Git + `MASTER_PLAN.md` avec budget `.env` + `COMPETITOR_AUDIT.md`).
 - `neon-github-harvester <owner/repo|url>... [--search "..."]` : extrait métadonnées, licences (avec alerte copyleft), structure, dépendances et README des concurrents GitHub avec cache local 6h.
-- `neon-loop-checkpoint [dir] [--tick] [--reset-loop] [--json]` : génère un résumé compact pour chaque point de contrôle (compteur de cycles `cycle / NEON_MAX_CONTROL_CYCLES`, budget temps `.env`, lanes chaudes, jobs récents, `git diff --stat`, avancement `MASTER_PLAN.md`).
-- `neon-wait-jobs --jobs <id1,id2,...> [--max-wait <sec>]` : attend en mode événementiel que tous les jobs Codex se terminent avant l'échéance `.env` (détection d'achèvement précoce à 0s de latence).
+- `neon-loop-checkpoint [dir] [--tick] [--reset-loop] [--json]` : génère un résumé compact à chaque vague (`waves_completed`, budget temps `.env`, lanes chaudes, jobs récents, `git diff --stat`, avancement `MASTER_PLAN.md`).
+- `neon-wait-jobs --jobs <id1,id2,...> [--max-wait <sec>]` : attend en mode événementiel que tous les jobs Codex se terminent (réveil immédiat à 0s de latence, plafond par défaut `NEON_WORKER_TIMEOUT_SEC`).
 - `neon-prod-verify [dir] [--api-url URL] [--web-url URL] [--max-lines N]` : vérifie de bout en bout qu'un projet/CMS est prêt pour la production (Git, secrets, compose dev/prod, build, tests/E2E, santé API & UI).
 - `neon-handoff [dir] [--summary TXT] [--contracts TXT] [--next TXT] [--spawn]` : génère `HANDOFF.md` + compteur de génération pour passer le relais de **Concepteur `#n` $\rightarrow$ Concepteur `#(n+1)`** sans perte de cache ni ré-audit lorsque le contexte sature.
 - `neon-codex [args...]` : exécute Codex CLI directement dans le `CODEX_HOME` portable isolé sans toucher au `~/.codex` global.

@@ -32,16 +32,17 @@ echo "=== Diagnostic Stack Portable Neon + Codex Luna ==="
 echo "PORTABLE_ROOT : $PORTABLE_ROOT"
 echo "CODEX_HOME    : $CODEX_HOME"
 echo "CODEX_BIN     : $CODEX_BIN"
-echo "CONFIG .env   : ${NEON_DEV_HOURS}h (${NEON_DEV_MINUTES} min) / contrôle ${NEON_CHECK_INTERVAL_MINUTES} min = ${NEON_MAX_CONTROL_CYCLES} cycles · modèle ${CODEX_DEFAULT_MODEL} (${CODEX_DEFAULT_REASONING_EFFORT})"
+echo "CONFIG .env   : ${NEON_DEV_HOURS}h (${NEON_DEV_MINUTES} min) · mode objectifs (neon-wait-jobs, worker timeout ${NEON_WORKER_TIMEOUT_SEC}s) · modèle ${CODEX_DEFAULT_MODEL} (${CODEX_DEFAULT_REASONING_EFFORT})"
 echo ""
 
 echo "[1/5] Prérequis système & binaires"
 if [ -f "$PORTABLE_ROOT/.env" ]; then
   ok "Configuration centrale .env présente ($PORTABLE_ROOT/.env)"
-  if [ "$CODEX_LANE_IDLE_MINUTES" -ge "$NEON_CHECK_INTERVAL_MINUTES" ] 2>/dev/null; then
-    ok "Cohérence cadence (.env): lane TTL ${CODEX_LANE_IDLE_MINUTES}m >= contrôle ${NEON_CHECK_INTERVAL_MINUTES}m (${NEON_MAX_CONTROL_CYCLES} cycles sur ${NEON_DEV_HOURS}h)"
+  _WORKER_TIMEOUT_MIN=$(( (NEON_WORKER_TIMEOUT_SEC + 59) / 60 ))
+  if [ "$CODEX_LANE_IDLE_MINUTES" -ge "$_WORKER_TIMEOUT_MIN" ] 2>/dev/null; then
+    ok "Cohérence cache (.env): lane TTL ${CODEX_LANE_IDLE_MINUTES}m >= worker timeout ${_WORKER_TIMEOUT_MIN}m (budget ${NEON_DEV_HOURS}h)"
   else
-    warn "CODEX_LANE_IDLE_MINUTES (${CODEX_LANE_IDLE_MINUTES}m) < NEON_CHECK_INTERVAL_MINUTES (${NEON_CHECK_INTERVAL_MINUTES}m) — risque d'expiration cache entre cycles"
+    warn "CODEX_LANE_IDLE_MINUTES (${CODEX_LANE_IDLE_MINUTES}m) < timeout worker (${_WORKER_TIMEOUT_MIN}m) — risque d'expiration cache entre vagues"
   fi
 else
   warn "$PORTABLE_ROOT/.env manquant -> lancer $PORTABLE_ROOT/install.sh"

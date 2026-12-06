@@ -231,7 +231,7 @@ if [ "$LINK_PATH_BINS" -eq 1 ]; then
 fi
 
 echo ""
-log "Résumé configuration (.env) : ${NEON_DEV_HOURS}h (${NEON_DEV_MINUTES} min) · contrôle / ${NEON_CHECK_INTERVAL_MINUTES} min · ${NEON_MAX_CONTROL_CYCLES} cycles max · ${CODEX_DEFAULT_MODEL} (${CODEX_DEFAULT_REASONING_EFFORT})"
+log "Résumé configuration (.env) : ${NEON_DEV_HOURS}h (${NEON_DEV_MINUTES} min) · mode objectifs (worker timeout ${NEON_WORKER_TIMEOUT_SEC}s) · ${CODEX_DEFAULT_MODEL} (${CODEX_DEFAULT_REASONING_EFFORT})"
 echo ""
 
 # 9. Diagnostic final

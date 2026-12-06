@@ -19,6 +19,7 @@ export interface RenderedPage {
   resolvedTree?: CanvasNode[];
   canvasTree?: CanvasNode[];
   globalRegions?: GlobalRegion[] | GlobalRegionsMap;
+  breadcrumbs?: { label?: string; title?: string; name?: string; href?: string; path?: string }[];
 }
 
 export interface RenderRedirect {

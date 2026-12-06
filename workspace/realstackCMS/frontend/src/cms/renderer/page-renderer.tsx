@@ -9,6 +9,7 @@ import { BreadcrumbScrollSpy, type BreadcrumbSection } from './breadcrumb-scroll
 import { RecursiveCard } from './recursive-card';
 import { ViewRenderer } from './view-renderer';
 import { CanvasRenderer } from './canvas-renderer';
+import { PageBreadcrumbs } from './page-breadcrumbs';
 const pickRegions = (regions: RenderedPage['globalRegions'], keys: ('header' | 'announcement' | 'sidebar' | 'footer')[]): CanvasNode[][] => !regions ? [] : Array.isArray(regions) ? regions.filter((r) => keys.some((k) => r.name.toLowerCase() === k)).map((r) => r.tree) : keys.flatMap((k) => (regions as GlobalRegionsMap)[k] ?? []);
 
 /** Assemble les blocs L1 d'une page publique + fil d'Ariane ScrollSpy + SEO (titre). */
@@ -40,6 +41,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
       <View style={styles.inner}>
         {headerRegions.map((nodes, index) => <CanvasRenderer key={`hdr-${index}`} nodes={nodes} siteSlug={site.slug} />)}
         <BreadcrumbScrollSpy sections={[{ id: 'section-top', label: site.name }, ...sections]} />
+        <PageBreadcrumbs breadcrumbs={rendered.breadcrumbs} siteSlug={site.slug} />
         {navItems.length ? (
           <View style={[styles.nav, { borderColor: theme.border }]}>
             {navItems.map((item) => (
@@ -59,6 +61,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
           </View>
         ) : null}
         {canvasNodes.length ? <CanvasRenderer nodes={canvasNodes} siteSlug={site.slug} data={Object.values(viewsData).flatMap((pageData) => pageData.items.map((item) => item.data))} /> : null}
+        {page?.pageKind === 'entity_detail' && entity && !(page.blocks ?? []).some((block) => block.type === 'entity_detail') ? <RecursiveCard doc={entity} template={templatesByUid.get(cardTemplates[0]?.uid ?? '') ?? cardTemplates[0]} templatesByUid={templatesByUid} depth={1} siteSlug={site.slug} /> : null}
         {(page?.blocks ?? []).map((block, index) => (
           <View
             key={`${block.type}-${index}`}

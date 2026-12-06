@@ -64,9 +64,10 @@ else
   export CODEX_BIN="$PORTABLE_ROOT/runtime/node_modules/.bin/codex"
 fi
 
-# Supervision timing & cycles (defaults: 5h dev / 30m check = 10 cycles)
+# Supervision timing (goal-driven NEON_DEV_HOURS + NEON_WORKER_TIMEOUT_SEC; legacy cycle vars remain optional fallback)
 export NEON_DEV_HOURS="${NEON_DEV_HOURS:-5}"
-export NEON_CHECK_INTERVAL_MINUTES="${NEON_CHECK_INTERVAL_MINUTES:-30}"
+export NEON_WORKER_TIMEOUT_SEC="${NEON_WORKER_TIMEOUT_SEC:-1800}"
+export NEON_CHECK_INTERVAL_MINUTES="${NEON_CHECK_INTERVAL_MINUTES:-$(( (NEON_WORKER_TIMEOUT_SEC + 59) / 60 ))}"
 if [ -z "${NEON_DEV_MINUTES:-}" ]; then
   if [[ "$NEON_DEV_HOURS" =~ ^[0-9]+$ ]]; then
     export NEON_DEV_MINUTES=$((NEON_DEV_HOURS * 60))
@@ -76,7 +77,7 @@ if [ -z "${NEON_DEV_MINUTES:-}" ]; then
     export NEON_DEV_MINUTES=300
   fi
 fi
-export NEON_CHECK_INTERVAL_SEC="${NEON_CHECK_INTERVAL_SEC:-$((NEON_CHECK_INTERVAL_MINUTES * 60))}"
+export NEON_CHECK_INTERVAL_SEC="${NEON_CHECK_INTERVAL_SEC:-$NEON_WORKER_TIMEOUT_SEC}"
 if [ -z "${NEON_MAX_CONTROL_CYCLES:-}" ]; then
   if [ "$NEON_CHECK_INTERVAL_MINUTES" -gt 0 ] 2>/dev/null; then
     export NEON_MAX_CONTROL_CYCLES=$(( (NEON_DEV_MINUTES + NEON_CHECK_INTERVAL_MINUTES - 1) / NEON_CHECK_INTERVAL_MINUTES ))
@@ -84,7 +85,6 @@ if [ -z "${NEON_MAX_CONTROL_CYCLES:-}" ]; then
     export NEON_MAX_CONTROL_CYCLES=10
   fi
 fi
-export NEON_WORKER_TIMEOUT_SEC="${NEON_WORKER_TIMEOUT_SEC:-$NEON_CHECK_INTERVAL_SEC}"
 
 # Codex Luna + cache lane defaults
 export CODEX_DEFAULT_MODEL="${CODEX_DEFAULT_MODEL:-gpt-6-luna}"

@@ -4,6 +4,7 @@ import { Spacing } from '@/constants/theme';
 import type { CardSlotBinding, CmsCardTemplate, CmsDocument } from '../types';
 import { CardSlotRenderer } from './card-slot-renderer';
 import { RelationChip } from './relation-chip';
+import { ThemedText } from '@/components/themed-text';
 
 const SLOT_ORDER: (keyof CmsCardTemplate['slots'])[] = ['header', 'media', 'body', 'tags', 'metrics', 'children', 'actions'];
 
@@ -27,12 +28,14 @@ function labelOf(doc: Partial<CmsDocument> & { id: string }): string {
  */
 export function RecursiveCard({ doc, template, templatesByUid, depth = 1, ancestors = new Set(), siteSlug = '' }: RecursiveCardProps) {
   const nextAncestors = new Set(ancestors).add(doc.id);
-  const nested = (template.slots.children ?? []).filter((b) => b.kind === 'nested_card') as Extract<CardSlotBinding, { kind: 'nested_card' }>[];
+  const activeTemplate = template, emptySlots = !Object.values(activeTemplate?.slots ?? {}).some((list) => Array.isArray(list) && list.length > 0);
+  const dataLines = Object.entries(doc.data ?? {}).filter(([key, value]) => !['slug', 'url'].includes(key) && (typeof value === 'string' || typeof value === 'number') && String(value).trim());
+  const nested = (activeTemplate.slots.children ?? []).filter((b) => b.kind === 'nested_card') as Extract<CardSlotBinding, { kind: 'nested_card' }>[];
 
   return (
     <GlassSurface depth={Math.min(depth, 3) as 1 | 2 | 3} style={styles.card}>
-      {SLOT_ORDER.filter((slot) => slot !== 'children').map((slot) => {
-        const bindings = template.slots[slot] ?? [];
+      {emptySlots ? <View style={styles.fallback}><ThemedText type="subtitle">{labelOf(doc)}</ThemedText>{dataLines.filter(([, value]) => String(value) !== labelOf(doc)).map(([key, value]) => <ThemedText key={key}>{String(value)}</ThemedText>)}</View> : SLOT_ORDER.filter((slot) => slot !== 'children').map((slot) => {
+        const bindings = activeTemplate.slots[slot] ?? [];
         if (bindings.length === 0) return null;
         return <CardSlotRenderer key={slot} slot={slot} bindings={bindings} doc={doc} />;
       })}
@@ -87,6 +90,7 @@ export function RecursiveCard({ doc, template, templatesByUid, depth = 1, ancest
 
 const styles = StyleSheet.create({
   card: { width: '100%' },
+  fallback: { gap: Spacing.two },
   children: { gap: Spacing.two },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
 });

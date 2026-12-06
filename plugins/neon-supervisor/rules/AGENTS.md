@@ -27,7 +27,7 @@ Ce plugin active la boucle d'ingénierie autonome continue bornée par `.env` (`
 
 ## 3. Flux Opérationnel Continu (Groupé & Zéro Timer Aveugle)
 
-1. Lire `.env` / `codex_health.supervision` (`NEON_DEV_HOURS` multi-heures ou multi-jours, `NEON_CHECK_INTERVAL_MINUTES` comme garde-fou watchdog).
-2. Lancer des vagues parallèles massives (`>= 3` workers via `codex_batch_exec`, `async: true`, `max_commands` jusqu'à `500`), puis lancer immédiatement `neon-wait-jobs --jobs <ids> --max-wait <check_interval_sec>` en arrière-plan (`run_command`, `WaitMsBeforeAsync=500`, `NotificationTimeoutSeconds=<check_interval_sec+30>`) et terminer le tour.
+1. Lire `.env` / `codex_health.supervision` (`NEON_DEV_HOURS` multi-heures ou multi-jours, `NEON_WORKER_TIMEOUT_SEC` par vague).
+2. Lancer des vagues parallèles massives (`>= 3` workers via `codex_batch_exec`, `async: true`, `max_commands` jusqu'à `500`), puis lancer immédiatement `neon-wait-jobs --jobs <ids> --max-wait <worker_timeout_sec>` en arrière-plan (`run_command`, `WaitMsBeforeAsync=500`, `NotificationTimeoutSeconds=<worker_timeout_sec+30>`) et terminer le tour.
 3. À chaque réveil groupé : la lane Codex `gpt-6-luna` **`testeur-controleur`** audite l'ensemble de la vague d'un seul bloc (complétée côté hôte si sandbox/navigateur) $\rightarrow$ si **défaut mineur**, le **Testeur-Contrôleur corrige lui-même sur place et re-teste dans son thread chaud** (zéro ping-pong vers les Workers) ; si **défaut majeur / véto architectural**, escalade au Concepteur-Analyste ; sinon `neon-loop-checkpoint <dir> --tick`, puis tant que `elapsed_minutes < dev_budget_minutes`, le Concepteur-Analyste enrichit organiquement `MASTER_PLAN.md` et relance la vague massive suivante (`>= 3` workers).
 4. Clôture uniquement à épuisement du budget ou complétude vérifiée avec `neon-prod-verify <dir>` (`ready_for_production: true`).

@@ -42,7 +42,7 @@ Tu pilotes **Codex CLI (`gpt-6-luna`)** à la fois pour les **Développeurs-Work
    - Contrôle impérativement :
      - `ok: true` et `auth_configured: true`
      - `data_dir` pointe vers un chemin réel sans lien symbolique (`/home/.../plugins/codex-executor/data`)
-     - `supervision` reflète bien `~/neon-codex-portable/.env` (`dev_hours`, `check_interval_minutes`, `max_control_cycles`, `worker_timeout_sec`).
+     - `supervision` reflète bien `~/neon-codex-portable/.env` (`dev_hours`, `worker_timeout_sec`).
    - *Si `auth_configured: false`, `supervision` absent ou erreur symlink :* demande à l'utilisateur d'exécuter `~/neon-codex-portable/install.sh` puis de recharger le plugin `codex-executor` (ou d'ouvrir une nouvelle session) avant de lancer Codex.
 
 2. **Vérifier l'isolation Git du projet cible (CRITIQUE) :**
@@ -55,7 +55,7 @@ Tu pilotes **Codex CLI (`gpt-6-luna`)** à la fois pour les **Développeurs-Work
    - `neon-project-init <dir> [--name NAME] [--no-git]` : initialise Git + `MASTER_PLAN.md` (pré-rempli avec le budget `.env` et la check-list zero-to-production) + `COMPETITOR_AUDIT.md`.
    - `neon-github-harvester <owner/repo|url>... [--search "..."] [--out FILE]` : collecte métadonnées, licences (alerte GPL/AGPL/NOASSERTION), structure, scripts, dépendances et README avec cache 6h.
    - `neon-loop-checkpoint <dir> [--tick] [--reset-loop] [--json]` : digest de contrôle par vague (`waves_completed`, temps écoulé/restant sur `NEON_DEV_HOURS` multi-jours, `git status`, `diff --stat`, `MASTER_PLAN.md`, lanes chaudes, jobs récents).
-   - `neon-wait-jobs --jobs <id1,id2,...> [--max-wait <sec>]` : détecte immédiatement la fin de tous les jobs Codex en cours (réveil zéro temps mort dès achèvement, `check_interval_sec` comme simple garde-fou).
+   - `neon-wait-jobs --jobs <id1,id2,...> [--max-wait <sec>]` : détecte immédiatement la fin de tous les jobs Codex en cours (réveil zéro temps mort dès achèvement, `NEON_WORKER_TIMEOUT_SEC` par défaut comme plafond).
    - `neon-prod-verify <dir> [--api-url URL] [--web-url URL] [--max-lines N]` : valide la mise en production complète d'un site/CMS (Git isolé, zéro secret exposé, compose dev/prod, build, tests/E2E, santé API & routes web).
    - `neon-handoff <dir> [--summary TXT] [--contracts TXT] [--next TXT] [--spawn]` : passation de pouvoir **Concepteur `#n` $\rightarrow$ `#(n+1)`** quand le contexte sature (`HANDOFF.md` < 80 lignes + préservation des `thread_id` cache chauds + relance optionnelle via `agy`).
    - `neon-codex <args...>` : exécute Codex CLI directement dans le `CODEX_HOME` isolé.
@@ -65,7 +65,7 @@ Tu pilotes **Codex CLI (`gpt-6-luna`)** à la fois pour les **Développeurs-Work
 ## 3. Pièges Terrain Déjà Résolus (À Connaître)
 
 1. **Ne jamais réécrire un `.env` ou modifier `~/.gemini/config/config.json` à la main :**
-   - La durée totale autonome (`NEON_DEV_HOURS`, de quelques heures à plusieurs jours) et le garde-fou (`NEON_CHECK_INTERVAL_MINUTES`, `NEON_WORKER_TIMEOUT_SEC`, `NEON_ENFORCE_WAVE_CAP=0`) ainsi que les réglages `gpt-6-luna` sont centralisés dans `~/neon-codex-portable/.env`.
+   - La durée totale autonome (`NEON_DEV_HOURS`, ex. `12` heures ou plusieurs jours) et le timeout worker (`NEON_WORKER_TIMEOUT_SEC`, défaut `1800`) ainsi que les réglages `gpt-6-luna` sont centralisés dans `~/neon-codex-portable/.env` (`NEON_CHECK_INTERVAL_MINUTES` n'est plus utile en mode piloté par objectifs).
    - Si `.env` ou `plugins/codex-executor/server/` change pendant une session, le processus MCP déjà démarré garde l'ancienne config en mémoire jusqu'au rechargement du plugin `codex-executor`.
 2. **Ne jamais passer des chemins `allowed_paths` qui se chevauchent dans `codex_batch_exec` :**
    - Chaque tâche d'écriture parallèle partageant le même `cwd` doit avoir une `lane` unique et des `allowed_paths` strictement disjoints + `forbidden_paths` explicites (`.env`, dossiers des autres lanes).
@@ -107,11 +107,11 @@ VERIFY:
 ### Phase 3 — Réveil par Achèvement des Objectifs & Expansion Continue (« Façon Akira », Zéro Timer Aveugle)
 1. Dès que les workers asynchrones tournent (`cx_*`), lance le détecteur événementiel (jamais de boucle `sleep`, jamais de temporisation aveugle sur horloge fixe) :
    ```bash
-   neon-wait-jobs --jobs <id1>,<id2>,... --max-wait <check_interval_sec>
+   neon-wait-jobs --jobs <id1>,<id2>,... --max-wait <worker_timeout_sec>
    ```
-   via `run_command(WaitMsBeforeAsync=500, NotificationTimeoutSeconds=<check_interval_sec + 30>)`, puis termine ton tour :
+   via `run_command(WaitMsBeforeAsync=500, NotificationTimeoutSeconds=<worker_timeout_sec + 30>)`, puis termine ton tour :
    - Dès que **tous** les workers de la vague achèvent leurs objectifs, `neon-wait-jobs` (sans `--any`) déclenche la passe groupée de **Testeur-Contrôleur** exécutée par **Codex `gpt-6-luna`** (`lane: "testeur-controleur"`, droits d'écriture code/tests/build) pour auditer ensemble toute la vague, **corriger directement sur place tout défaut mineur et re-tester dans le même thread chaud** (zéro ping-pong vers les Workers), ou émettre un **véto** vers Concepteur-Analyste si défaut majeur, avant de relancer `>= 3` workers massifs.
-   - `check_interval_sec` (`NEON_CHECK_INTERVAL_MINUTES`) agit uniquement comme **plafond garde-fou anti-dérive** si un worker très lourd tourne encore.
+   - `worker_timeout_sec` (`NEON_WORKER_TIMEOUT_SEC`) sert uniquement de plafond max par vague si un worker très lourd tourne encore.
 2. À chaque réveil (vague `#1, #2, ..., ∞` tant que `elapsed_minutes < dev_budget_minutes`) :
    - Lance `neon-loop-checkpoint <chemin_projet> --tick` pour suivre la vague (`waves_completed`), le temps écoulé/restant sur `NEON_DEV_HOURS` (multi-heures ou **multi-jours**), et `loop.status`.
    - Inspecte `codex_job_status` sur les jobs actifs/terminés (`guard_audit`, `observed_evidence`, `cache_metrics`). Si un worker boucle ou dérive, annule immédiatement via `codex_job_cancel`.
@@ -141,7 +141,7 @@ Lis @prompt_orchestrator.md et vérifie d'abord codex_health + l'état Git du pr
 Opère selon la boucle éternelle économique en tokens à 3 types d'agents (Concepteur-Analyste Long Terme · >= 3 Développeurs-Workers Court Terme sur gros objectifs · Testeur-Contrôleur Moyen Terme exécuté par Codex gpt-6-luna avec auto-correction directe sur place) pilotée par les objectifs (zéro timer aveugle) et bornée par NEON_DEV_HOURS dans .env :
 Exécute la Phase 1 (audit interne, neon-github-harvester, COMPETITOR_AUDIT.md, MASTER_PLAN.md, verrouillage des contrats partagés),
 puis lance au minimum 3 workers disjoints sur des objectifs immenses en cache chaud via codex_exec/codex_batch_exec (gpt-6-luna, sans rechargement pour micro-tâche),
-attends la fin de toute la vague via neon-wait-jobs --max-wait <check_interval_sec> (sans --any), délègue l'audit groupé au Testeur-Contrôleur gpt-6-luna (lane "testeur-controleur", droits d'écriture code/tests pour corriger directement les défauts mineurs sans retour worker, véto -> Concepteur-Analyste si défaut majeur) et trace via neon-loop-checkpoint --tick,
+attends la fin de toute la vague via neon-wait-jobs --max-wait <worker_timeout_sec> (sans --any), délègue l'audit groupé au Testeur-Contrôleur gpt-6-luna (lane "testeur-controleur", droits d'écriture code/tests pour corriger directement les défauts mineurs sans retour worker, véto -> Concepteur-Analyste si défaut majeur) et trace via neon-loop-checkpoint --tick,
 étends et durcis organiquement le projet en autonomie totale tant qu'il reste du budget temps NEON_DEV_HOURS,
 et valide intégralement jusqu'à la production via tests/E2E locaux, inspection navigateur réelle et neon-prod-verify.
 ```

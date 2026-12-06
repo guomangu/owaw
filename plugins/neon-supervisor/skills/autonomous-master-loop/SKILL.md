@@ -19,7 +19,7 @@ Ce skill orchestre une évolution logicielle continue sans dépasser **3 types d
 
 ## Phase 1 — Initialisation & Concepteur-Analyste (Long Terme)
 
-1. Vérifier la santé système avec `codex_health` et lire `supervision` (`NEON_DEV_HOURS` multi-heures/multi-jours ; `NEON_CHECK_INTERVAL_MINUTES` = simple plafond watchdog).
+1. Vérifier la santé système avec `codex_health` et lire `supervision` (`NEON_DEV_HOURS` multi-heures/multi-jours ; `NEON_WORKER_TIMEOUT_SEC` = plafond max par vague).
 2. Exécuter `neon-loop-checkpoint <project_dir> --init --hours <NEON_DEV_HOURS>`.
 3. En rôle **Concepteur-Analyste**, appliquer `copier-et-faire-mieux`, rejeter tout candidat avec $A < 5$ ou licence `GPL`/`AGPL`, puis figer dans `COMPETITOR_AUDIT.md` et `MASTER_PLAN.md` :
    - Un macro-chantier massif regroupant plusieurs sous-objectifs complémentaires ;
@@ -33,9 +33,9 @@ Ce skill orchestre une évolution logicielle continue sans dépasser **3 types d
 
 ## Phase 3 — Réveil Groupé & Testeur-Contrôleur (Moyen Terme + Routage Dual)
 
-1. **Attente groupée (économie maximale de tokens, zéro timer aveugle) :** lancer immédiatement en arrière-plan (`run_command`, `WaitMsBeforeAsync=500`, `NotificationTimeoutSeconds=<check_interval_sec+30>`) :
+1. **Attente groupée (économie maximale de tokens, zéro timer aveugle) :** lancer immédiatement en arrière-plan (`run_command`, `WaitMsBeforeAsync=500`, `NotificationTimeoutSeconds=<worker_timeout_sec+30>`) :
    ```bash
-   neon-wait-jobs --jobs <id1>,<id2>,<id3> --max-wait <check_interval_sec>
+   neon-wait-jobs --jobs <id1>,<id2>,<id3> --max-wait <worker_timeout_sec>
    ```
    *(Sans `--any` par défaut : on attend la fin de la vague complète afin que le Testeur-Contrôleur inspecte tous les développements ensemble en un seul passage.)* Puis terminer le tour.
 2. Au réveil, le **Testeur-Contrôleur (`gpt-6-luna` sur `lane: "testeur-controleur"`, avec droits d'écriture code/tests/build)** exécute **en un seul audit groupé** sur tous les workers de la vague :
