@@ -32,7 +32,7 @@ export async function applySiteTemplate(siteSlug: string, template: SiteTemplate
       name: `Carte ${entity.displayName}`,
       entityUid: entity.uid,
       defaultDepth: 1,
-      layoutVariant: 'default',
+      layoutVariant: 'stack',
       slots: cardSlotsFor(entity),
     });
     await cmsAdmin.createView(siteSlug, {

@@ -16,6 +16,9 @@ import type { EmbeddingStore } from '../cms/ai/embedding-store.js'
 import type { Embedder } from '../cms/ai/embeddings.js'
 import type { CmsPlugin } from '../cms/plugins/plugin.types.js'
 import type { CanvasStore } from '../cms/canvas/canvas-store.js'
+import type { TaxonomyStore } from '../cms/canvas/taxonomy-store.js'
+import type { SchemaService } from '../cms/admin/schema-service.js'
+import type { createDocumentService } from '../cms/documents/document-service.js'
 import { collectPluginMcpTools } from '../cms/plugins/plugin-registry.js'
 import { ApiError } from '../lib/errors.js'
 
@@ -38,6 +41,9 @@ export interface McpDeps {
   embedder?: Embedder
   plugins?: CmsPlugin[]
   canvas?: CanvasStore
+  taxonomies: TaxonomyStore
+  schemaService: SchemaService
+  documents: ReturnType<typeof createDocumentService>
 }
 
 interface JsonRpcRequest {

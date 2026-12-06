@@ -38,13 +38,13 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
   return (
     <ScrollView style={[styles.screen, { backgroundColor: theme.background }]} contentContainerStyle={styles.container}>
       <View style={styles.inner}>
-        {headerRegions.map((nodes, index) => <CanvasRenderer key={`hdr-${index}`} nodes={nodes} />)}
+        {headerRegions.map((nodes, index) => <CanvasRenderer key={`hdr-${index}`} nodes={nodes} siteSlug={site.slug} />)}
         <BreadcrumbScrollSpy sections={[{ id: 'section-top', label: site.name }, ...sections]} />
         {navItems.length ? (
           <View style={[styles.nav, { borderColor: theme.border }]}>
             {navItems.map((item) => (
               <Link key={item.path} href={`/s/${site.slug}${item.path === '/' ? '' : item.path}` as never} asChild>
-                <Pressable accessibilityRole="link" style={[styles.navItem, { backgroundColor: theme.backgroundElement }]}>
+                <Pressable accessibilityRole="link" style={StyleSheet.flatten([styles.navItem, { backgroundColor: theme.backgroundElement }])}>
                   <ThemedText style={{ color: theme.accent, fontWeight: '600' }}>{item.label}</ThemedText>
                 </Pressable>
               </Link>
@@ -58,7 +58,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
             </ThemedText>
           </View>
         ) : null}
-        {canvasNodes.length ? <CanvasRenderer nodes={canvasNodes} data={Object.values(viewsData).flatMap((pageData) => pageData.items.map((item) => item.data))} /> : null}
+        {canvasNodes.length ? <CanvasRenderer nodes={canvasNodes} siteSlug={site.slug} data={Object.values(viewsData).flatMap((pageData) => pageData.items.map((item) => item.data))} /> : null}
         {(page?.blocks ?? []).map((block, index) => (
           <View
             key={`${block.type}-${index}`}
@@ -75,7 +75,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
             ) : null}
           </View>
         ))}
-        {footerRegions.map((nodes, index) => <CanvasRenderer key={`ftr-${index}`} nodes={nodes} />)}
+        {footerRegions.map((nodes, index) => <CanvasRenderer key={`ftr-${index}`} nodes={nodes} siteSlug={site.slug} />)}
       </View>
     </ScrollView>
   );

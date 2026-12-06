@@ -36,6 +36,7 @@ export const BlueprintEntitySchema = z.object({
   icon: z.string().trim().max(64).default('layers'),
   description: z.string().trim().max(2000).nullable().optional(),
   slugField: Slug.nullable().optional(),
+  pathPattern: z.string().nullable().optional(),
   hasGeo: z.boolean().default(false),
   draftAndPublish: z.boolean().default(true),
   i18nEnabled: z.boolean().default(false),
@@ -70,6 +71,8 @@ export const BlueprintSchema = z.object({
   cardTemplates: z.array(BlueprintCardSchema).max(100).default([]),
   views: z.array(BlueprintViewSchema).max(50).default([]),
   pages: z.array(BlueprintPageSchema).max(50).default([]),
+  globalRegions: z.array(z.record(z.string(), z.unknown())).optional(),
+  taxonomies: z.array(z.record(z.string(), z.unknown())).optional(),
   seedDocuments: z.array(SeedDocumentSchema).max(200).default([]),
 })
 

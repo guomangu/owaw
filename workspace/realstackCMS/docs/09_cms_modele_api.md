@@ -1,6 +1,6 @@
 # 09 — CMS Multi-Sites : Modèle de Données & API
 
-> **Chapitre 9** | **Statut :** `[IMPL]` | **Maj :** 2026-12-01
+> **Chapitre 9** | **Statut :** `[IMPL]` | **Maj :** 2026-12-06
 > **Voir aussi :** [03_backend_db_modele.md](./03_backend_db_modele.md) (socle) · [10_cms_cartes_studio.md](./10_cms_cartes_studio.md) (cartes/studio) · [11_cms_ai_control_plane.md](./11_cms_ai_control_plane.md) (IA) · [02_regles_ia_pieges.md](./02_regles_ia_pieges.md)
 
 ## 1. Schéma Drizzle modulaire (source unique)
@@ -11,14 +11,15 @@
 | :--- | :--- |
 | `legacy.ts` | `external_api_cache`, `locations` (migration `0001`, inchangée) |
 | `sites.ts` | `cms_sites` |
-| `entities.ts` | `cms_entity_types`, `cms_fields` (17 types de champs, config relation avec champ inverse auto) |
+| `entities.ts` | `cms_entity_types` (`path_pattern`), `cms_fields` (25 types de champs dont `taxonomy`, `color`, `blocks`), `cms_entity_groups` |
 | `documents.ts` | `cms_documents`, `cms_document_relations` |
-| `revisions-media.ts` | `cms_document_revisions`, `cms_media` |
-| `presentation.ts` | `cms_card_templates`, `cms_views`, `cms_pages`, `cms_url_aliases`, `cms_design_tokens` |
+| `revisions-media.ts` | `cms_document_revisions`, `cms_media`, `cms_media_folders` |
+| `presentation.ts` | `cms_card_templates`, `cms_views` (`filter_logic`, `contextual_filters`, `view_mode`, `pagination_config`), `cms_pages` (`tree` Canvas JSONB), `cms_url_aliases`, `cms_design_tokens` |
+| `canvas.ts` / `taxonomies.ts` | `cms_canvas_components`, `cms_global_regions`, `cms_canvas_patterns`, `cms_taxonomies`, `cms_taxonomy_terms` |
 | `auth-ai.ts` | `cms_roles` (seed admin/architect/editor/viewer), `cms_users`, `cms_api_tokens`, `cms_config_snapshots`, `cms_audit_logs` |
 
-- **Migrations :** SQL numérotées idempotentes dans `backend/src/db/migrations/` (`0002_cms_core.sql`, `0003_cms_cards_views_pages.sql`, `0004_cms_auth_ai_audit.sql`), verrou consultatif `748_291_01`.
-- **Pas de `ON DELETE CASCADE`** sur les tables importantes : soft-delete (`deleted_at`) ; révisions immuables.
+- **Migrations :** SQL numérotées idempotentes dans `backend/src/db/migrations/` (`0002`–`0019`, dont `0018_drupal_canvas_engine.sql` et `0019_field_types_check.sql`), verrou consultatif `748_291_01`.
+- **Conventions champs :** noms conformes à `UID_REGEX` (`/^[a-z][a-z0-9-]{0,62}$/`), distincts des `SYSTEM_FIELDS`. Pas de `ON DELETE CASCADE` sur les tables importantes : soft-delete (`deleted_at`) ; révisions immuables.
 
 ## 2. Document Service Engine (Strapi-like) `[IMPL]`
 
@@ -44,9 +45,11 @@ cms.documents(siteId, uid).publish(id) / .rollback(revisionId)
 | :--- | :--- | :--- |
 | `GET/POST` | `/api/v1/admin/sites`, `GET/PATCH /api/v1/admin/sites/:slug` | CRUD sites |
 | `* /entity-types*`, `*/fields` | `/api/v1/admin/sites/:slug/entity-types…` | Schéma vivant (Zod v4 double validation) |
-| `* /card-templates`, `*/views`, `*/pages`, `*/presentation`, `*/design-tokens` | `/api/v1/admin/sites/:slug/…` | Présentation (cartes, vues, pages) |
+| `* /card-templates`, `*/views`, `*/pages`, `*/presentation`, `*/design-tokens` | `/api/v1/admin/sites/:slug/…` | Présentation (cartes, vues v2, pages `tree`) |
+| `* /canvas-components`, `*/canvas/*`, `*/regions*`, `*/patterns*` | `/api/v1/admin/sites/:slug/…` | Drupal Canvas (composants code, validate/preview, régions globales, patterns) |
+| `* /taxonomies*`, `GET /recipes`, `POST .../recipes/:id/apply` | `/api/v1/admin/sites/:slug/taxonomies…`, `/api/v1/admin/recipes…` | Taxonomies hiérarchiques & Recettes 1-clic (`blog-carousel`, `directory-geo`, `catalog-vitrine`) |
 | `GET/POST/PATCH/DELETE` | `/api/v1/cms/:site/:entity*`, `POST /query` | API contenu Strapi-like (filtres/populate/publish/révisions/rollback) |
-| `GET` | `/api/v1/render/:siteSlug/resolve?path=…` | Résolution page (ETag/`304`, redirect `301` alias) |
+| `GET` | `/api/v1/render/:siteSlug/resolve?path=…`, `/s/:siteSlug/*` | Résolution page Canvas/blocs + SSR HTML sécurisé (`ETag`/`304`, Pathauto `url`, `301` alias) |
 | `GET` | `/api/v1/render/:siteSlug/sitemap.xml` | Sitemap dynamique |
 | `POST/GET/DELETE` | `/api/v1/admin/sites/:slug/media*`, `GET /api/v1/media/:key` | Upload (MIME whitelist, 10 Mo max, stockage `uuid` anti path-traversal) |
 | `* ` | `/api/v1/admin/tokens` | Tokens IA scopés (voir [11](./11_cms_ai_control_plane.md)) |

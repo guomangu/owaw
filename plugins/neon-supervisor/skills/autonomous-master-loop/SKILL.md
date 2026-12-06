@@ -13,7 +13,7 @@ Ce skill orchestre une évolution logicielle continue sans dépasser **3 types d
 | :--- | :--- | :--- | :--- |
 | **1. Concepteur-Analyste** | **Long Terme** | Antigravity / Gemini Neon (Stratège) + `research` (lecture seule) | Veille concurrentielle (`copier-et-faire-mieux`), architecture, contrats partagés, `COMPETITOR_AUDIT.md`, `MASTER_PLAN.md`. Émet des **ordres massifs répartis sur minimum 3 workers parallèles**. |
 | **2. Développeur-Worker** | **Court Terme** | Codex CLI `gpt-6-luna` via `codex-worker` (`codex_batch_exec`, `codex_exec`, `codex_resume`) | **Au minimum 3 workers parallèles** sur *lanes* disjointes (`allowed_paths` stricts). Objectifs **immenses** de bout en bout pour amortir le coût de contexte cache chaud (`session_mode: "auto"`). |
-| **3. Testeur-Contrôleur** | **Moyen Terme** | Antigravity / Gemini Neon (Contrôleur) + `browser` / BrowserOS neo + `neon-prod-verify` | Attend la vague complète et vérifie **en un seul lot groupé** tous les workers (Backend ↔ Frontend ↔ DB ↔ CLI/MCP ↔ Docs, tests, E2E, UI). **Routage dual** : mineur $\rightarrow$ `codex_resume` Workers ; majeur $\rightarrow$ Concepteur-Analyste. |
+| **3. Testeur-Contrôleur** | **Moyen Terme** | Codex CLI `gpt-6-luna` (`lane: "testeur-controleur"`, code/tests modifiables) + contrôles loopback/visuels (`browser` / BrowserOS neo / `neon-prod-verify`) | Attend la vague complète et vérifie **en un seul lot groupé** tous les workers (contrats Backend ↔ Frontend ↔ DB ↔ CLI/MCP, `wc -l`, tests, build, UI). **Auto-correction directe** : corrige lui-même les défauts mineurs et re-teste dans son thread chaud ; **véto** $\rightarrow$ Concepteur-Analyste si défaut majeur. |
 
 *(Interdiction absolue de créer un 4e type d'agent — toute sous-tâche relève de l'un de ces 3 rôles.)*
 
@@ -38,14 +38,13 @@ Ce skill orchestre une évolution logicielle continue sans dépasser **3 types d
    neon-wait-jobs --jobs <id1>,<id2>,<id3> --max-wait <check_interval_sec>
    ```
    *(Sans `--any` par défaut : on attend la fin de la vague complète afin que le Testeur-Contrôleur inspecte tous les développements ensemble en un seul passage.)* Puis terminer le tour.
-2. Au réveil, le **Testeur-Contrôleur** exécute **en un seul audit groupé** sur tous les workers de la vague :
+2. Au réveil, le **Testeur-Contrôleur (`gpt-6-luna` sur `lane: "testeur-controleur"`, avec droits d'écriture code/tests/build)** exécute **en un seul audit groupé** sur tous les workers de la vague :
    - `codex_job_status` groupé (`guard_audit.passed`, `scope_violations`, `observed_evidence`, `cache_metrics`) ;
    - **Audit de Contrat Inter-Lanes** (Backend ↔ Frontend ↔ DB ↔ CLI/MCP) + limites structurelles (`wc -l`, modularité) ;
-   - `typecheck`, `lint`, tests unitaires + DB réelle + E2E Playwright ;
-   - Contrôle visuel navigateur (**BrowserOS neo** en priorité si connecté, sinon sous-agent `browser` / `chrome-devtools`).
-3. **Routage du Verdict (Économie + Droit de Véto) :**
-   - **Défaut mineur / ciblé** (bug local, test cassé, ajustement UI, petit écart de champ) $\rightarrow$ regroupé en un batch correctif renvoyé directement aux **Développeurs-Workers** concernés via **`codex_resume`** (réutilisation directe du contexte en cache, zéro cold-start).
-   - **Défaut majeur / architectural / dérive de conception ou contrat** $\rightarrow$ **VÉTO** et remontée directe au **Concepteur-Analyste** pour corriger le plan, les contrats et la répartition avant de relancer la grande vague suivante.
+   - `typecheck`, `lint`, builds + tests unitaires (+ PG / live HTTP / contrôle navigateur côté hôte si sandbox isolée). Pour le **contrôle navigateur**, utiliser **exclusivement les instantanés structurés (arbre d'accessibilité / balises DOM / `data-agent-*`)** et **proscrire les captures d'écran / mode image** par économie stricte de tokens.
+3. **Auto-Correction Directe & Droit de Véto (Économie maximale de tokens) :**
+   - **Défaut mineur / ciblé** (bug local, test cassé, ajustement UI, petit écart de champ, y compris découvertes navigateur passées via `codex_resume` au Testeur) $\rightarrow$ **corrigé directement sur place et re-testé par le Testeur-Contrôleur `gpt-6-luna` dans son propre thread chaud** (zéro aller-retour ni relance vers les Développeurs-Workers).
+   - **Défaut majeur / architectural / dérive de conception ou contrat** $\rightarrow$ **VÉTO** (`ok: false`) et remontée directe au **Concepteur-Analyste** pour corriger le plan, les contrats et la répartition avant de relancer la grande vague suivante.
    - **FEU VERT :** exécuter `neon-loop-checkpoint <project_dir> --tick`, mettre à jour `MASTER_PLAN.md` et la doc d'avancement, commiter atomiquement, puis vérifier `remaining_hours`.
 
 ## Phase 4 — Boucle Éternelle, Hygiène Périodique & Garde-Fous Structurels

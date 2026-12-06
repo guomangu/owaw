@@ -60,13 +60,29 @@ export function normalizeCanvasResult(result: unknown): SduiNode {
 }
 function normalizeRegions(value: unknown): SduiNode['globalRegions'] {
   if (!value || typeof value !== 'object') return {}
-  return Object.fromEntries(Object.entries(value).map(([name, nodes]) => [name, (Array.isArray(nodes) ? nodes : [nodes]).map(normalizeCanvasNode).filter((node): node is SduiNode => !!node)]))
+  return Object.fromEntries(Object.entries(value).map(([name, nodes]) => {
+    const list = Array.isArray(nodes) ? nodes.flatMap((item) => Array.isArray(item) ? item : [item]) : [nodes]
+    return [name, list.map(normalizeCanvasNode).filter((node): node is SduiNode => !!node)]
+  }))
+}
+const BUILTIN_ALIASES: Record<string, string> = {
+  'ui.horizontal_carousel': 'HorizontalCarousel', 'core.visual_query': 'VisualQueryList', 'ui.content_card': 'ContentCard',
+  'ui.hero_banner': 'HeroBanner', 'ui.grid_container': 'Grid', 'ui.stack_container': 'Stack', 'ui.heading_text': 'HeadingText',
+  'ui.cta_button': 'CtaButton', 'ui.rich_text': 'RichText', 'ui.media_banner': 'MediaBanner', 'ui.badge_chip': 'BadgeChip',
 }
 function normalizeCanvasNode(value: unknown): SduiNode | null {
   if (!value || typeof value !== 'object') return null
   const node = value as Record<string, unknown>
   const type = node.type ?? node.component ?? node.name
   if (typeof type !== 'string') return null
-  const children = Array.isArray(node.children) ? node.children.map(normalizeCanvasNode).filter((child): child is SduiNode => !!child) : []
-  return { type, props: (node.props && typeof node.props === 'object' ? node.props : {}) as Record<string, unknown>, children }
+  const rawProps = node.resolvedProps ?? node.props
+  const props = (rawProps && typeof rawProps === 'object' ? rawProps : {}) as Record<string, unknown>
+  if (node.loopItems !== undefined && props.loopItems === undefined) props.loopItems = node.loopItems
+  let rawChildren = Array.isArray(node.children) ? node.children : []
+  if (!rawChildren.length && node.slots && typeof node.slots === 'object') {
+    const items = (node.slots as Record<string, unknown>).items
+    rawChildren = Array.isArray(items) ? items : items == null ? [] : [items]
+  }
+  const children = rawChildren.map(normalizeCanvasNode).filter((child): child is SduiNode => !!child)
+  return { type: BUILTIN_ALIASES[type] ?? type, props, children }
 }

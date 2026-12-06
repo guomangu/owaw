@@ -25,6 +25,7 @@ export interface CmsField {
   localized?: boolean;
   validationRules?: Record<string, unknown>;
   componentUid?: string;
+  uiHints?: Record<string, unknown>;
   allowedComponents?: string[];
   relationConfig?: { targetEntityUid: string; cardinality: string; inverseField?: string; onDelete?: string } | null;
 }

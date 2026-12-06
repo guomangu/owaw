@@ -16,6 +16,7 @@ export const entityToBlueprint = (e: EntityTypeDef): BP['entityTypes'][number] =
   icon: e.icon,
   description: e.description,
   slugField: e.slugField,
+  pathPattern: e.pathPattern,
   hasGeo: e.hasGeo,
   draftAndPublish: e.draftAndPublish,
   i18nEnabled: e.i18nEnabled,
@@ -58,6 +59,8 @@ export const viewToBlueprint = (v: ViewConfig): BP['views'][number] => ({
   cardTemplateUid: v.cardTemplateUid,
   layoutConfig: v.layoutConfig,
   cacheTtlSec: v.cacheTtlSec,
+  filterLogic: v.filterLogic,
+  viewMode: v.viewMode,
 })
 
 export const pageToBlueprint = (p: Page): BP['pages'][number] => ({
@@ -67,6 +70,7 @@ export const pageToBlueprint = (p: Page): BP['pages'][number] => ({
   pageKind: p.pageKind,
   boundEntityUid: p.boundEntityUid,
   blocks: p.blocks as never,
+  tree: p.tree as never,
   seo: p.seo,
   status: p.status,
   locale: p.locale,

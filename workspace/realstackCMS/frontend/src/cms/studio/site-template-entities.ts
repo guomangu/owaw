@@ -9,7 +9,7 @@ const articleEntity: TemplateEntity = {
     { name: 'title', label: 'Titre', fieldType: 'string' },
     { name: 'slug', label: 'Adresse web', fieldType: 'slug' },
     { name: 'excerpt', label: 'Résumé', fieldType: 'text' },
-    { name: 'publishedAt', label: 'Date de publication', fieldType: 'date' },
+    { name: 'published-on', label: 'Date de publication', fieldType: 'date' },
   ],
 };
 
@@ -22,7 +22,7 @@ const productEntity: TemplateEntity = {
     { name: 'name', label: 'Nom', fieldType: 'string' },
     { name: 'slug', label: 'Adresse web', fieldType: 'slug' },
     { name: 'price', label: 'Prix', fieldType: 'number' },
-    { name: 'inStock', label: 'En stock', fieldType: 'boolean' },
+    { name: 'in-stock', label: 'En stock', fieldType: 'boolean' },
     { name: 'description', label: 'Description', fieldType: 'text' },
   ],
 };

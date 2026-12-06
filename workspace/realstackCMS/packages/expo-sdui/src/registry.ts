@@ -3,7 +3,7 @@ import type { SduiNode } from './types.js'
 
 export type SduiComponent = ComponentType<Record<string, unknown>>
 
-const DEFAULT_COMPONENTS: Record<string, string> = {
+export const DEFAULT_COMPONENTS: Record<string, string> = {
   Screen: 'Screen',
   ListView: 'ListView',
   MapView: 'MapView',
@@ -25,6 +25,8 @@ const DEFAULT_COMPONENTS: Record<string, string> = {
   VisualQueryList: 'VisualQueryList',
   ContentCard: 'ContentCard',
   GlobalRegion: 'GlobalRegion',
+  HeroBanner: 'HeroBanner', Grid: 'Grid', Stack: 'Stack', HeadingText: 'HeadingText',
+  CtaButton: 'CtaButton', MediaBanner: 'MediaBanner', BadgeChip: 'BadgeChip',
 }
 
 /** Registre de composants SDUI : surcharge par nom de type, fallback texte. */

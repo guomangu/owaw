@@ -67,7 +67,7 @@ export function createMemoryStores() {
       const row: Row = {
         id: randomUUID(), siteId, uid: input.uid, displayName: input.displayName,
         singularName: input.singularName, pluralName: input.pluralName, kind: input.kind ?? 'collection',
-        icon: input.icon ?? 'layers', description: input.description ?? null, slugField: input.slugField ?? null,
+        icon: input.icon ?? 'layers', description: input.description ?? null, slugField: input.slugField ?? null, pathPattern: input.pathPattern ?? null,
         hasGeo: input.hasGeo ?? false, draftAndPublish: input.draftAndPublish ?? true,
         i18nEnabled: input.i18nEnabled ?? false, defaultCardUid: null, config: input.config ?? {}, groupId: input.groupId ?? null, mainField: input.mainField ?? null, listConfig: input.listConfig ?? {}, editConfig: input.editConfig ?? {},
         version: 1, createdAt: now(), updatedAt: now(), deletedAt: null,

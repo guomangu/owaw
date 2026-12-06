@@ -1,6 +1,6 @@
 # 11 — AI Control Plane : RBAC, Blueprints, Snapshots & MCP
 
-> **Chapitre 11** | **Statut :** `[IMPL]` | **Maj :** 2026-12-01
+> **Chapitre 11** | **Statut :** `[IMPL]` | **Maj :** 2026-12-06
 > **Voir aussi :** [09_cms_modele_api.md](./09_cms_modele_api.md) (API) · [10_cms_cartes_studio.md](./10_cms_cartes_studio.md) (atelier IA) · [02_regles_ia_pieges.md](./02_regles_ia_pieges.md) (sécurité)
 
 ## 1. Authentification & RBAC `[IMPL]`
@@ -14,17 +14,17 @@
 
 | Méthode | Route | Rôle |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/ai/capabilities?siteSlug=` | Manifeste (protocole, 17 types de champs, `maxVisualCardDepth`, modes d'affichage) |
+| `GET` | `/api/v1/ai/capabilities?siteSlug=` | Manifeste (protocole, 25 types de champs dont `taxonomy`, `maxVisualCardDepth`, modes d'affichage) |
 | `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 généré depuis le schéma vivant |
-| `POST` | `/api/v1/ai/blueprint` | Applique un blueprint (`dryRun: true` = plan sans écriture) |
-| `GET` | `/api/v1/ai/export/:siteSlug` | Export blueprint valide du site |
+| `POST` | `/api/v1/ai/blueprint` | Applique un blueprint (`dryRun: true` = plan sans écriture, inclut `pathPattern`, `pages[].tree`, `taxonomies`, `globalRegions`) |
+| `GET` | `/api/v1/ai/export/:siteSlug` | Export blueprint valide complet du site (entités `pathPattern`, arbres Canvas, régions globales, taxonomies) |
 | `GET` | `/api/v1/ai/snapshots?siteSlug=` | Liste des snapshots de configuration |
 | `POST` | `/api/v1/ai/snapshots/:id/rollback` | Rollback (structure uniquement, jamais de documents utilisateur supprimés) |
-| `POST` | `/api/v1/mcp` | JSON-RPC 2.0 (`tools/list`, `tools/call`) : `cms_capabilities`, `cms_get_schema`, `cms_query_documents`, `cms_create_document`, `cms_apply_blueprint`, `cms_list_snapshots` |
+| `POST` | `/api/v1/mcp` | JSON-RPC 2.0 (`tools/list`, `tools/call`) : `cms_capabilities`, `cms_get_schema`, `cms_query_documents`, `cms_create_document`, `cms_apply_blueprint`, `cms_apply_recipe`, `cms_list_snapshots`, outils Canvas/Taxonomies/Plugins |
 
 ## 3. Blueprints : planification & application idempotente `[IMPL]`
 
-- **Schéma Zod v4** (`blueprint.schema.ts`, `blueprint-presentation.schema.ts`) : site + entités/champs/relations (inverse auto) + cartes imbriquées + vues + pages + documents seed avec `$ref` entre eux.
+- **Schéma Zod v4** (`blueprint.schema.ts`, `blueprint-presentation.schema.ts`) : site + entités (`pathPattern` Pathauto)/champs (`UID_REGEX`)/relations (inverse auto) + cartes imbriquées + vues v2 + pages (`tree` Canvas) + `globalRegions` + `taxonomies` + documents seed avec `$ref` entre eux.
 - **Planner** (`blueprint-planner.ts`) : topologie d'application, étapes **A–H** (site → entités → champs → relations → cartes → vues → pages → documents seed), avertissements de profondeur, `$ref` résolus.
 - **Applier** (`blueprint-applier.ts`) : `dryRun` d'abord ; **idempotence** via `cms_config_snapshots.idempotency_key` (index partiel unique stockant `{ blueprint, result }` — le même `Idempotency-Key` rejoué ne crée aucun doublon) ; snapshot de pré-application + audit + invalidation des tags de cache.
 - **Snapshots** (`snapshot-service.ts`) : export complet + rollback avec snapshot `pre_rollback`.

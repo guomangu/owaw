@@ -80,7 +80,7 @@ export async function resolvePath(deps: RenderDeps, siteSlug: string, rawPath: s
   if (page?.boundEntityUid) entityUids.add(page.boundEntityUid)
   const cardTemplates = allCards.filter((c) => entityUids.has(c.entityUid))
   const seo = { title: page?.title ?? site.name, ...(site.seoDefaults ?? {}), ...(page?.seo ?? {}) }
-  const canvas = deps.canvas ? await renderPageCanvas({ store: deps.canvas, siteId: site.id, tree: page?.tree, path, routeParams, entity: entity as never, views: deps.views, docs: (uid) => deps.documents(site.id, uid) }) : undefined
+  const canvas = deps.canvas ? await renderPageCanvas({ store: deps.canvas, siteId: site.id, siteSlug: site.slug, tree: page?.tree, path, routeParams, entity: entity as never, views: deps.views, registry: deps.registry, docs: (uid) => deps.documents(site.id, uid) }) : undefined
   const body = { site: site.slug, path, page: page?.id ?? null, entity: entity?.id ?? null, views: Object.keys(viewsData) }
   const etag = `"${createHash('sha1').update(JSON.stringify(body)).digest('hex')}"`
   return { site, path, page, entity, routeParams, views: allViews, viewsData, cardTemplates, seo, etag, ...canvas }

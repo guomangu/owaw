@@ -7,6 +7,9 @@ import type { ComponentStore } from '../registry/component-store.js'
 import { exportBlueprintComponents } from './blueprint-components.js'
 import { cardToBlueprint, entityToBlueprint, pageToBlueprint, viewToBlueprint } from './blueprint-export-mappers.js'
 import type { Blueprint } from './blueprint.schema.js'
+import { exportCanvasBlueprint } from './blueprint-canvas.js'
+import type { CanvasStore } from '../canvas/canvas-store.js'
+import type { TaxonomyStore } from '../canvas/taxonomy-store.js'
 
 export interface ExportDeps {
   sites: SiteStore
@@ -15,6 +18,8 @@ export interface ExportDeps {
   views: ViewStore
   pages: PageStore
   components?: ComponentStore
+  canvas?: CanvasStore
+  taxonomies?: TaxonomyStore
 }
 
 /** Exporte un site complet au format Blueprint canonique (Config-as-Code). */
@@ -28,6 +33,7 @@ export async function exportSite(deps: ExportDeps, siteId: string): Promise<Blue
     deps.pages.listBySite(siteId),
   ])
   const out = {
+    ...await exportCanvasBlueprint(deps, siteId),
     site: {
       slug: site.slug,
       name: site.name,

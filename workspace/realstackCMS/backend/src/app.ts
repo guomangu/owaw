@@ -67,6 +67,7 @@ export interface AppDeps {
   transfer?: TransferDeps & { sites: AdminSitesDeps['sites'] }
   taxonomies?: { sites: AdminSitesDeps['sites']; store: TaxonomyStore }
   canvas?: { sites: AdminSitesDeps['sites']; store: CanvasStore; preview?: (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => Promise<Record<string, unknown>[]> }
+  recipes?: { cms: CmsContext; sites: AdminSitesDeps['sites']; taxonomies: TaxonomyStore; authorizer?: Authorizer }
 }
 
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */

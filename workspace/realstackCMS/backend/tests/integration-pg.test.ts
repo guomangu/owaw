@@ -31,10 +31,10 @@ describe('Intégration PostgreSQL (migrations, filter-sql, relations, domaines)'
     await getSql().end()
   })
 
-  it('migrations 0001..0010 enregistrées dans schema_migrations', async () => {
+  it('migrations 0001..0019 enregistrées et tous les field_type (taxonomy, color, blocks) acceptés', async () => {
     const rows = await getSql()`SELECT id FROM schema_migrations ORDER BY id`
     const ids = rows.map((r) => String(r.id))
-    for (const prefix of ['0001', '0002', '0004', '0006', '0007', '0008', '0009', '0010']) {
+    for (const prefix of ['0001', '0002', '0004', '0017', '0018', '0019']) {
       assert.ok(ids.some((id) => id.startsWith(prefix)), `migration ${prefix} appliquée`)
     }
   })
@@ -56,6 +56,8 @@ describe('Intégration PostgreSQL (migrations, filter-sql, relations, domaines)'
     await schemaService.createEntity(site.id, { uid: 'article', displayName: 'Article', singularName: 'article', pluralName: 'articles' }, [
       { name: 'titre', label: 'Titre', fieldType: 'string', required: true },
       { name: 'prix', label: 'Prix', fieldType: 'number' },
+      { name: 'taxo', label: 'Taxonomie', fieldType: 'taxonomy' },
+      { name: 'accent', label: 'Couleur', fieldType: 'color' },
     ])
     await schemaService.addField(site.id, 'article', { name: 'categorie', label: 'Catégorie', fieldType: 'relation', relationConfig: { targetEntityUid: 'categorie', cardinality: 'manyToOne', inverseField: 'articles' } })
 

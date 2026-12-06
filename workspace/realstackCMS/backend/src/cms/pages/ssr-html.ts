@@ -27,8 +27,8 @@ function renderBodyHtml(rendered: RenderedPage): string {
     )
   }
   if (rendered.page) parts.push(`<h1>${escapeHtml(rendered.page.title)}</h1>`)
-  parts.push(renderGlobalRegions(rendered.globalRegions))
-  if (rendered.resolvedTree?.length) parts.push(renderCanvasNodes(rendered.resolvedTree))
+  parts.push(renderGlobalRegions(rendered.globalRegions, rendered.site.slug))
+  if (rendered.resolvedTree?.length) parts.push(renderCanvasNodes(rendered.resolvedTree, rendered.site.slug))
   if (rendered.entity) {
     for (const [key, value] of Object.entries(rendered.entity.data ?? {})) {
       if (typeof value === 'string' && value.trim()) parts.push(`<p data-field="${escapeHtml(key)}">${escapeHtml(value)}</p>`)

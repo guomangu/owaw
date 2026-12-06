@@ -36,6 +36,7 @@ export default function PagesScreen() {
             <GlassSurface key={page.id} depth={2}>
               <ThemedText type="smallBold">{page.title}</ThemedText>
               <StudioBtn onPress={() => router.push(`/studio/${slug}/canvas?pageId=${page.id}` as never)}><ThemedText>Éditer dans Canvas</ThemedText></StudioBtn>
+              <StudioBtn onPress={() => router.push(`/s/${slug}${page.path === '/' ? '' : page.path}` as never)}><ThemedText>Voir la page</ThemedText></StudioBtn>
               <ThemedText style={{ color: theme.textSecondary, fontSize: 13 }}>ADRESSE WEB</ThemedText>
               <ThemedText style={{ color: theme.textSecondary }}>/s/{slug}{page.path === '/' ? '' : page.path} — {STATUS_LABELS[page.status] ?? page.status}</ThemedText>
               <StudioBtn variant="danger" onPress={() => removePage(page)} {...agentProps('delete-page', page.slug)}>

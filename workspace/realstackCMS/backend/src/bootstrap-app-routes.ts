@@ -37,11 +37,13 @@ import { registerPluginRoutes } from './cms/plugins/plugin-registry.js'
 import { createPluginsRouter } from './routes/cms-plugins.js'
 import { createAdminTaxonomiesRouter } from './routes/cms-admin-taxonomies.js'
 import { createAdminCanvasRouter } from './routes/cms-admin-canvas.js'
+import { createAdminRecipesRouter } from './routes/cms-admin-recipes.js'
 
 /** Monte l'ensemble des routeurs CMS, RBAC et plugins selon les dépendances injectées. */
 export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
   if (deps.adminSites) app.route('/', createAdminSitesRouter({ authorizer, ...deps.adminSites }))
+  if (deps.recipes) app.route('/', createAdminRecipesRouter({ ...deps.recipes, authorizer }))
   if (deps.adminSites && deps.cms) app.route('/', createAdminAuditRouter({ sites: deps.adminSites.sites, audit: deps.cms.audit, authorizer }))
   if (deps.taxonomies) app.route('/', createAdminTaxonomiesRouter({ sites: deps.taxonomies.sites, taxonomies: deps.taxonomies.store, authorizer }))
   if (deps.canvas) app.route('/', createAdminCanvasRouter({ sites: deps.canvas.sites, canvas: deps.canvas.store, authorizer, preview: deps.canvas.preview }))

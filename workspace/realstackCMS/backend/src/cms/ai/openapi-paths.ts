@@ -34,4 +34,7 @@ export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
     responses: { '200': { description: 'Blueprint appliqué' }, '400': { description: 'Blueprint invalide' }, '401': { description: 'Non autorisé' } } 
   }},
   '/api/v1/metrics': { get: { summary: 'Métriques système', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/recipes': { get: { summary: 'List starter recipes' } },
+  '/api/v1/admin/sites/{siteSlug}/recipes/{recipeId}/apply': { post: { summary: 'Apply a starter recipe' } },
+  '/api/v1/admin/sites/{siteSlug}/canvas/query-preview': { post: { summary: 'Preview Canvas query results' } },
 };

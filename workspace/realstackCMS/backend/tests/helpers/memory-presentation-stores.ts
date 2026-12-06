@@ -82,6 +82,7 @@ export function createMemoryPresentationStores() {
         pageKind: input.pageKind ?? 'static',
         boundEntityUid: input.boundEntityUid ?? null,
         blocks: input.blocks ?? [],
+        tree: input.tree,
         seo: input.seo ?? {},
         status: input.status ?? 'draft',
         locale: input.locale ?? 'fr',

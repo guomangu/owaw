@@ -16,6 +16,7 @@ import { toSdui } from '../cms/expo/sdui-serializer.js'
 import { localePrefixPath, resolveRequestLocale, splitLocalePrefix } from '../cms/i18n/locale-service.js'
 import { resolveChain } from '../cms/seo/redirect-service.js'
 import type { RedirectStore } from '../cms/seo/redirect-store.js'
+import { sitemapEntityPaths } from '../cms/pages/sitemap-entities.js'
 
 export interface RenderRouterDeps extends RenderDeps {
   service: ReturnType<typeof createDocumentService>
@@ -91,7 +92,7 @@ export function createRenderRouter(deps: RenderRouterDeps): Hono {
     const pages = await deps.pages.listBySite(site.id)
     const base = site.domain ? `https://${site.domain}` : ''
     const locales = site.locales.length > 0 ? site.locales : [site.defaultLocale]
-    const xml = buildSitemap(site, pages, [], (path) => locales.map((l) => ({ locale: l, href: `${base}${localePrefixPath(l, path)}` })))
+    const xml = buildSitemap(site, pages, await sitemapEntityPaths({siteId:site.id,registry:deps.registry,service:deps.service}), (path) => locales.map((l) => ({ locale: l, href: `${base}${localePrefixPath(l, path)}` })))
     return c.body(xml, 200, { 'content-type': 'application/xml; charset=utf-8' })
   })
 

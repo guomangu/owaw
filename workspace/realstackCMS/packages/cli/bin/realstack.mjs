@@ -7,20 +7,8 @@ import { mcpConfigureCommand } from '../src/commands/mcp.mjs'
 import { auditCommand } from '../src/commands/audit.mjs'
 import { typesGenerateCommand } from '../src/commands/types.mjs'
 import { exportCommand, importCommand, parseTransferArgs, transferCommand } from '../src/commands/transfer.mjs'
-
-const USAGE = `realstack CLI — Config-as-Code & outils IA
-
-Usage:
-  realstack init [--force]                    Scaffold realstack.blueprint.json + realstack.config.json
-  realstack blueprint diff                    Diff local vs serveur (export blueprint)
-  realstack blueprint plan                    Diff + commandes apply suggérées
-  realstack blueprint apply [--dry-run]       POST /api/v1/ai/blueprint (upsert)
-  realstack sdk generate [--out <dir>]        Télécharge /api/v1/openapi.json + client.mjs
-  realstack mcp configure                     Écrit .mcp.json (endpoint /api/v1/mcp)
-
-Config: REALSTACK_API_URL, REALSTACK_API_TOKEN, REALSTACK_SITE_SLUG
-        ou realstack.config.json { "baseUrl", "token", "siteSlug" }
-`
+import { recipeApplyCommand, recipeCheckCommand, recipeListCommand } from '../src/commands/recipes.mjs'
+import { USAGE } from '../src/usage.mjs'
 
 function argValue(args, flag) {
   const i = args.indexOf(flag)
@@ -52,6 +40,11 @@ async function main() {
   if (cmd === 'init') {
     const r = await initCommand({ cwd, force: args.includes('--force') })
     console.log(`✔ ${r.blueprintPath}\n✔ ${r.configPath}`)
+    return
+  }
+  if (cmd === 'recipe') {
+    const result = sub === 'list' ? await recipeListCommand({ client }) : sub === 'check' ? await recipeCheckCommand({ client, config, site: argValue(args, '--site') }) : sub === 'apply' ? await recipeApplyCommand({ client, config, site: argValue(args, '--site'), recipeId: rest[0] }) : (() => { throw new Error(`Sous-commande inconnue: recipe ${sub ?? ''}\n${USAGE}`) })()
+    console.log(JSON.stringify(result, null, 2))
     return
   }
   if (cmd === 'blueprint') {

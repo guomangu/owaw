@@ -1,6 +1,8 @@
 export type { SduiNode, SduiScreen } from './types.js'
 export { createSduiClient, type SduiClientOptions } from './client.js'
 export { createSduiRegistry, type SduiComponent } from './registry.js'
+export { DEFAULT_COMPONENTS } from './registry.js'
+export { resolveCanvasHref, extractCardSummary, extractExposedFilterValues, filterLoopItems } from './canvas-widgets.js'
 export { toViewModel, collectSources, visibleFor, type ViewModel } from './view-model.js'
 export { formatRsSource, parseRsSource, RS_SOURCE_ATTR, RS_EDIT_MESSAGE, RS_PREVIEW_INIT_MESSAGE, type RsSource } from './visual-edit.js'
 export { SduiRenderer } from './sdui-renderer.js'

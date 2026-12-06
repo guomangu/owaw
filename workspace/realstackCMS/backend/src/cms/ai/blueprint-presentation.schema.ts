@@ -24,6 +24,8 @@ export const BlueprintViewSchema = z.object({
   cardTemplateUid: Slug,
   layoutConfig: z.record(z.string(), z.unknown()).default({}),
   cacheTtlSec: z.number().int().min(0).max(86_400).default(60),
+  filterLogic: z.enum(['AND', 'OR']).optional(),
+  viewMode: z.string().optional(),
 })
 
 export const BlueprintPageSchema = z.object({
@@ -33,6 +35,7 @@ export const BlueprintPageSchema = z.object({
   pageKind: z.enum(['static', 'collection', 'entity_detail']).default('static'),
   boundEntityUid: Slug.nullable().optional(),
   blocks: z.array(z.record(z.string(), z.unknown())).default([]),
+  tree: z.array(z.record(z.string(), z.unknown())).optional(),
   seo: z.record(z.string(), z.unknown()).default({}),
   status: z.enum(['draft', 'published']).default('published'),
   locale: z.string().max(10).default('fr'),

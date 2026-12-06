@@ -27,6 +27,10 @@ describe('site-templates (menu + divs principales)', () => {
     }
   })
 
+  it('uses backend-safe entity field names', () => {
+    for (const tpl of SITE_TEMPLATES) for (const entity of tpl.entities) for (const field of entity.fields) expect(field.name).toMatch(/^[a-z][a-z0-9-]{0,62}$/);
+  });
+
   it('chaque template a une page d\'accueil à la racine /', () => {
     for (const tpl of SITE_TEMPLATES) {
       expect(tpl.pages.some((p) => p.path === '/')).toBe(true)

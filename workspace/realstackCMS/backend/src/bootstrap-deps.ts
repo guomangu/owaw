@@ -7,6 +7,7 @@ import { buildAuthDeps } from './bootstrap-auth.js'
 import { loadEnabledPlugins, subscribePluginEvents } from './cms/plugins/plugin-registry.js'
 import { dispatchEvent } from './cms/webhooks/webhook-service.js'
 import { enqueueCmsJob } from './lib/queue.js'
+import { createDrizzleTaxonomyStore } from './cms/canvas/taxonomy-store.drizzle.js'
 import { createStorageDriver } from './cms/media/storage-driver.js'
 import { createDrizzleLockStore } from './cms/collaboration/lock-store.drizzle.js'
 import { createDrizzleRedirectStore } from './cms/seo/redirect-store.drizzle.js'
@@ -17,7 +18,7 @@ import { createEmbedder } from './cms/ai/embeddings.js'
 import { wireEmbeddingIndexer } from './bootstrap-events.js'
 import { createDrizzleEmbeddingStore } from './cms/ai/embedding-store.drizzle.js'
 import { createEmailService } from './cms/email/email-service.js'
-import { transferDeps, schemaSlugTaken, canvasDeps } from './bootstrap-deps-parity.js'
+import { transferDeps, schemaSlugTaken, canvasDeps, recipeDeps } from './bootstrap-deps-parity.js'
 export const SCHEDULED_QUEUE = 'cms-scheduled-publish'
 const redirects = createDrizzleRedirectStore()
 export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps; cmsFull: CmsContext }> {
@@ -47,6 +48,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
   const renderBase = { sites: cms.sites, pages: cms.pages, aliases: cms.aliases, redirects, views: cms.views, cards: cms.cards, registry: cms.registry, canvas: cms.canvas, documents: (siteId: string, entityUid: string) => cms.documents.documents(siteId, entityUid), service: cms.documents }
   const appDeps: AppDeps = {
     ...canvasDeps(cms),
+    recipes: { ...recipeDeps(cmsFull), authorizer },
     cms: cmsFull,
     entityGroups: { sites: cms.sites, groups: cms.entityGroups }, mediaFolders: { sites: cms.sites, folders: cms.mediaFolders }, mediaDam: { sites: cms.sites, media: cms.media, dam: cms.mediaDam, storage: createStorageDriver() }, workflows: { sites: cms.sites, workflows: cms.workflows, docs: cms.docStore },
     plugins, roles: cms.roles, email, transfer: transferDeps(cms), endUsers: { sites: cms.sites, users: cms.endUsers, hasher: authDeps.hasher, secret: process.env.END_USER_JWT_SECRET || process.env.AUTH_SECRET || 'development-end-user-secret' },
@@ -82,6 +84,8 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
       docStore: cms.docStore, entities: cms.entities, fields: cms.fields, snapshots: cms.snapshots,
       audit: cms.audit, tagCache: cms.tagCache, domains: cms.domains, expo: cms.expo, events: cms.events,
       embeddings: createDrizzleEmbeddingStore(), embedder: createEmbedder(), plugins, canvas: cms.canvas,
+      taxonomies: createDrizzleTaxonomyStore(),
+      schemaService: cms.schemaService, documents: cms.documents,
     },
   }
   return { appDeps, cmsFull } }
