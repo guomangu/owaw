@@ -15,6 +15,8 @@ export interface CmsMediaItem {
   focalY: number;
   blurhash: string | null;
   altText: string;
+  caption?: string;
+  folderId?: string | null;
   variants: Record<string, unknown>;
 }
 

@@ -1,5 +1,5 @@
-# Règles Workspace — Boucle Autonome & Benchmarking
+# Protocole de Supervision Autonome Continue & Benchmarking (Gemini Neon)
 
 1. Tout nouveau projet dans ce workspace doit être un dépôt **Git** (`neon-project-init <dir>`) pour garantir le suivi `git diff` et le rollback automatique `auto_revert_violations`.
 2. Maintenir `MASTER_PLAN.md` et `COMPETITOR_AUDIT.md` à la racine du projet actif selon le protocole `copier-et-faire-mieux`.
-3. Respecter le budget temps et les cycles définis dans `../.env` (`NEON_DEV_HOURS`, `NEON_CHECK_INTERVAL_MINUTES`, `NEON_MAX_CONTROL_CYCLES`, ex. 5h / 30 min = 10 cycles) via `autonomous-master-loop` et `neon-loop-checkpoint <dir> --tick`, avec vérification navigateur réelle dès qu'une interface web est modifiée.
+3. **Abandon du timer aveugle & développement infini borné par `NEON_DEV_HOURS` :** surveiller l'achèvement réel des workers via `neon-wait-jobs --jobs <ids> --max-wait <check_interval_sec>` (réveil immédiat sans attente fixe, `NEON_CHECK_INTERVAL_MINUTES` = simple garde-fou anti-dérive). Enchaîner organiquement les vagues massives (`codex_resume` / `codex_batch_exec`, `neon-loop-checkpoint <dir> --tick`) tant que `elapsed_minutes < dev_budget_minutes` (y compris sur **plusieurs jours**, ex. `24h`, `72h`, `168h` — logique d'auto-expansion façon *Akira*), avec tests complets, inspection navigateur réelle et validation finale `neon-prod-verify <dir>`.

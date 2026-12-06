@@ -37,6 +37,7 @@ export interface DocumentServiceDeps {
 }
 
 export interface DocumentServiceApi extends DocumentMutations {
+  kind: () => Promise<'collection' | 'single'>
   findMany: (query?: DocumentQuery) => Promise<DocumentPage>
   findOne: (idOrSlug: string, opts?: Pick<DocumentQuery, 'fields' | 'populate' | 'locale' | 'status' | 'releaseId'>) => Promise<DocumentEnvelope | null>
 }
@@ -54,6 +55,7 @@ export interface DocumentServiceApi extends DocumentMutations {
     const mutations = createDocumentMutations(deps, siteId, entityUid, common)
     return {
       ...mutations,
+      kind: async () => (await common(siteId, entityUid)).entity.kind,
       findMany: async (query = {}) => {
         const { entity, byUid } = await common(siteId, entityUid)
         const allowed = new Set([...SYSTEM_FIELDS, ...entity.fields.map((f) => f.name)])

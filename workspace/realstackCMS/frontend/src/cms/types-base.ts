@@ -44,6 +44,7 @@ export interface CmsComponent {
   siteId: string;
   uid: string;
   displayName: string;
+  category?: string;
   description: string | null;
   fields: CmsComponentField[];
   createdAt: string;

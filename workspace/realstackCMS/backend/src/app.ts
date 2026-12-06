@@ -28,6 +28,8 @@ import type { SeoDeps } from './routes/cms-seo.js'
 import type { AdminComponentsDeps } from './routes/cms-admin-components.js'
 import type { SearchDeps } from './routes/cms-search.js'
 import type { ReleasesDeps } from './routes/cms-releases-helpers.js'
+import type { EntityGroupStore } from './cms/admin/entity-group-store.js'
+import type { MediaFolderStore } from './cms/media/media-folder-store.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import type { CmsPlugin } from './cms/plugins/plugin.types.js'
@@ -45,6 +47,8 @@ export interface AppDeps {
   documents?: CmsDocumentsDeps; presentation?: PresentationDeps
   render?: RenderRouterDeps; ssr?: SsrRouterDeps; ai?: CmsAiDeps
   tokens?: AdminTokensDeps; media?: CmsMediaDeps; authorizer?: Authorizer
+  entityGroups?: { sites: AdminSitesDeps['sites']; groups: EntityGroupStore }
+  mediaFolders?: { sites: AdminSitesDeps['sites']; folders: MediaFolderStore }
 }
 
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */

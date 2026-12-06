@@ -12,6 +12,8 @@ import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { cmsMedia, type CmsMediaItem } from '@/cms/api/cms-media-client';
 import { MediaCard } from '@/cms/studio/media-card';
+import { MediaDetailModal } from '@/cms/studio/media-detail-modal';
+import { MediaLibraryToolbar } from '@/cms/studio/media-library-toolbar';
 import { ScreenShell } from '@/cms/studio/screen-shell';
 import { agentProps, emitAgentEvent } from '@/lib/agent-props';
 import type { CmsEntityType } from '@/cms/types';
@@ -24,6 +26,8 @@ export default function MediaScreen() {
   const media = useCmsQuery(useCallback((s: AbortSignal) => cmsMedia.list(slug, s, 100), [slug]), `media:${slug}`);
   const entities = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listEntityTypes(slug, s), [slug]), `admin:${slug}:entities`);
   const [focalMode, setFocalMode] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]); const [detail, setDetail] = useState<CmsMediaItem | null>(null);
+  const [filters, setFilters] = useState({ query: '', kind: 'Tous', folder: '' });
   const entityList = (entities.data?.items ?? []) as CmsEntityType[];
 
   const pick = () => {
@@ -57,6 +61,7 @@ export default function MediaScreen() {
           <ThemedText style={{ color: theme.text }}>{focalMode ? '🎯 Point focal : actif' : 'Définir le point focal'}</ThemedText>
         </Pressable>
       </View>
+      <MediaLibraryToolbar siteSlug={slug} selected={selected} onFilter={(query, kind, folder) => setFilters({ query, kind, folder })} onBulkDone={() => { setSelected([]); media.reload(); }} />
       {entityList.length > 0 ? (
         <GlassSurface depth={2} style={styles.bridge}>
           <ThemedText type="smallBold">Accès rapide aux fiches de contenu</ThemedText>
@@ -71,11 +76,12 @@ export default function MediaScreen() {
       ) : null}
       <AsyncSection loading={media.loading} error={media.error} isEmpty={!media.data || media.data.items.length === 0} loadingLabel="Chargement des médias…" emptyTitle="Aucun média" emptyDescription="Importez une image ou un PDF pour l’utiliser dans vos fiches." onRetry={media.reload}>
         <View style={styles.grid}>
-          {(media.data?.items ?? []).map((item: CmsMediaItem) => (
-            <MediaCard key={item.id} siteSlug={slug} item={item} focalMode={focalMode} onChanged={media.reload} />
+          {(media.data?.items ?? []).filter((item) => item.filename.toLowerCase().includes(filters.query.toLowerCase()) && (filters.kind === 'Tous' || (filters.kind === 'Images' ? item.mimeType.startsWith('image/') : !item.mimeType.startsWith('image/'))) && (!filters.folder || item.folderId === filters.folder)).map((item: CmsMediaItem) => (
+            <MediaCard key={item.id} siteSlug={slug} item={item} focalMode={focalMode} selected={selected.includes(item.id)} onToggle={() => setSelected((ids) => ids.includes(item.id) ? ids.filter((id) => id !== item.id) : [...ids, item.id])} onDetails={() => setDetail(item)} onChanged={media.reload} />
           ))}
         </View>
       </AsyncSection>
+      <MediaDetailModal siteSlug={slug} item={detail} onClose={() => setDetail(null)} onSaved={media.reload} />
     </ScreenShell>
   );
 }

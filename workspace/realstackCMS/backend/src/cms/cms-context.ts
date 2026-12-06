@@ -22,6 +22,8 @@ import type { ExpoStore } from './expo/expo-store.js'
 import type { AuthStore } from './auth/member-store.js'
 import type { MediaStore } from './media/media-repo.js'
 import type { ComponentStore } from './registry/component-store.js'
+import type { EntityGroupStore } from './admin/entity-group-store.js'
+import type { MediaFolderStore } from './media/media-folder-store.js'
 
 /** Contexte CMS complet, avec injections possibles pour les tests. */
 export interface CmsContext {
@@ -48,6 +50,8 @@ export interface CmsContext {
   expo: ExpoStore
   users: AuthStore
   components: ComponentStore
+  entityGroups: EntityGroupStore
+  mediaFolders: MediaFolderStore
 }
 
 /** Construit le contexte CMS par d\u00e9faut (Drizzle/Postgres) avec surcharges de test possibles. */
@@ -62,6 +66,8 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
   const tagCache = overrides.tagCache ?? createTagCache()
   const events = overrides.events ?? createEventBus()
   const components = overrides.components ?? d.components
+  const entityGroups = overrides.entityGroups ?? d.entityGroups
+  const mediaFolders = overrides.mediaFolders ?? d.mediaFolders
   const documentDeps: DocumentServiceDeps = { store: docStore, registry, tagCache, aliases: d.aliases, events, components }
   return {
     sites,
@@ -87,5 +93,7 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
     expo: overrides.expo ?? d.expo,
     users: overrides.users ?? d.users,
     components,
+    entityGroups,
+    mediaFolders,
   }
 }

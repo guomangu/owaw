@@ -17,13 +17,16 @@ export default function ComponentsScreen() {
   const theme = useTheme();
   const slug = useStudioSiteSlug();
   const components = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listComponents(slug, s), [slug]), `components:${slug}`);
+  const [editing, setEditing] = useState<CmsComponent | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const create = async (component: { uid: string; displayName: string; category: string; fields: { name: string; label: string; fieldType: string; required: boolean }[] }) => {
     setError(null);
     try {
       const fields = component.fields.map((field, position) => ({ ...field, position, validationRules: {}, uiHints: {} }));
-      await cmsAdmin.createComponent(slug, { ...component, fields });
+      if (editing) await cmsAdmin.patchComponent(slug, editing.uid, { ...component, fields });
+      else await cmsAdmin.createComponent(slug, { ...component, fields });
+      setEditing(null);
       components.reload();
     } catch (err) { setError(err instanceof Error ? err.message : 'Création impossible.'); }
   };
@@ -37,7 +40,7 @@ export default function ComponentsScreen() {
     <ScreenShell title={`Composants — ${slug}`}>
       <GlassSurface depth={2}>
         <ThemedText type="smallBold">Nouveau composant</ThemedText>
-        <ComponentBuilder onCreate={(component) => void create(component)} />
+        <ComponentBuilder key={editing?.uid ?? 'new-component'} initial={editing ? { uid: editing.uid, displayName: editing.displayName, category: editing.category, fields: editing.fields } : undefined} onSave={(component) => void create(component)} />
         {error ? <ThemedText style={{ color: theme.danger }}>{error}</ThemedText> : null}
       </GlassSurface>
       <AsyncSection loading={components.loading} error={components.error} isEmpty={!components.data || components.data.items.length === 0} emptyTitle="Aucun composant" emptyDescription="Créez-en un ci-dessus." onRetry={components.reload}>
@@ -48,6 +51,7 @@ export default function ComponentsScreen() {
                 <View>
                   <ThemedText type="smallBold">{c.displayName} ({c.uid})</ThemedText>
                   <ThemedText style={{ color: theme.textSecondary }}>{c.fields.map((f) => `${f.name}:${f.fieldType}`).join(', ') || 'aucun champ'}</ThemedText>
+                  <Pressable onPress={() => setEditing(c)}><ThemedText>Modifier</ThemedText></Pressable>
                 </View>
                 <Pressable accessibilityRole="button" onPress={() => void remove(c)} style={[styles.btn, { backgroundColor: theme.backgroundElement, borderRadius: Radius.pill }]}>
                   <ThemedText style={{ color: theme.text }}>Supprimer</ThemedText>

@@ -1,6 +1,9 @@
 # Prompt & Manuel Opérationnel de l'Orchestrateur Gemini Neon (Antigravity + Codex Luna)
 
 > **Usage :** Copier/référencer ce fichier (`@prompt_orchestrator.md`) en début de session pour donner immédiatement à tout agent **Gemini Neon (Antigravity)** les réflexes, garde-fous, commandes et retours d'expérience de cette infrastructure portable.
+>
+> **Paradigme fondamental — Développement Autonome Infini Piloté par Objectifs (« Façon Akira ») :**  
+> Ce système **abandonne le timer aveugle** au profit de la **réalisation réelle des objectifs par les workers**. Dès que les agents Codex terminent leur lot, `neon-wait-jobs` réveille instantanément Neon (zéro attente inutile) pour valider, inspecter dans le navigateur, étendre organiquement `MASTER_PLAN.md` et lancer la vague suivante — dans une boucle continue potentiellement **multi-jours**, bornée uniquement par le budget temps total `NEON_DEV_HOURS` (`.env`, ex. `5h`, `24h`, `72h`, `168h`).
 
 ---
 
@@ -41,8 +44,8 @@ Tu pilotes **Codex CLI (`gpt-6-luna`)** comme **exécutant silencieux et stricte
    - `neon-doctor [--quick|--live]` : diagnostic complet (`.env`, Codex, sandbox Linux, OAuth, plugins `agy`, suite MCP).
    - `neon-project-init <dir> [--name NAME] [--no-git]` : initialise Git + `MASTER_PLAN.md` (pré-rempli avec le budget `.env` et la check-list zero-to-production) + `COMPETITOR_AUDIT.md`.
    - `neon-github-harvester <owner/repo|url>... [--search "..."] [--out FILE]` : collecte métadonnées, licences (alerte GPL/AGPL/NOASSERTION), structure, scripts, dépendances et README avec cache 6h.
-   - `neon-loop-checkpoint <dir> [--tick] [--reset-loop] [--json]` : digest de contrôle (cycle `n / max`, budget temps restant, `git status`, `diff --stat`, `MASTER_PLAN.md`, lanes chaudes, jobs récents).
-   - `neon-wait-jobs --jobs <id1,id2,...> [--max-wait <sec>]` : détecte immédiatement la fin de tous les jobs Codex en cours (réveil zéro temps mort dès achèvement, ou au plus tard à `check_interval_sec`).
+   - `neon-loop-checkpoint <dir> [--tick] [--reset-loop] [--json]` : digest de contrôle par vague (`waves_completed`, temps écoulé/restant sur `NEON_DEV_HOURS` multi-jours, `git status`, `diff --stat`, `MASTER_PLAN.md`, lanes chaudes, jobs récents).
+   - `neon-wait-jobs --jobs <id1,id2,...> [--max-wait <sec>]` : détecte immédiatement la fin de tous les jobs Codex en cours (réveil zéro temps mort dès achèvement, `check_interval_sec` comme simple garde-fou).
    - `neon-prod-verify <dir> [--api-url URL] [--web-url URL] [--max-lines N]` : valide la mise en production complète d'un site/CMS (Git isolé, zéro secret exposé, compose dev/prod, build, tests/E2E, santé API & routes web).
    - `neon-codex <args...>` : exécute Codex CLI directement dans le `CODEX_HOME` isolé.
 
@@ -51,7 +54,7 @@ Tu pilotes **Codex CLI (`gpt-6-luna`)** comme **exécutant silencieux et stricte
 ## 3. Pièges Terrain Déjà Résolus (À Connaître)
 
 1. **Ne jamais réécrire un `.env` ou modifier `~/.gemini/config/config.json` à la main :**
-   - La cadence (`NEON_DEV_HOURS`, `NEON_CHECK_INTERVAL_MINUTES`, `NEON_MAX_CONTROL_CYCLES`, `NEON_WORKER_TIMEOUT_SEC`) et les réglages `gpt-6-luna` sont centralisés dans `~/neon-codex-portable/.env`.
+   - La durée totale autonome (`NEON_DEV_HOURS`, de quelques heures à plusieurs jours) et le garde-fou (`NEON_CHECK_INTERVAL_MINUTES`, `NEON_WORKER_TIMEOUT_SEC`, `NEON_ENFORCE_WAVE_CAP=0`) ainsi que les réglages `gpt-6-luna` sont centralisés dans `~/neon-codex-portable/.env`.
    - Si `.env` ou `plugins/codex-executor/server/` change pendant une session, le processus MCP déjà démarré garde l'ancienne config en mémoire jusqu'au rechargement du plugin `codex-executor`.
 2. **Ne jamais passer des chemins `allowed_paths` qui se chevauchent dans `codex_batch_exec` :**
    - Chaque tâche d'écriture parallèle partageant le même `cwd` doit avoir une `lane` unique et des `allowed_paths` strictement disjoints + `forbidden_paths` explicites (`.env`, dossiers des autres lanes).
@@ -90,43 +93,44 @@ VERIFY:
 ```
 - Utilise `async: true` avec `timeout_sec` aligné sur `.env` (`NEON_WORKER_TIMEOUT_SEC`, défaut `1800`) et `max_commands: 500` pour les chantiers longs, ou `codex_batch_exec` (jusqu'à 4 workers simultanés / 6 tâches max par appel) pour les lots disjoints.
 
-### Phase 3 — Détection d'Achèvement Précoce & Boucle `.env` (`autonomous-master-loop`)
-1. Dès que les workers asynchrones tournent (`cx_*`), lance le détecteur réactif :
+### Phase 3 — Réveil par Achèvement des Objectifs & Expansion Continue (« Façon Akira », Zéro Timer Aveugle)
+1. Dès que les workers asynchrones tournent (`cx_*`), lance le détecteur événementiel (jamais de boucle `sleep`, jamais de temporisation aveugle sur horloge fixe) :
    ```bash
    neon-wait-jobs --jobs <id1>,<id2>,... --max-wait <check_interval_sec>
    ```
-   via `run_command(WaitMsBeforeAsync=500, NotificationTimeoutSeconds=<check_interval_sec + 30>)`, puis termine ton tour sans boucle `sleep` :
-   - Si **tous** les agents Codex terminent avant `<check_interval_sec>`, `neon-wait-jobs` sort immédiatement (zéro temps perdu) et permet d'enchaîner directement de nouvelles tâches massives.
-   - Sinon, l'échéance `.env` déclenche le contrôle intermédiaire à temps. (`schedule` reste réservé aux tâches périodiques non-Codex.)
-2. À chaque réveil de contrôle :
-   - Lance `neon-loop-checkpoint <chemin_projet> --tick` pour incrémenter le cycle et lire `cycles_completed / max_control_cycles` et `loop.status`.
+   via `run_command(WaitMsBeforeAsync=500, NotificationTimeoutSeconds=<check_interval_sec + 30>)`, puis termine ton tour :
+   - Dès que **tous** les agents Codex terminent leurs objectifs, `neon-wait-jobs` sort à la milliseconde et réveille Neon immédiatement (**zéro temps mort**), pour enchaîner sans délai sur la vague suivante.
+   - `check_interval_sec` (`NEON_CHECK_INTERVAL_MINUTES`) agit uniquement comme **plafond garde-fou anti-dérive** si un worker très lourd tourne encore.
+2. À chaque réveil (vague `#1, #2, ..., ∞` tant que `elapsed_minutes < dev_budget_minutes`) :
+   - Lance `neon-loop-checkpoint <chemin_projet> --tick` pour suivre la vague (`waves_completed`), le temps écoulé/restant sur `NEON_DEV_HOURS` (multi-heures ou **multi-jours**), et `loop.status`.
    - Inspecte `codex_job_status` sur les jobs actifs/terminés (`guard_audit`, `observed_evidence`, `cache_metrics`). Si un worker boucle ou dérive, annule immédiatement via `codex_job_cancel`.
-   - Exécute les vérifications locales réelles (`npm run ci:local`, `typecheck`, `lint`, tests).
-   - Coche les tâches validées dans `MASTER_PLAN.md`, ajoute le journal du cycle, et relance les correctifs ou la suite via `codex_resume` (pour garder le fil chaud) ou `codex_batch_exec`.
-   - Si `loop.status == "BUDGET_REACHED"` ou si tous les jalons sont validés, arrête les planifications récurrentes et produis le bilan final.
+   - Exécute les vérifications locales réelles (`npm run ci:local`, `typecheck`, `lint`, tests, build).
+   - **Auto-expansion organique :** tant que `loop.status != "BUDGET_REACHED"`, même si le noyau ou le MVP est déjà fonctionnel, élargis sans cesse la maturité du site (nouveaux benchmarks concurrents, parité complète, E2E Playwright, UX TDAH/a11y, performances/cache, sécurité prod), mets à jour `MASTER_PLAN.md`, commite les jalons propres et relance immédiatement la vague suivante via `codex_resume` ou `codex_batch_exec`.
+   - Clôture uniquement lorsque `loop.status == "BUDGET_REACHED"` (`NEON_DEV_HOURS` écoulé) ou que le niveau cible complet est livré et validé par `neon-prod-verify`.
 
-### Phase 4 — Contrôle Visuel & Fonctionnel par Navigateur
+### Phase 4 — Contrôle Visuel Navigateur & Validation Zero-to-Production
 Dès qu'une interface web/UI est modifiée :
 1. Build et démarre l'application localement sur un port vérifié.
 2. Inspecte le rendu réel :
    - **BrowserOS neo** en priorité si connecté (`http://127.0.0.1:9010/mcp`),
    - sinon le sous-agent `browser` Antigravity ou `a2a-gateway` (`chrome-devtools` sur `127.0.0.1:9222`).
-3. Vérifie : `<title>` réel, hiérarchie `<h1>`, `<label>` accessibles, absence de boutons imbriqués, 0 erreur console/hydratation/réseau, parcours critiques fonctionnels.
+3. Vérifie : `<title>` réel, hiérarchie `<h1>`, `<label>` accessibles, absence de boutons imbriqués, 0 erreur console/hydratation/réseau, parcours critiques fonctionnels de bout en bout.
 4. Transforme immédiatement chaque défaut constaté en correctif ciblé sur la lane `ui-frontend`.
-5. Avant toute clôture ou mise en production, valide le projet complet (Git, secrets, compose dev/prod, build, tests/E2E, endpoints critiques) via :
+5. Avant toute clôture ou mise en production, valide le projet complet (Git, zéro fuite de secrets, compose dev/prod, build, tests/E2E, endpoints critiques) via :
    ```bash
    neon-prod-verify <chemin_projet> --api-url <url_api> --web-url <url_web>
    ```
 
 ---
 
-## 5. Prompt Prêt-à-Copier pour Démarrer un Projet (Zero-to-Production)
+## 5. Prompt Prêt-à-Copier pour Démarrer un Projet (Zero-to-Production Multi-Jours)
 
 ```text
 Lis @prompt_orchestrator.md et vérifie d'abord codex_health + l'état Git du projet dans workspace/<NOM_PROJET>.
-Respecte le budget et la cadence centralisés dans .env (supervision: dev_hours, check_interval_minutes, max_control_cycles).
+Opère selon le paradigme piloté par les objectifs (zéro timer aveugle) défini par NEON_DEV_HOURS dans .env :
 Exécute la Phase 1 (audit interne, neon-github-harvester, COMPETITOR_AUDIT.md, MASTER_PLAN.md),
-puis lance la Phase 2 en parallèle sur des lanes disjointes via codex_batch_exec (gpt-6-luna, gros lots sans retour partiel),
-surveille l'achèvement précoce avec neon-wait-jobs --max-wait <check_interval_sec> et neon-loop-checkpoint --tick,
+puis enchaîne des vagues parallèles massives sur des lanes disjointes via codex_batch_exec / codex_resume (gpt-6-luna, sans retour partiel),
+réveille-toi immédiatement dès l'achèvement des workers avec neon-wait-jobs --max-wait <check_interval_sec> et trace via neon-loop-checkpoint --tick,
+étends et durcis organiquement le projet en autonomie totale tant qu'il reste du budget temps NEON_DEV_HOURS,
 et valide intégralement jusqu'à la production via tests/E2E locaux, inspection navigateur réelle et neon-prod-verify.
 ```

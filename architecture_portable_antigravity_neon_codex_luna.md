@@ -4,7 +4,7 @@
 > **Système cible :** Fedora Linux 44 (x86_64 / aarch64)  
 > **Objectif :** Mettre en place une chaîne de développement multi-agents **100 % portable**, sans réinventer de code d'infrastructure, en exploitant exclusivement les **deux abonnements existants** (Google Antigravity pour la supervision + OpenAI ChatGPT OAuth pour l'exécution via `gpt-6-luna`), sans clé API facturée à l'usage.
 >
-> **Note d'implémentation :** L'ensemble de ce blueprint est automatisé par le script central [`install.sh`](./install.sh) et centralisé dans [`.env`](./.env) (`NEON_DEV_HOURS=5`, `NEON_CHECK_INTERVAL_MINUTES=30`, `NEON_MAX_CONTROL_CYCLES=10`, modèle `gpt-6-luna`, cache lanes `90` min, `250` commandes). Quand Codex et Antigravity sont déjà installés et connectés sur Fedora 44, `./install.sh` importe automatiquement la session OAuth et valide les plugins sans étape manuelle.
+> **Note d'implémentation :** L'ensemble de ce blueprint est automatisé par [`install.sh`](./install.sh) et piloté par [`.env`](./.env) selon un **paradigme événementiel sans timer aveugle** (`neon-wait-jobs` réveille Neon dès l'achèvement réel des workers, enchaînant des vagues organiques potentiellement **multi-jours** façon *Akira* dans la seule limite du budget total `NEON_DEV_HOURS` ; `NEON_CHECK_INTERVAL_MINUTES` sert de garde-fou anti-dérive uniquement, modèle `gpt-6-luna`, cache lanes `90` min, `250`–`500` commandes). Quand Codex et Antigravity sont déjà installés et connectés sur Fedora 44, `./install.sh` importe automatiquement la session OAuth et valide les plugins sans étape manuelle.
 
 ---
 
@@ -14,7 +14,7 @@ Ce montage repose uniquement sur l'assemblage de **trois briques officielles et 
 
 | Brique | Rôle dans l'architecture | Source / Paquet | Avantage économique & technique |
 | :--- | :--- | :--- | :--- |
-| **Google Antigravity** (Gemini Neon) | **Superviseur, Stratège & QA Visuel** : veille sur les dépôts GitHub concurrents, conception de plans de développement massifs (`MASTER_PLAN.md`), contrôle toutes les 30 minutes et inspection visuelle via le **navigateur Antigravity**. | Environnement hôte existant (Abonnement Google) | Concentre l'analyse stratégique, la recherche et le contrôle qualité visuel sur Google sans consommer de tokens de frappe de code. |
+| **Google Antigravity** (Gemini Neon) | **Superviseur, Stratège & QA Visuel** : veille sur les dépôts GitHub concurrents, conception de `MASTER_PLAN.md` massifs, enchaînement réactif dès fin des objectifs workers (`neon-wait-jobs`) sur budget multi-heures/multi-jours (`NEON_DEV_HOURS`), inspection visuelle navigateur et porte `neon-prod-verify`. | Environnement hôte existant (Abonnement Google) | Concentre l'analyse stratégique, la recherche et le contrôle qualité visuel sur Google sans consommer de tokens de frappe de code. |
 | **OpenAI Codex CLI** (`>= 0.156.1`) | **Exécutant de code autonome** : moteur headless (`codex exec` / `codex exec resume`) configuré sur `gpt-6-luna` pour dérouler des plans complets sur la durée. | `@openai/codex` (npm officiel) | Utilise la session **OAuth de l'abonnement ChatGPT** (`CODEX_HOME/auth.json`) et cible `gpt-6-luna` (empreinte quota minimale). |
 | **Codex Executor** (`WSDyi/codex-executor`) | **Plugin & Pont MCP Stdio** : expose les outils `codex_exec`, `codex_batch_exec`, `codex_resume`, `codex_job_status`, `codex_cache_manage` et `codex_health`. | `github.com/WSDyi/codex-executor` (ESM pur, 0 dépendance npm) | Gère le parallélisme (jusqu'à 6 workers), l'exécution longue en arrière-plan, le verrouillage de périmètre (`allowed_paths`) et la persistance du cache de contexte (*cache lanes*). |
 
@@ -36,7 +36,7 @@ neon-codex-portable/
 ├── plugins/
 │   └── codex-executor/           # Clone officiel de WSDyi/codex-executor + surcharge config Luna
 │       ├── plugin.json
-│       ├── mcp_config.json       # Configuré pour les exécutions longues & cache lanes > 30 min
+│       ├── mcp_config.json       # Configuré pour vagues massives & cache lanes persistantes (90 min)
 │       ├── data/                 # État persistant des cache lanes (lanes.json)
 │       ├── rules/AGENTS.md
 │       └── skills/codex-orchestrator/SKILL.md
@@ -45,7 +45,7 @@ neon-codex-portable/
         ├── mcp_config.json       # Déclaration Stdio du serveur MCP codex-worker
         ├── rules/
         │   ├── codex-supervisor.md
-        │   └── autonomous-loop.md # Règles de veille GitHub, plans massifs, cycle 30 min & QA navigateur
+        │   └── autonomous-loop.md # Règles de veille GitHub, plans massifs, réveil par objectifs & QA navigateur
         └── skills/               # Playbook d'orchestration copié depuis codex-executor
 ```
 
@@ -86,10 +86,10 @@ sandbox_mode = "workspace-write"
 EOF
 ```
 
-### Étape 4 : Cloner et adapter la brique `WSDyi/codex-executor` (Optimisé Cycles 30 min)
+### Étape 4 : Cloner et adapter la brique `WSDyi/codex-executor` (Optimisé Vagues Massives & Multi-Jours)
 Cloner le dépôt officiel dans `$PORTABLE_ROOT/plugins/codex-executor` et adapter son `mcp_config.json` pour supporter les **plans de développement massifs** :
-1. `CODEX_DEFAULT_MAX_COMMANDS` porté à `250` pour permettre des séquences d'implémentation longues sans interruption prématurée.
-2. `CODEX_LANE_IDLE_MINUTES` fixé à `90` afin que les voies de cache (*cache lanes*) restent chaudes entre deux points de contrôle de 30 minutes.
+1. `CODEX_DEFAULT_MAX_COMMANDS` porté à `250`–`500` pour permettre des séquences d'implémentation longues sans interruption prématurée.
+2. `CODEX_LANE_IDLE_MINUTES` fixé à `90` afin que les voies de cache (*cache lanes*) restent chaudes d'une vague à l'autre.
 3. Utilisation du binaire portable `codex` et du modèle **`gpt-6-luna`**.
 
 ```bash
@@ -121,7 +121,7 @@ EOF
 ```
 
 ### Étape 5 : Injecter les règles d'orchestration et la boucle autonome dans Antigravity
-Configurer l'espace de travail portable (`workspace/.agents/`), importer les règles de base de `codex-executor`, et écrire la règle dédiée `autonomous-loop.md` qui dicte à Gemini Neon son cycle de veille GitHub, de macro-planification et d'audit navigateur toutes les 30 minutes :
+Configurer l'espace de travail portable (`workspace/.agents/`), importer les règles de base de `codex-executor`, et écrire la règle dédiée `autonomous-loop.md` qui dicte à Gemini Neon son protocole de veille GitHub, d'enchaînement immédiat par objectifs (`neon-wait-jobs`, zéro timer aveugle), d'expansion continue façon *Akira* sur `NEON_DEV_HOURS` et d'audit navigateur :
 
 ```bash
 # 1. Configuration MCP au niveau du workspace portable
@@ -131,9 +131,9 @@ cp "$PORTABLE_ROOT/plugins/codex-executor/mcp_config.json" "$PORTABLE_ROOT/works
 cp "$PORTABLE_ROOT/plugins/codex-executor/rules/AGENTS.md" "$PORTABLE_ROOT/workspace/.agents/rules/codex-supervisor.md"
 cp -r "$PORTABLE_ROOT/plugins/codex-executor/skills/codex-orchestrator" "$PORTABLE_ROOT/workspace/.agents/skills/"
 
-# 3. Création de la règle d'autonomie, veille GitHub, cycle 30 min et contrôle navigateur
+# 3. Création de la règle d'autonomie continue pilotée par objectifs (sans timer aveugle)
 cat << 'EOF' > "$PORTABLE_ROOT/workspace/.agents/rules/autonomous-loop.md"
-# Protocole de Supervision Autonome & Benchmarking (Gemini Neon)
+# Protocole de Supervision Autonome Continue & Benchmarking (Gemini Neon)
 
 1. **Benchmarking Concurrentiel GitHub (Avant & Pendant le Plan) :**
    - Avant de rédiger ou d'étendre le plan directeur (`MASTER_PLAN.md`), rechercher les dépôts GitHub concurrents de référence dans le domaine du projet.
@@ -144,17 +144,13 @@ cat << 'EOF' > "$PORTABLE_ROOT/workspace/.agents/rules/autonomous-loop.md"
    - Ne jamais micro-gérer fichier par fichier. Construire des cahiers des charges exhaustifs, structurés par modules et jalons techniques complets, et les transmettre aux workers `codex-worker` (`codex_exec` / `codex_batch_exec`) avec des timeouts étendus afin que Codex déroule un maximum de développement de façon autonome.
    - Maintenir des `lane` persistantes par domaine fonctionnel (`core-engine`, `ui-frontend`, `api-backend`, `tests-e2e`) et utiliser `codex_resume` pour la continuité de contexte.
 
-3. **Cycle de Contrôle & Correction Toutes les 30 Minutes :**
-   - Mettre en place une cadence de supervision stricte toutes les **30 minutes** (via suivi des tâches en arrière-plan `codex_job_status` et temporisation/cadencement de session).
-   - À chaque point de contrôle de 30 minutes :
-     a. Inspecter l'avancement des workers (`codex_job_status`), les commits et le `git diff`.
-     b. Identifier les blocages, régressions ou écarts par rapport au `MASTER_PLAN.md`.
-     c. Enrichir `MASTER_PLAN.md` avec les étapes suivantes et relancer/corriger les workers via `codex_resume` ou `codex_batch_exec`.
+3. **Enchaînement Piloté par Objectifs & Extension Infinie Multi-Jours (Zéro Timer Aveugle) :**
+   - Abandonner les timers aveugles : lancer `neon-wait-jobs --jobs <ids> --max-wait <check_interval_sec>` juste après l'envoi des workers afin de se réveiller **dès que tous les workers achèvent leur vague** (`check_interval_sec` = filet anti-dérive uniquement).
+   - À chaque réveil (`neon-loop-checkpoint <dir> --tick`) : inspecter `codex_job_status`, `git diff` et tests réels ; tant que `elapsed_minutes < dev_budget_minutes` (`NEON_DEV_HOURS`, pouvant couvrir plusieurs jours façon *Akira*), étendre organiquement `MASTER_PLAN.md` et relancer sans temps mort via `codex_resume` ou `codex_batch_exec`.
 
-4. **Contrôle Visuel & Fonctionnel via le Navigateur Antigravity :**
-   - Dès qu'une interface utilisateur, un dashboard ou un rendu web est produit ou modifié, lancer l'application localement et **ouvrir le navigateur intégré d'Antigravity**.
-   - Inspecter visuellement les pages, tester les interactions, repérer les éléments manquants, les bugs d'affichage ou les manques ergonomiques par rapport aux standards des dépôts GitHub concurrents.
-   - Traduire immédiatement chaque défaut visuel ou fonctionnalité manquante constatée dans le navigateur en directives correctives pour le prochain cycle Codex.
+4. **Contrôle Visuel Navigateur & Validation Production (`neon-prod-verify`) :**
+   - Dès qu'une interface utilisateur, un dashboard ou un rendu web est produit ou modifié, rebuilder/démarrer l'application localement et **ouvrir BrowserOS neo ou le navigateur intégré d'Antigravity**.
+   - Inspecter visuellement les pages, console (`0` erreur), interactions et écarts ergonomiques ; convertir chaque défaut en directive corrective, puis valider le passage en production par `neon-prod-verify`.
 EOF
 
 # 4. Lien symbolique pour découverte globale dans Antigravity
@@ -199,9 +195,9 @@ chmod +x "$PORTABLE_ROOT/doctor.sh"
 
 ---
 
-## 4. Cycle Opérationnel Complet de Gemini Neon (Une fois en place)
+## 4. Cycle Opérationnel Complet de Gemini Neon (Développement Infini Façon *Akira* Borné par `NEON_DEV_HOURS`)
 
-Dès que la stack est installée et validée, **Gemini Neon** opère selon la boucle continue suivante :
+Dès que la stack est installée et validée, **Gemini Neon** opère selon la boucle continue événementielle suivante (**sans timer aveugle**) :
 
 ```text
 [1. Benchmarking GitHub Concurrents] ──► Extraction des meilleures idées & UX
@@ -210,37 +206,36 @@ Dès que la stack est installée et validée, **Gemini Neon** opère selon la bo
 [2. Génération du MASTER_PLAN.md] ────► Plan massif découpé par modules & lanes
                  │
                  ▼
-[3. Lancement Workers Codex Luna] ────► Exécution longue durée (codex_exec / batch)
+[3. Lancement Workers Codex Luna] ────► Exécution massive (codex_batch_exec / resume)
                  │
-                 ▼ (Toutes les 30 minutes)
-[4. Audit Code + Navigateur Antigravity] ► Contrôle diff, rendu visuel & manques
+                 ▼ (Réveil immédiat par neon-wait-jobs dès fin des objectifs)
+[4. Audit Code + Tests + Navigateur] ─► Contrôle diff, rendu visuel, neon-prod-verify
                  │
-                 └──► Mise à jour du MASTER_PLAN.md & codex_resume (Corrections + Suite)
+                 └──► Tant que NEON_DEV_HOURS > 0 : extension organique & vague suivante
 ```
 
 1. **Phase 1 — Veille GitHub & Synthèse Concurrentielle :**
-   - Pour tout nouveau projet ou fonctionnalité majeure, Neon explore les dépôts GitHub concurrents les plus étoilés/pertinents, recense leurs forces (architecture, raccourcis clavier, composants UI, gestion des erreurs, performances) et consolide le meilleur de chacun dans `MASTER_PLAN.md` à la racine du projet.
+   - Pour tout nouveau projet ou fonctionnalité majeure, Neon explore les dépôts GitHub concurrents les plus étoilés/pertinents, recense leurs forces et consolide le meilleur de chacun dans `MASTER_PLAN.md`.
 2. **Phase 2 — Délégation de Plans Massifs à `gpt-6-luna` :**
-   - Neon envoie des spécifications complètes et structurées (architecture de fichiers, modèles de données, logique métier, tests et UI) aux workers Codex via `codex_exec` ou `codex_batch_exec` (avec `allowed_paths` disjoints en cas de parallélisme) afin que Codex produise un volume maximal de code sans solliciter Neon à chaque micro-étape.
-3. **Phase 3 — Contrôle & Pilotage Toutes les 30 Minutes :**
-   - Toutes les **30 minutes**, Neon vérifie l'avancement des tâches (`codex_job_status`), examine les modifications générées (`git status` / `git diff`), ajuste les priorités dans `MASTER_PLAN.md` et relance les workers via `codex_resume` pour corriger toute dérive ou enchaîner sur le lot suivant.
-4. **Phase 4 — Inspection Visuelle & Fonctionnelle par Navigateur :**
-   - À chaque point de contrôle de 30 minutes (ou fin de jalon), Neon lance le serveur de développement local et utilise le **navigateur d'Antigravity** pour vérifier le rendu visuel réel, la mise en page, la réactivité et l'absence de fonctionnalités manquantes. Toute anomalie visuelle ou lacune détectée est immédiatement convertie en correctif dans le plan de Codex.
+   - Neon envoie des spécifications complètes et structurées (architecture, modèles, logique métier, tests E2E et UI) aux workers Codex via `codex_exec` ou `codex_batch_exec` (`allowed_paths` disjoints, sans retour partiel).
+3. **Phase 3 — Enchaînement Piloté par les Objectifs (Zéro Timer Aveugle, Multi-Jours Possible) :**
+   - Neon **n'attend plus passivement** un délai fixe : `neon-wait-jobs --max-wait <check_interval_sec>` réveille l'orchestrateur à la seconde où tous les workers achèvent leur vague (`check_interval_sec` = filet anti-dérive uniquement). Tant qu'il reste du budget temps global dans `NEON_DEV_HOURS` (qui peut couvrir **plusieurs jours**), le projet croît et se durcit continuellement.
+4. **Phase 4 — Inspection Visuelle & Mise en Production (`neon-prod-verify`) :**
+   - Après chaque vague touchant l'API ou l'UI, Neon rebuilde/recharge la stack locale, inspecte le rendu réel dans le navigateur (BrowserOS neo / Antigravity) et valide la maturité complète jusqu'à la production via `neon-prod-verify`.
 
 ---
 
 ## 5. Checklist de Mise en Service (Action Utilisateur Unique)
 
-Après exécution de ce document par Gemini Neon :
-1. **Authentifier l'abonnement ChatGPT (une seule fois) :**
+Après exécution de ce document par `install.sh` :
+1. **Authentifier l'abonnement ChatGPT (automatique si `~/.codex/auth.json` existe, sinon une fois) :**
    ```bash
    source ~/neon-codex-portable/env.sh
    codex login
    ```
-   *(Suivre le lien OAuth dans le navigateur pour enregistrer le jeton de l'abonnement dans `~/neon-codex-portable/codex-home/auth.json` — aucune clé API requise).*
 2. **Vérifier la santé du système :**
    ```bash
-   ~/neon-codex-portable/doctor.sh
+   neon-doctor --quick
    ```
-3. **Lancer le premier cycle autonome dans Antigravity :**
-   Ouvrir ton projet dans `~/neon-codex-portable/workspace` et donner l'objectif global à Gemini Neon : il analysera les dépôts GitHub concurrents, bâtira le `MASTER_PLAN.md`, lancera les workers `gpt-6-luna` et assurera le contrôle code + navigateur toutes les 30 minutes.
+3. **Lancer le premier chantier autonome dans Antigravity :**
+   Ouvrir un projet dans `~/neon-codex-portable/workspace` avec `@prompt_orchestrator.md` et fixer le budget temps total dans `.env` (`NEON_DEV_HOURS`) : Neon analyse les concurrents GitHub, bâtit `MASTER_PLAN.md`, lance les workers `gpt-6-luna`, se réveille dès la réalisation des objectifs et pousse le projet en autonomie totale jusqu'à la production.

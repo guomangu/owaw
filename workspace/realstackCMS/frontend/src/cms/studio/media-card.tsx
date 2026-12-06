@@ -14,11 +14,17 @@ export function MediaCard({
   item,
   focalMode,
   onChanged,
+  selected = false,
+  onToggle,
+  onDetails,
 }: {
   siteSlug: string;
   item: CmsMediaItem;
   focalMode: boolean;
   onChanged: () => void;
+  selected?: boolean;
+  onToggle?: () => void;
+  onDetails?: () => void;
 }) {
   const theme = useTheme();
   const [size, setSize] = useState({ w: 1, h: 1 });
@@ -57,6 +63,8 @@ export function MediaCard({
         {focalMode ? <ThemedText style={styles.focalHint}>tap = point focal ({item.focalX}, {item.focalY})</ThemedText> : null}
       </Pressable>
       <ThemedText style={styles.name} numberOfLines={1}>{item.filename}</ThemedText>
+      {onToggle ? <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: selected }} onPress={onToggle}><ThemedText>{selected ? '☑ Sélectionné' : '□ Sélectionner'}</ThemedText></Pressable> : null}
+      {onDetails ? <Pressable accessibilityRole="button" onPress={onDetails}><ThemedText>Détails</ThemedText></Pressable> : null}
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => void remove()} style={styles.del}>
         <ThemedText style={styles.delText}>Supprimer</ThemedText>
       </Pressable>

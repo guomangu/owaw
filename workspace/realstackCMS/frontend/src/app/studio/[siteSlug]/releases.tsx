@@ -11,6 +11,7 @@ import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { cmsContent } from '@/cms/api/cms-content-client';
 import { ScreenShell } from '@/cms/studio/screen-shell';
 import { FormField } from '@/cms/studio/form-field';
+import { ReleaseContentPicker } from '@/cms/studio/release-content-picker';
 import { styles } from '@/cms/studio/styles/releases-styles';
 import type { CmsRelease } from '@/cms/types';
 
@@ -21,7 +22,6 @@ export default function ReleasesScreen() {
   const theme = useTheme();
   const slug = useStudioSiteSlug();
   const releases = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listReleases(slug, s), [slug]), `releases:${slug}`);
-  const docs = useCmsQuery(useCallback((s: AbortSignal) => cmsContent.list(slug, 'article', { status: 'all', limit: 50 }, s).catch(() => ({ items: [] as never[] })), [slug]), `releases-docs:${slug}`);
   const [name, setName] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const detail = useCmsQuery(
@@ -62,13 +62,7 @@ export default function ReleasesScreen() {
               </Pressable>
               {selected === r.id ? (
                 <View style={{ gap: Spacing.two, marginTop: Spacing.two }}>
-                  <View style={styles.row}>
-                    {(docs.data?.items ?? []).map((d) => (
-                      <Pressable key={d.id} accessibilityRole="button" onPress={() => void act(() => cmsAdmin.addReleaseItem(slug, r.id, { docRowId: d.id, entityUid: 'article' }), 'Ajout')} style={[styles.chip, { borderColor: theme.glassBorder, borderRadius: Radius.input }]}>
-                        <ThemedText style={{ color: theme.text }}>+ {d.slug ?? d.id.slice(0, 8)}</ThemedText>
-                      </Pressable>
-                    ))}
-                  </View>
+                  <ReleaseContentPicker siteSlug={slug} releaseId={r.id} onAdd={(body) => void act(() => cmsAdmin.addReleaseItem(slug, r.id, body), 'Ajout')} />
                   <ThemedText style={{ color: theme.textSecondary }}>{(detail.data?.items ?? []).length} document(s) dans la release</ThemedText>
                   <View style={styles.row}>
                     <Pressable accessibilityRole="button" onPress={() => void act(() => cmsAdmin.publishRelease(slug, r.id), 'Publication')} style={[styles.btn, { backgroundColor: theme.accent, borderRadius: Radius.pill }]}>

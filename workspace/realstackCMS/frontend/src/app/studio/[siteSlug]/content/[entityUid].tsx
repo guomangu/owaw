@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { ThemedText } from '@/components/themed-text';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -10,48 +11,48 @@ import { cmsContent } from '@/cms/api/cms-content-client';
 import { DisplayModePicker, type StudioDisplayMode } from '@/cms/studio/display-mode-picker';
 import { DocCreateBubble } from '@/cms/studio/doc-create-bubble';
 import { DocEditorOverlay } from '@/cms/studio/doc-editor-overlay';
-import { ContentDocGrid } from '@/cms/studio/content-doc-grid';
 import { LivePreviewPane } from '@/cms/studio/live-preview-pane';
 import { usePreviewEdit } from '@/cms/studio/use-preview-edit';
 import { agentProps } from '@/lib/agent-props';
-import type { CmsCardTemplate } from '@/cms/types';
 import { ScreenShell } from '@/cms/studio/screen-shell';
+import { ChoiceRow } from '@/cms/studio/choice-row';
+import { ContentTableView } from '@/cms/studio/content-table-view';
 
 /** Atelier Contenus : création de fiches + cartes + édition inline (verrou, workflow, révisions, i18n). */
 export default function ContentScreen() {
   const theme = useTheme();
   const params = useLocalSearchParams<{ siteSlug: string; entityUid: string }>();
   const slug = useStudioSiteSlug();
+  const router = useRouter();
   const entityUid = String(params.entityUid);
   const [mode, setMode] = useState<StudioDisplayMode>('grid');
   const [creating, setCreating] = useState(false);
 
-  const cards = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listCards(slug, s), [slug]), `admin:${slug}:cards`);
-  const docs = useCmsQuery(useCallback((s: AbortSignal) => cmsContent.list(slug, entityUid, { status: 'all', limit: 50, populate: ['*'] }, s), [slug, entityUid]), `cms:${slug}:${entityUid}:${mode}`);
-  const site = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.getSite(slug, s), [slug]), `admin:${slug}:site`);
   const entities = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listEntityTypes(slug, s), [slug]), `admin:${slug}:entities`);
-  const components = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listComponents(slug, s), [slug]), `admin:${slug}:components`);
-  const docEditor = usePreviewEdit(slug, docs.reload);
   const entity = entities.data?.items.find((e) => e.uid === entityUid);
+  const docs = useCmsQuery(useCallback((s: AbortSignal) => entity?.kind === 'single'
+    ? cmsContent.getSingle(slug, entityUid, s).then((doc) => ({ items: [doc], total: 1, limit: 1, offset: 0 })).catch(() => ({ items: [], total: 0, limit: 1, offset: 0 }))
+    : cmsContent.list(slug, entityUid, { status: 'all', limit: 50, populate: ['*'] }, s), [slug, entityUid, entity?.kind]), `cms:${slug}:${entityUid}:${mode}`);
+  const site = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.getSite(slug, s), [slug]), `admin:${slug}:site`);
+  const docEditor = usePreviewEdit(slug, docs.reload);
   const entityFields = entity?.fields ?? [];
-  const template = ((cards.data?.items ?? []) as CmsCardTemplate[]).find((c) => c.entityUid === entityUid);
-  const templatesByUid = new Map(((cards.data?.items ?? []) as CmsCardTemplate[]).map((c) => [c.uid, c]));
+  const openedSingle = useRef<string | null>(null);
+  useEffect(() => { const doc = docs.data?.items[0]; if (entity?.kind === 'single' && doc && openedSingle.current !== doc.id) { openedSingle.current = doc.id; docEditor.open(doc, ''); } }, [entity?.kind, docs.data?.items, docEditor.open]);
 
   return <ScreenShell title={`Contenus : ${entity?.displayName ?? entityUid}`}>
+        <ChoiceRow options={(entities.data?.items ?? []).map((item) => `${item.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${item.displayName}`)} selected={`${entity?.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${entity?.displayName ?? entityUid}`} onSelect={(label) => { const selected = entities.data?.items.find((item) => `${item.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${item.displayName}` === label); if (selected) router.push(`/studio/${slug}/content/${selected.uid}`); }} />
         <View style={local.header}>
           
-          {entity ? (
+          {entity && entity.kind !== 'single' ? (
             <Pressable accessibilityRole="button" onPress={() => setCreating((v) => !v)} {...agentProps('toggle-create-doc', entityUid)} style={[local.addBtn, { backgroundColor: theme.accent }]}>
               <ThemedText style={local.addTxt}>{creating ? 'Fermer' : '+ Nouvelle fiche'}</ThemedText>
             </Pressable>
           ) : null}
         </View>
         {creating && entity ? <DocCreateBubble siteSlug={slug} entity={entity} onCreated={() => { setCreating(false); docs.reload(); }} onClose={() => setCreating(false)} /> : null}
-        <DisplayModePicker mode={mode} onChange={setMode} />
-        <LivePreviewPane siteSlug={slug} onEdit={docEditor.onEdit} />
-        <ContentDocGrid docs={docs} mode={mode} template={template} templatesByUid={templatesByUid} slug={slug} theme={theme} onOpenDoc={(doc) => docEditor.open(doc, '')} />
+        {entity?.kind === 'single' ? (docs.data?.items[0] ? null : <Pressable onPress={() => void cmsContent.putSingle(slug, entityUid, { data: {} }).then(docs.reload)}><ThemedText>Créer et modifier la fiche unique</ThemedText></Pressable>) : <><DisplayModePicker mode={mode} onChange={setMode} /><LivePreviewPane siteSlug={slug} onEdit={docEditor.onEdit} /><ContentTableView siteSlug={slug} entityUid={entityUid} documents={docs.data?.items ?? []} fields={entityFields} site={site.data ?? null} onOpen={(doc) => docEditor.open(doc, '')} onReload={docs.reload} /></>}
         {docEditor.editing ? (
-          <DocEditorOverlay siteSlug={slug} entityUid={entityUid} doc={docEditor.editing.doc} site={site.data ?? null} blocksField={entityFields.find((f) => f.fieldType === 'blocks')} components={components.data?.items ?? []} richtextField={entityFields.find((f) => f.fieldType === 'richtext')} onSaved={docEditor.handleSaved} onClose={docEditor.close} />
+          <DocEditorOverlay siteSlug={slug} entityUid={entityUid} doc={docEditor.editing.doc} site={site.data ?? null} fields={entityFields} onSaved={docEditor.handleSaved} onClose={docEditor.close} />
         ) : null}
       
   </ScreenShell>;

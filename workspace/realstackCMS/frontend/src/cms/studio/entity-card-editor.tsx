@@ -18,6 +18,9 @@ export function EntityCardEditor({
   onRename,
   onDelete,
   onDeleteField,
+  onEditField,
+  onSettings,
+  onMoveField,
 }: {
   siteSlug: string;
   entity: CmsEntityType;
@@ -25,6 +28,9 @@ export function EntityCardEditor({
   onRename?: (entity: CmsEntityType) => void;
   onDelete?: (entity: CmsEntityType) => void;
   onDeleteField?: (fieldName: string) => void;
+  onEditField?: (field: CmsField) => void;
+  onSettings?: () => void;
+  onMoveField?: (fieldName: string, offset: number) => void;
 }) {
   const theme = useTheme();
   const router = useRouter();
@@ -45,6 +51,7 @@ export function EntityCardEditor({
             <ThemedText style={{ color: theme.accent, fontWeight: '600', fontSize: 13 }}>Renommer</ThemedText>
           </Pressable>
         ) : null}
+        {onSettings ? <Pressable accessibilityRole="button" onPress={onSettings}><ThemedText style={{ color: theme.accent }}>Réglages</ThemedText></Pressable> : null}
         {onDelete ? (
           <Pressable accessibilityRole="button" onPress={() => onDelete(entity)} style={[styles.miniAction, { backgroundColor: theme.dangerSoft }]}>
             <ThemedText style={{ color: theme.danger, fontWeight: '600', fontSize: 13 }}>Supprimer</ThemedText>
@@ -52,7 +59,7 @@ export function EntityCardEditor({
         ) : null}
       </View>
       <View style={styles.tagsRow}>
-        {entity.fields.map((field: CmsField) => (
+        {entity.fields.map((field: CmsField, index) => (
           <View key={field.name} style={[styles.fieldTag, { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder }]}>
             <ThemedText style={styles.fieldIcon}>{FIELD_ICONS[field.fieldType] ?? '•'}</ThemedText>
             <ThemedText style={styles.fieldText}>
@@ -60,6 +67,8 @@ export function EntityCardEditor({
               {field.fieldType === 'relation' && field.relationConfig ? ` → ${field.relationConfig.targetEntityUid}` : ''}
             </ThemedText>
             <ThemedText style={[styles.typeTag, { color: theme.textSecondary }]}>{fieldTypeLabel(field.fieldType)}</ThemedText>
+            {onEditField ? <Pressable accessibilityRole="button" onPress={() => onEditField(field)}><ThemedText style={{ color: theme.accent }}>Modifier</ThemedText></Pressable> : null}
+            {onMoveField ? <><Pressable accessibilityRole="button" accessibilityLabel="Monter le champ" onPress={() => onMoveField(field.name, -1)} disabled={index === 0}><ThemedText>↑</ThemedText></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Descendre le champ" onPress={() => onMoveField(field.name, 1)} disabled={index === entity.fields.length - 1}><ThemedText>↓</ThemedText></Pressable></> : null}
             {onDeleteField ? (
               <Pressable accessibilityRole="button" onPress={() => onDeleteField(field.name)} hitSlop={8}>
                 <ThemedText style={{ color: theme.danger, fontWeight: '700' }}>✕</ThemedText>

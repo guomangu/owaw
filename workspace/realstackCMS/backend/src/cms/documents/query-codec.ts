@@ -25,7 +25,7 @@ export const QueryBodySchema = z.object({
 
 export const WriteBodySchema = z.object({
   data: z.record(z.string(), z.unknown()).default({}),
-  relations: z.record(z.string(), z.union([z.string(), z.array(z.string()), z.null()])).optional(),
+  relations: z.record(z.string(), z.union([z.string(), z.array(z.string()), z.null(), z.object({ connect: z.array(z.string()).optional(), disconnect: z.array(z.string()).optional(), set: z.array(z.string()).optional() })])).optional(),
   slug: z.string().max(160).nullable().optional(),
   locale: z.string().max(10).optional(),
   status: z.enum(['draft', 'review', 'in_review', 'approved', 'scheduled', 'published', 'archived']).optional(),

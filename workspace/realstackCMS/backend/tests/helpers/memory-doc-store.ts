@@ -8,43 +8,7 @@ import type {
   RelationRow,
   RevisionRow,
 } from '../../src/cms/documents/document-store.types.js'
-import type { SortClause } from '../../src/cms/documents/sort-pagination.js'
-
-function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const r = 6_371_000
-  const dLat = ((lat2 - lat1) * Math.PI) / 180
-  const dLng = ((lng2 - lng1) * Math.PI) / 180
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2
-  return 2 * r * Math.asin(Math.sqrt(a))
-}
-
-const sysValue = (doc: DocumentRow, field: string): unknown =>
-  ({
-    id: doc.id,
-    documentId: doc.documentId,
-    entityUid: doc.entityUid,
-    slug: doc.slug,
-    locale: doc.locale,
-    status: doc.status,
-    version: doc.version,
-    createdAt: new Date(doc.createdAt).getTime(),
-    updatedAt: new Date(doc.updatedAt).getTime(),
-    publishedAt: doc.publishedAt ? new Date(doc.publishedAt).getTime() : null,
-  })[field] ?? doc.data[field]
-
-function sortRows(rows: DocumentRow[], sort: SortClause[]): DocumentRow[] {
-  return [...rows].sort((a, b) => {
-    for (const clause of sort) {
-      const va = sysValue(a, clause.field)
-      const vb = sysValue(b, clause.field)
-      if (va === vb) continue
-      const cmp = va === null || va === undefined ? -1 : vb === null || vb === undefined ? 1 : va < (vb as never) ? -1 : 1
-      return clause.dir === 'asc' ? cmp : -cmp
-    }
-    return 0
-  })
-}
-
+import { haversineMeters, sortRows } from './memory-doc-store-sort.js'
 /** DocumentStore en m\u00e9moire pour les tests (\u00e9valuation JS de l'AST de filtres). */
 export function createMemoryDocStore(): DocumentStore {
   const docs: DocumentRow[] = []
@@ -52,14 +16,13 @@ export function createMemoryDocStore(): DocumentStore {
   const revs: RevisionRow[] = []
   const relTargets = (docId: string, field: string) =>
     rels.filter((r) => r.sourceDocId === docId && r.fieldName === field).map((r) => docs.find((d) => d.id === r.targetDocId)).filter((d): d is DocumentRow => Boolean(d) && !d.deletedAt)
-
   return {
     queryDocuments: async (params: QueryParams) => {
       let rows = docs.filter(
         (d) => d.siteId === params.siteId && d.entityUid === params.entityUid && !d.deletedAt
       )
       if (params.status && params.status !== 'all') rows = rows.filter((d) => d.status === params.status)
-      if (params.locale) rows = rows.filter((d) => d.locale === params.locale)
+      if (params.locale && params.locale !== '*') rows = rows.filter((d) => d.locale === params.locale)
       if (params.ast) rows = rows.filter((d) => matchesAst(d, params.ast!, relTargets))
       if (params.q) rows = rows.filter((d) => d.searchText.toLowerCase().includes(params.q!.toLowerCase()))
       if (params.near) {

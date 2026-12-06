@@ -46,6 +46,8 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
   const renderBase = { sites: cms.sites, pages: cms.pages, aliases: cms.aliases, redirects, views: cms.views, cards: cms.cards, registry: cms.registry, documents: (siteId: string, entityUid: string) => cms.documents.documents(siteId, entityUid), service: cms.documents }
   const appDeps: AppDeps = {
     cms: cmsFull,
+    entityGroups: { sites: cms.sites, groups: cms.entityGroups },
+    mediaFolders: { sites: cms.sites, folders: cms.mediaFolders },
     plugins,
     authorizer,
     tokens: { tokens: cms.tokens },

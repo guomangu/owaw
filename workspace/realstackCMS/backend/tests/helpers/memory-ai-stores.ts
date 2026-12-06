@@ -17,6 +17,7 @@ export function createMemoryAiStores() {
         actorKind: input.actorKind ?? 'ai', scopes: input.scopes,
         allowedSiteIds: input.allowedSiteIds ?? null, rateLimitRpm: input.rateLimitRpm ?? 120,
         expiresAt: input.expiresAt ?? null, revokedAt: null,
+        kind: input.kind ?? 'api', description: input.description ?? '',
       }
       tokens.set(record.id, record)
       return record
@@ -27,6 +28,8 @@ export function createMemoryAiStores() {
       if (t) t.revokedAt = new Date()
     },
     touchLastUsed: async () => {},
+    update: async (id, patch) => { const record = tokens.get(id); if (record) Object.assign(record, patch) },
+    regenerate: async (id, prefix, hash) => { const record = tokens.get(id); if (record) Object.assign(record, { prefix, hash, revokedAt: null }) },
   }
 
   const snapshotStore: SnapshotStore = {

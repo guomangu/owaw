@@ -14,7 +14,7 @@ type Common = (siteId: string, entityUid: string) => Promise<{ entity: EntityTyp
 export function makeFindOne(deps: DocumentServiceDeps, common: Common, siteId: string, entityUid: string) {
   return async (idOrSlug: string, opts: Pick<DocumentQuery, 'fields' | 'populate' | 'locale' | 'status' | 'releaseId'> = {}): Promise<DocumentEnvelope | null> => {
     const { entity, byUid } = await common(siteId, entityUid)
-    let row: DocumentRow | null = await findByIdOrSlugWithFallback(deps.store, deps.siteResolver, siteId, entityUid, idOrSlug, opts.locale)
+    let row: DocumentRow | null = await findByIdOrSlugWithFallback(deps.store, deps.siteResolver, siteId, entityUid, idOrSlug, opts.locale === '*' ? undefined : opts.locale)
     if (!row) return null
     if (opts.releaseId && deps.releases) {
       const item = await releaseOverride(deps.releases, opts.releaseId, row.id)

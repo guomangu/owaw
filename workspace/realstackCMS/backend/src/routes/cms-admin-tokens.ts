@@ -13,6 +13,8 @@ const SCOPES = [
 
 const TokenInputSchema = z.object({
   name: z.string().trim().min(1).max(120),
+  kind: z.enum(['api', 'admin', 'transfer']).default('api'),
+  description: z.string().max(500).default(''),
   actorKind: z.enum(['ai', 'service', 'personal']).default('ai'),
   scopes: z.array(z.enum(SCOPES)).min(1),
   allowedSiteIds: z.array(z.string().max(64)).nullable().optional(),
@@ -53,6 +55,19 @@ export function createAdminTokensRouter(deps: AdminTokensDeps): Hono {
     if (!/^[0-9a-f-]{36}$/.test(id)) throw new ApiError(400, 'INVALID_TOKEN_ID', 'Identifiant de token invalide.')
     await deps.tokens.revoke(id)
     return c.json({ id, revoked: true })
+  })
+
+  router.patch('/api/v1/admin/tokens/:tokenId', async (c) => {
+    await auth.authorize(c, 'tokens:manage')
+    const patch = TokenInputSchema.partial().pick({ name: true, kind: true, description: true, scopes: true, allowedSiteIds: true }).parse(await c.req.json().catch(() => ({})))
+    await deps.tokens.update(c.req.param('tokenId'), patch)
+    return c.json({ id: c.req.param('tokenId'), updated: true })
+  })
+  router.post('/api/v1/admin/tokens/:tokenId/regenerate', async (c) => {
+    await auth.authorize(c, 'tokens:manage')
+    const generated = generateToken()
+    await deps.tokens.regenerate(c.req.param('tokenId'), generated.prefix, generated.hash)
+    return c.json({ id: c.req.param('tokenId'), token: generated.plaintext })
   })
 
   return router

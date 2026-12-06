@@ -1,10 +1,10 @@
 # Neon + Codex Luna Portable Infrastructure
 
 Stack de développement autonome **100 % portable et relocalisable** couplant :
-- **Google Antigravity (Gemini Neon)** : benchmark GitHub (*Copier et Faire Mieux*), `MASTER_PLAN.md`, supervision cadencée par `.env` et QA visuelle navigateur.
+- **Google Antigravity (Gemini Neon)** : benchmark GitHub (*Copier et Faire Mieux*), `MASTER_PLAN.md`, enchaînement réactif piloté par l'achèvement des objectifs (`neon-wait-jobs`, zéro timer aveugle) sur des durées multi-heures ou **multi-jours** (extension organique façon *Akira* bornée uniquement par `NEON_DEV_HOURS`), QA visuelle navigateur et validation `neon-prod-verify`.
 - **OpenAI Codex CLI (`gpt-6-luna`)** : exécution autonome isolée dans `runtime/` + `codex-home/` via session OAuth ChatGPT (aucune clé API facturée à l'usage).
 - **Plugins Antigravity** :
-  - `plugins/codex-executor` (`codex-worker` MCP stdio, garde-fous temps réel, cache lanes 90 min, 250 commandes max, kill récursif Linux, piloté par `.env`).
+  - `plugins/codex-executor` (`codex-worker` MCP stdio, garde-fous temps réel, cache lanes 90 min, 250–500 commandes max, kill récursif Linux, piloté par `.env`).
   - `plugins/neon-supervisor` (règles et skills `copier-et-faire-mieux` & `autonomous-master-loop`).
 
 ## Mise en service automatique (1 commande)
@@ -29,13 +29,14 @@ Options utiles de `install.sh` : `--sync-auth` (re-synchroniser `~/.codex`), `--
 
 ## Configuration centralisée (`.env`)
 
-Toutes les variables clés sont centralisées dans [`.env`](./.env) (modèle [`.env.example`](./.env.example)), notamment le **temps de développement prévu** et le **nombre de cycles de contrôle** :
+Toutes les variables clés sont centralisées dans [`.env`](./.env) (modèle [`.env.example`](./.env.example)), notamment l'**horizon total de développement autonome** (`NEON_DEV_HOURS`, qui peut couvrir **plusieurs jours**) et le plafond garde-fou anti-dérive (`NEON_CHECK_INTERVAL_MINUTES`) :
 
 ```dotenv
-NEON_DEV_HOURS=5                  # Durée de développement cible (ex. 5h = 300 min)
-NEON_CHECK_INTERVAL_MINUTES=30    # Fréquence des contrôles Neon -> Codex (30 min)
-NEON_MAX_CONTROL_CYCLES=10        # Nombre de cycles (5h / 30 min = 10 cycles ; auto-calculé si vide)
-NEON_WORKER_TIMEOUT_SEC=1800      # Timeout par défaut d'un worker Codex (30 min)
+NEON_DEV_HOURS=72                 # Budget temps total en autonomie complète (ex. 5h, 24h, 72h, 168h)
+NEON_CHECK_INTERVAL_MINUTES=30    # Garde-fou max si un worker n'a pas encore fini (aucune attente si fini avant)
+NEON_MAX_CONTROL_CYCLES=          # Laisser vide : vagues illimitées tant que NEON_DEV_HOURS > 0
+NEON_ENFORCE_WAVE_CAP=0           # 0 = développement continu piloté par l'achèvement des objectifs
+NEON_WORKER_TIMEOUT_SEC=1800      # Timeout par défaut d'un worker Codex (30 min par vague massive)
 
 CODEX_DEFAULT_MODEL=gpt-6-luna
 CODEX_DEFAULT_REASONING_EFFORT=medium

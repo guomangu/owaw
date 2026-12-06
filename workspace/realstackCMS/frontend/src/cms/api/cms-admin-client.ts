@@ -38,6 +38,7 @@ export const cmsAdmin = {
   listTokens: (signal?: AbortSignal): Promise<{ items: unknown[] }> => cmsGet('/api/v1/admin/tokens', signal),
   createToken: (body: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> => cmsSend('POST', '/api/v1/admin/tokens', body, signal),
   patchToken: (id: string, body: Record<string, unknown>) => cmsSend('PATCH', `/api/v1/admin/tokens/${id}`, body),
+  deleteToken: (id: string) => cmsSend('DELETE', `/api/v1/admin/tokens/${id}`, undefined),
   regenerateToken: (id: string) => cmsSend('PATCH', `/api/v1/admin/tokens/${id}/regenerate`, {}),
   listRoles: (signal?: AbortSignal) => cmsGet<{ items: unknown[] }>('/api/v1/admin/roles', signal),
   createRole: (body: Record<string, unknown>) => cmsSend('POST', '/api/v1/admin/roles', body),

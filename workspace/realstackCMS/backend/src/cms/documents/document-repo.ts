@@ -34,7 +34,7 @@ export async function queryDocuments(params: QueryParams): Promise<{ items: Docu
     isNull(cmsDocuments.deletedAt),
   ]
   if (params.status && params.status !== 'all') conditions.push(eq(cmsDocuments.status, params.status))
-  if (params.locale) conditions.push(eq(cmsDocuments.locale, params.locale))
+  if (params.locale && params.locale !== '*') conditions.push(eq(cmsDocuments.locale, params.locale))
   if (params.ast) conditions.push(filterAstToSql(params.ast, params.fieldByName))
   if (params.q) {
     conditions.push(sql`(${cmsDocuments.searchVector} @@ plainto_tsquery('french', ${params.q}) OR ${cmsDocuments.searchText} ILIKE ${`%${params.q}%`})`)

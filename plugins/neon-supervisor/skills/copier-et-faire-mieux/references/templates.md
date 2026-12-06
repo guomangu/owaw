@@ -52,8 +52,8 @@
 - [ ] **[ui-frontend]** [Spécification + maquette/tokens + critères QA navigateur]
 - [ ] **[tests-e2e]** [Scénarios Playwright / intégration]
 
-## Journal des Contrôles 30 min & QA Navigateur
-- **AAAA-MM-JJ HH:MM** — [Diff vérifié, tests, défauts visuels détectés, prochain lot Codex]
+## Journal des Vagues d'Objectifs & QA Navigateur (Multi-Jours)
+- **AAAA-MM-JJ HH:MM (Vague #1)** — [Diff vérifié, tests, défauts visuels détectés, prochain lot massif Codex]
 ```
 
 ---

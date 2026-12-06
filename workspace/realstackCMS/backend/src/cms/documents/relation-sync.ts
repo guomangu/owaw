@@ -1,6 +1,7 @@
 import { ApiError } from '../../lib/errors.js'
 import type { EntityTypeDef, FieldDef } from '../registry/registry.types.js'
 import type { DocumentRow, DocumentStore } from './document-store.types.js'
+import type { RelationInput } from './document.types.js'
 
 export interface ResolvedRelation {
   field: FieldDef
@@ -16,7 +17,8 @@ export interface RelationSyncDeps {
 export async function resolveRelations(
   deps: RelationSyncDeps,
   entity: EntityTypeDef,
-  relations: Record<string, string | string[] | null>
+  relations: Record<string, RelationInput>,
+  existing: Record<string, string[]> = {},
 ): Promise<ResolvedRelation[]> {
   const out: ResolvedRelation[] = []
   for (const [fieldName, raw] of Object.entries(relations)) {
@@ -24,7 +26,10 @@ export async function resolveRelations(
     if (!field || field.fieldType !== 'relation' || !field.relationConfig) {
       throw new ApiError(400, 'INVALID_RELATION_FIELD', `Champ relation inconnu : "${fieldName}".`)
     }
-    const ids = raw === null ? [] : Array.isArray(raw) ? raw : [raw]
+    let ids: string[]
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+      ids = raw.set ?? [...new Set([...(existing[fieldName] ?? []), ...(raw.connect ?? [])])].filter((id) => !raw.disconnect?.includes(id))
+    } else ids = raw === null ? [] : Array.isArray(raw) ? raw : [raw]
     const cardinality = field.relationConfig.cardinality
     if ((cardinality === 'oneToOne' || cardinality === 'manyToOne') && ids.length > 1) {
       throw new ApiError(400, 'RELATION_CARDINALITY', `Le champ "${fieldName}" accepte un seul document (${cardinality}).`)

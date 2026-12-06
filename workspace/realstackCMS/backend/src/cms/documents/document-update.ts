@@ -51,7 +51,9 @@ export async function updateDocument(
   })
   const finalRow = updated ?? row
   if (input.relations) {
-    const resolved = await resolveRelations({ store, siteId }, entity, input.relations)
+    const current = await store.relationsForDoc(row.id)
+    const existing = Object.fromEntries([...new Set(current.map((rel) => rel.fieldName))].map((name) => [name, current.filter((rel) => rel.fieldName === name).map((rel) => rel.targetDocId)]))
+    const resolved = await resolveRelations({ store, siteId }, entity, input.relations, existing)
     await syncRelations(store, siteId, finalRow, resolved)
   }
   await writeRevision(finalRow, 'update', actor)
