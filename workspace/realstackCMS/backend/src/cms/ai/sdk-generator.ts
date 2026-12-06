@@ -20,6 +20,11 @@ const TS_TYPE: Record<string, string> = {
   computed: 'unknown',
   component: 'Record<string, unknown>',
   blocks: 'Array<Record<string, unknown>>',
+  decimal: 'number',
+  biginteger: 'string',
+  time: 'string',
+  password: 'string',
+  color: 'string',
 }
 
 function fieldTsType(field: SiteSchema['entityTypes'][number]['fields'][number]): string {

@@ -40,6 +40,11 @@ export function buildPlusGroups(slug: string): MenuGroup[] {
       items: [
         { label: 'Composants', hint: 'Blocs réutilisables dans vos pages.', route: `/studio/${slug}/components` },
         { label: 'Extensions', hint: 'Ajoutez des fonctionnalités à votre site.', route: `/studio/${slug}/plugins` },
+        { label: 'Workflows', hint: 'Validez vos contenus par étapes.', route: `/studio/${slug}/workflows` },
+        { label: 'Journal d’activité', hint: 'Consultez les actions récentes.', route: `/studio/${slug}/audit-logs` },
+        { label: 'Transfert', hint: 'Importez ou exportez les données.', route: `/studio/${slug}/transfer` },
+        { label: 'Utilisateurs finaux', hint: 'Gérez les comptes publics.', route: `/studio/${slug}/end-users` },
+        { label: 'Réglages', hint: 'Profil et configuration email.', route: `/studio/${slug}/settings` },
         { label: 'Intelligence artificielle', hint: 'Générez du contenu avec l’IA (clés d’accès requises).', route: `/studio/${slug}/ai` },
       ],
     },

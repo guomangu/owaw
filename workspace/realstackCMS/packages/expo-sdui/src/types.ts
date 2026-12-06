@@ -4,6 +4,10 @@ export interface SduiNode {
   props: Record<string, unknown>
   platforms?: string[]
   children?: SduiNode[]
+  format?: 'bold' | 'italic' | 'code' | 'link'
+  url?: string
+  focalPoint?: { x: number; y: number }
+  blocks?: SduiNode[]
 }
 
 export interface SduiScreen extends SduiNode {

@@ -137,10 +137,10 @@ for p in codex-executor neon-supervisor; do
   fi
 done
 
-if [ -L "$HOME/.local/bin/neon-doctor" ] && [ "$(readlink -f "$HOME/.local/bin/neon-doctor")" = "$(readlink -f "$PORTABLE_ROOT/bin/neon-doctor")" ]; then
-  ok "CLI globale exposée dans $HOME/.local/bin/neon-*"
+if [ -L "$HOME/.local/bin/neon-doctor" ] && [ "$(readlink -f "$HOME/.local/bin/neon-doctor")" = "$(readlink -f "$PORTABLE_ROOT/bin/neon-doctor")" ] && [ -x "$HOME/.local/bin/neon-wait-jobs" ] && [ -x "$HOME/.local/bin/neon-prod-verify" ]; then
+  ok "CLI globale exposée dans $HOME/.local/bin/neon-* (dont neon-wait-jobs & neon-prod-verify)"
 else
-  warn "Commandes neon-* non liées dans $HOME/.local/bin -> lancer $PORTABLE_ROOT/install.sh"
+  warn "Commandes neon-* incomplètes ou non liées dans $HOME/.local/bin -> lancer $PORTABLE_ROOT/install.sh"
 fi
 
 echo ""

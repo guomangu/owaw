@@ -5,6 +5,8 @@ import { resolveRelations, syncRelations } from './relation-sync.js'
 import type { MutationCtx } from './document-mutation-helpers.js'
 import { assertRichtextRefsExist } from '../richtext/richtext-refs.js'
 import type { ActorContext, DocumentEnvelope, UpdateDocumentInput } from './document.types.js'
+import { assertUniqueValues } from './document-unique.js'
+import { hashPasswordFields } from './document-password.js'
 
 /** Mise \u00e0 jour partielle (+ alias 301 si slug chang\u00e9 sur un document publi\u00e9) + soft-delete. */
 export async function updateDocument(
@@ -17,12 +19,13 @@ export async function updateDocument(
   const { store, aliases } = deps
   const { entity } = await common(siteId, entityUid)
   const row = await mustRow(id)
-  const data = { ...row.data, ...(input.data ?? {}) }
+  const data = hashPasswordFields(entity, { ...row.data, ...(input.data ?? {}) })
   const validation = validateDocumentData(entity, data, await ctx.componentMap())
   if (!validation.success) {
     throw new ApiError(400, 'VALIDATION_ERROR', 'Donn\u00e9es invalides.', { errors: validation.errors })
   }
   await assertRichtextRefsExist(store, siteId, entity, data)
+  await assertUniqueValues(store, entity, siteId, entityUid, row.locale, data, row.id)
   const slug = input.slug !== undefined ? input.slug : row.slug ?? autoSlug(entity, data)
   if (row.status === 'published' && slug && row.slug && slug !== row.slug) {
     if (aliases) {

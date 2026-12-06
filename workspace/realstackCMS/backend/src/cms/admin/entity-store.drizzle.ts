@@ -61,6 +61,10 @@ export function createDrizzleEntityStore(): EntityStore {
           draftAndPublish: input.draftAndPublish ?? true,
           i18nEnabled: input.i18nEnabled ?? false,
           config: input.config ?? {},
+          groupId: input.groupId ?? null,
+          mainField: input.mainField ?? null,
+          listConfig: input.listConfig ?? {},
+          editConfig: input.editConfig ?? {},
         })
         .returning()
       for (const [index, field] of fields.entries()) {

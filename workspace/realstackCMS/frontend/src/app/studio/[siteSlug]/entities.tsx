@@ -1,11 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Alert, Platform, View } from 'react-native';
 import { AsyncSection } from '@/components/async-section';
-import { ThemedText } from '@/components/themed-text';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { ScreenShell } from '@/cms/studio/screen-shell';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { confirmAction } from '@/cms/studio/confirm-action';
@@ -16,8 +13,6 @@ import type { CmsEntityType } from '@/cms/types';
 
 /** Atelier 1 — Entités, champs & liens (cartes L2 + bulles progressives, <= 95 lignes). */
 export default function EntitiesScreen() {
-  const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const slug = useStudioSiteSlug();
   const [addingFor, setAddingFor] = useState<string | null>(null);
   const { data, loading, error, reload } = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listEntityTypes(slug, s), [slug]), `admin:${slug}:entities`);
@@ -45,29 +40,14 @@ export default function EntitiesScreen() {
       void cmsAdmin.deleteField(slug, entity.uid, fieldName).then(reload);
     });
 
-  return (
-    <ScrollView style={[styles.screen, { backgroundColor: theme.background }]} contentContainerStyle={[styles.container, { paddingTop: Platform.OS === 'web' ? 24 : insets.top + Spacing.two, paddingBottom: insets.bottom + BottomTabInset + Spacing.four }]}>
-      <View style={styles.inner}>
-        <ThemedText type="subtitle" style={styles.heading}>Types de fiches de /{slug}</ThemedText>
-        <AsyncSection loading={loading} error={error} isEmpty={!data || data.items.length === 0} loadingLabel="Chargement des types de fiches…" emptyTitle="Aucun type de fiche" emptyDescription="Créez votre premier type de fiche ci-dessous." onRetry={reload}>
-          {(data?.items ?? []).map((entity: CmsEntityType) => (
-            <View key={entity.uid}>
-              <EntityCardEditor siteSlug={slug} entity={entity} onAddField={() => setAddingFor(entity.uid)} onRename={renameEntity} onDelete={removeEntity} onDeleteField={(fieldName) => removeField(entity, fieldName)} />
-              {addingFor === entity.uid ? (
-                <FieldAddBubble siteSlug={slug} entity={entity} entities={data?.items ?? []} onDone={reload} onClose={() => setAddingFor(null)} />
-              ) : null}
-            </View>
-          ))}
-        </AsyncSection>
-        <EntityCreateBubble siteSlug={slug} onCreated={reload} />
-      </View>
-    </ScrollView>
-  );
+  return <ScreenShell title={`Types de fiches de /${slug}`}>
+    <AsyncSection loading={loading} error={error} isEmpty={!data || data.items.length === 0} loadingLabel="Chargement des types de fiches…" emptyTitle="Aucun type de fiche" emptyDescription="Créez votre premier type de fiche ci-dessous." onRetry={reload}>
+      {(data?.items ?? []).map((entity: CmsEntityType) => <View key={entity.uid}>
+        <EntityCardEditor siteSlug={slug} entity={entity} onAddField={() => setAddingFor(entity.uid)} onRename={renameEntity} onDelete={removeEntity} onDeleteField={(fieldName) => removeField(entity, fieldName)} />
+        {addingFor === entity.uid ? <FieldAddBubble siteSlug={slug} entity={entity} entities={data?.items ?? []} onDone={reload} onClose={() => setAddingFor(null)} /> : null}
+      </View>)}
+    </AsyncSection>
+    <EntityCreateBubble siteSlug={slug} onCreated={reload} />
+  </ScreenShell>;
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  container: { alignItems: 'center', paddingHorizontal: Spacing.three },
-  inner: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.three },
-  heading: { fontSize: 24, lineHeight: 32 },
-});

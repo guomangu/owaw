@@ -10,6 +10,8 @@ export const cmsComponents = pgTable(
     uid: text('uid').notNull(),
     displayName: text('display_name').notNull(),
     description: text('description'),
+    category: text('category').notNull().default('default'),
+    icon: text('icon').notNull().default('layers'),
     fields: jsonb('fields').notNull().default([]),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

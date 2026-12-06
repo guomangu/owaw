@@ -37,6 +37,7 @@ export function createDrizzleDocumentWrites(): Pick<DocumentStore, 'insertDocume
           externalId: row.externalId,
           authorId: asUuidOrNull(row.authorId),
           publishedAt: row.publishedAt as Date | null,
+          firstPublishedAt: row.firstPublishedAt as Date | null,
           scheduledAt: row.scheduledAt as Date | null,
           scheduledUnpublishAt: row.scheduledUnpublishAt as Date | null,
           version: row.version,

@@ -49,4 +49,6 @@ CODEX_DEFAULT_MAX_COMMANDS=250
 - `neon-project-init [dir] [--name NAME] [--no-git]` : prépare un projet (Git + `MASTER_PLAN.md` avec budget `.env` + `COMPETITOR_AUDIT.md`).
 - `neon-github-harvester <owner/repo|url>... [--search "..."]` : extrait métadonnées, licences (avec alerte copyleft), structure, dépendances et README des concurrents GitHub avec cache local 6h.
 - `neon-loop-checkpoint [dir] [--tick] [--reset-loop] [--json]` : génère un résumé compact pour chaque point de contrôle (compteur de cycles `cycle / NEON_MAX_CONTROL_CYCLES`, budget temps `.env`, lanes chaudes, jobs récents, `git diff --stat`, avancement `MASTER_PLAN.md`).
+- `neon-wait-jobs --jobs <id1,id2,...> [--max-wait <sec>]` : attend en mode événementiel que tous les jobs Codex se terminent avant l'échéance `.env` (détection d'achèvement précoce à 0s de latence).
+- `neon-prod-verify [dir] [--api-url URL] [--web-url URL] [--max-lines N]` : vérifie de bout en bout qu'un projet/CMS est prêt pour la production (Git, secrets, compose dev/prod, build, tests/E2E, santé API & UI).
 - `neon-codex [args...]` : exécute Codex CLI directement dans le `CODEX_HOME` portable isolé sans toucher au `~/.codex` global.

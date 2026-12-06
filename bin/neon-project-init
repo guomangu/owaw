@@ -77,9 +77,13 @@ if [ ! -f "$TARGET_DIR/MASTER_PLAN.md" ]; then
 - [ ] Auditer les dépôts concurrents GitHub via \`neon-github-harvester\` et remplir \`COMPETITOR_AUDIT.md\`
 - [ ] Valider les specs et interfaces avant délégation Codex
 
-### Jalon 2 — Implémentation & Vérification
-- [ ] Déléguer les modules indépendants à \`codex-worker\` (\`gpt-6-luna\`)
-- [ ] Valider le rendu réel dans le navigateur (BrowserOS neo / Antigravity)
+### Jalon 2 — Implémentation Massive & Tests Continus
+- [ ] Déléguer des Work Orders complets aux `lane`s disjointes via \`codex-worker\` (\`gpt-6-luna\`)
+- [ ] Suivre l'achèvement précoce via \`neon-wait-jobs\` et vérifier tests unitaires + intégration à chaque cycle
+
+### Jalon 3 — Zero-to-Production, E2E & Validation Finale
+- [ ] Valider les parcours réels dans le navigateur (BrowserOS neo / Antigravity, 0 erreur console/hydratation/réseau)
+- [ ] Valider le déploiement et les checks finaux avec \`neon-prod-verify .\` (\`ready_for_production: true\`)
 EOF
   echo "[neon-project-init] Created $TARGET_DIR/MASTER_PLAN.md"
 fi

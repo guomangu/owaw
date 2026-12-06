@@ -4,6 +4,7 @@ export const FIELD_TYPES = [
   'string', 'text', 'richtext', 'number', 'integer', 'boolean',
   'date', 'datetime', 'email', 'url', 'slug', 'enum',
   'media', 'geo_point', 'relation', 'json', 'computed', 'component', 'blocks',
+  'decimal', 'biginteger', 'time', 'password', 'color',
 ] as const
 export type FieldType = (typeof FIELD_TYPES)[number]
 
@@ -33,6 +34,8 @@ export interface FieldDef {
   relationConfig: RelationConfig | null
   uiHints: Record<string, unknown>
   position: number
+  private?: boolean
+  configurable?: boolean
 }
 
 export interface EntityTypeDef {
@@ -53,6 +56,10 @@ export interface EntityTypeDef {
   config: Record<string, unknown>
   version: number
   fields: FieldDef[]
+  groupId?: string | null
+  mainField?: string | null
+  listConfig?: Record<string, unknown>
+  editConfig?: Record<string, unknown>
 }
 
 export interface SiteDef {

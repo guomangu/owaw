@@ -11,6 +11,7 @@ import type { RedirectStore } from '../seo/redirect-store.js'
 import type { ComponentStore } from '../registry/component-store.js'
 import type { ReleaseStore } from '../releases/release-store.js'
 import { makeFindOne } from './document-find.js'
+import { projectDocumentData } from './document-projection.js'
 import type { DocumentStore } from './document-store.types.js'
 import { createDocumentMutations, type DocumentMutations } from './document-mutations.js'
 import type { DocumentEnvelope, DocumentPage, DocumentQuery } from './document.types.js'
@@ -80,7 +81,7 @@ export interface DocumentServiceApi extends DocumentMutations {
           fieldByName: new Map(entity.fields.map((f) => [f.name, f])),
         })
         const populated = await populateDocuments(items, query.populate, popCtx(entity, byUid, deps.store))
-        const page: DocumentPage = { items: items.map((row) => toEnvelope(row, populated.get(row.id) ?? {})), total, limit, offset }
+        const page: DocumentPage = { items: items.map((row) => ({ ...toEnvelope(row, populated.get(row.id) ?? {}), data: projectDocumentData(row.data, query.fields) })), total, limit, offset }
         if (tagCache) {
           await tagCache.set(cacheKey, page, { ttlSec: 60, tags: [`site:${siteId}`, `entity:${siteId}:${entityUid}`] })
         }

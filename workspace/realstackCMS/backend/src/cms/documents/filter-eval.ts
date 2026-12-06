@@ -1,9 +1,7 @@
 import type { FilterAst } from './filter-compiler.js'
 import type { DocumentRow } from './document-store.types.js'
-
 /** \u00c9valuateur JS de l'AST (magasin m\u00e9moire de tests). */
 export type RelationTargets = (docId: string, field: string) => DocumentRow[]
-
 function docValue(doc: DocumentRow, field: string): unknown {
   const system: Record<string, unknown> = {
     id: doc.id,
@@ -20,7 +18,6 @@ function docValue(doc: DocumentRow, field: string): unknown {
   if (field in system) return system[field]
   return doc.data[field]
 }
-
 function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
   const r = 6_371_000
   const dLat = ((lat2 - lat1) * Math.PI) / 180
@@ -30,7 +27,6 @@ function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number)
     Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLng / 2) ** 2
   return 2 * r * Math.asin(Math.sqrt(a))
 }
-
 function cmp(a: unknown, op: string, b: unknown): boolean {
   switch (op) {
     case '$eq':
@@ -57,6 +53,16 @@ function cmp(a: unknown, op: string, b: unknown): boolean {
       return String(a ?? '').toLowerCase().startsWith(String(b).toLowerCase())
     case '$endsWith':
       return String(a ?? '').toLowerCase().endsWith(String(b).toLowerCase())
+    case '$between':
+      return Array.isArray(b) && (a as number) >= (b[0] as number) && (a as number) <= (b[1] as number)
+    case '$notContains':
+      return !String(a ?? '').includes(String(b))
+    case '$notContainsi':
+      return !String(a ?? '').toLowerCase().includes(String(b).toLowerCase())
+    case '$startsWithi':
+      return String(a ?? '').toLowerCase().startsWith(String(b).toLowerCase())
+    case '$endsWithi':
+      return String(a ?? '').toLowerCase().endsWith(String(b).toLowerCase())
     case '$null':
       return a === null || a === undefined
     case '$notNull':
@@ -65,7 +71,6 @@ function cmp(a: unknown, op: string, b: unknown): boolean {
       return true
   }
 }
-
 /** \u00c9value l'AST contre un document (+ acc\u00e8s relations pour les filtres imbriqu\u00e9s). */
 export function matchesAst(doc: DocumentRow, ast: FilterAst, relTargets: RelationTargets): boolean {
   switch (ast.kind) {

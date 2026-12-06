@@ -57,4 +57,11 @@ export const cmsAuth = {
     cmsSend('POST', `/api/v1/admin/sites/${siteSlug}/members`, body, signal),
   deleteMember: (siteSlug: string, memberId: string, signal?: AbortSignal) =>
     cmsSend('DELETE', `/api/v1/admin/sites/${siteSlug}/members/${memberId}`, undefined, signal),
+  updateProfile: (body: Record<string, unknown>) => cmsSend('PATCH', '/api/v1/auth/me', body),
+  changePassword: (body: { currentPassword: string; newPassword: string }) => cmsSend('POST', '/api/v1/auth/change-password', body),
+  forgotPassword: (email: string) => cmsSend('POST', '/api/v1/auth/forgot-password', { email }),
+  resetPassword: (body: Record<string, unknown>) => cmsSend('POST', '/api/v1/auth/reset-password', body),
+  sessions: (signal?: AbortSignal) => cmsGet<{ items: { id: string; createdAt: string; lastSeenAt?: string; current?: boolean }[] }>('/api/v1/auth/me/sessions', signal),
+  revokeSession: (id: string) => cmsSend('DELETE', `/api/v1/auth/me/sessions/${id}`, undefined),
+  revokeOtherSessions: () => cmsSend('DELETE', '/api/v1/auth/me/sessions?keepCurrent=true', undefined),
 };

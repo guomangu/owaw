@@ -9,6 +9,10 @@ import { startEmbeddingIndexerWorker } from './workers/embedding-indexer.worker.
 import { startMediaProcessorWorker } from './workers/media-processor.worker.js'
 import { startScheduledPublishWorker } from './workers/scheduled-publish.worker.js'
 import { startWebhookDeliverWorker } from './workers/webhook-deliver.worker.js'
+import { createCronScheduler } from './core/cron-scheduler.js'
+import { createDrizzleRetentionStore } from './core/retention.drizzle.js'
+import { registerRetentionJobs } from './workers/retention.worker.js'
+import { enqueueDueScheduledPublishes } from './workers/scheduled-publish-check.worker.js'
 
 function parsePort(raw: string | undefined, fallback: number): number {
   const trimmed = raw?.trim()
@@ -26,6 +30,9 @@ if (process.env.HARVESTER_ENABLE_EXAMPLE === '1') {
 }
 
 const workers = [...adapters.map((adapter) => startWorker(adapter)), startMediaProcessorWorker(), startScheduledPublishWorker(), startWebhookDeliverWorker(), startEmbeddingIndexerWorker()]
+const scheduler = createCronScheduler()
+registerRetentionJobs(scheduler, createDrizzleRetentionStore(), enqueueDueScheduledPublishes)
+scheduler.start()
 const port = parsePort(process.env.HARVESTER_PORT, 3001)
 
 const server = createServer(async (request, response) => {
@@ -65,6 +72,7 @@ async function shutdown(signal: string): Promise<void> {
   guardrail.unref()
 
   try {
+    scheduler.stop()
     await Promise.all(workers.map((worker) => worker.close()))
     await closeQueues()
     await closeDb()

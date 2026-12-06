@@ -50,6 +50,7 @@ export function toEnvelope(row: DocumentRow, relations: Record<string, unknown>)
     computed: {},
     version: row.version,
     publishedAt: row.publishedAt ? new Date(row.publishedAt).toISOString() : null,
+    firstPublishedAt: row.firstPublishedAt ? new Date(row.firstPublishedAt).toISOString() : null,
     createdAt: new Date(row.createdAt).toISOString(),
     updatedAt: new Date(row.updatedAt).toISOString(),
   }

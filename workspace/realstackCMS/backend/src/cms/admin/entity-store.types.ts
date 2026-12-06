@@ -13,6 +13,10 @@ export interface EntityTypeInput {
   draftAndPublish?: boolean
   i18nEnabled?: boolean
   config?: Record<string, unknown>
+  groupId?: string | null
+  mainField?: string | null
+  listConfig?: Record<string, unknown>
+  editConfig?: Record<string, unknown>
 }
 
 export type EntityTypePatch = Partial<EntityTypeInput>
@@ -31,6 +35,8 @@ export interface FieldInput {
   relationConfig?: RelationConfig | null
   uiHints?: Record<string, unknown>
   position?: number
+  private?: boolean
+  configurable?: boolean
 }
 
 export type FieldPatch = Partial<Omit<FieldInput, 'name' | 'fieldType'>>

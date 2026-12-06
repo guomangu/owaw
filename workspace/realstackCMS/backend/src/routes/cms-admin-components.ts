@@ -20,6 +20,8 @@ const ComponentInputSchema = z.object({
   uid: z.string().trim().regex(UID_REGEX),
   displayName: z.string().trim().min(1).max(120),
   description: z.string().trim().max(2000).nullable().optional(),
+  category: z.string().trim().min(1).max(80).default('default'),
+  icon: z.string().trim().min(1).max(80).default('layers'),
   fields: z.array(FieldSchema).max(50).default([]),
 })
 

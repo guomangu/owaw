@@ -41,6 +41,8 @@ export const cmsMedia = pgTable(
     focalY: doublePrecision('focal_y').notNull().default(0.5),
     blurhash: text('blurhash'),
     altText: text('alt_text').notNull().default(''),
+    folderId: uuid('folder_id'),
+    caption: text('caption').notNull().default(''),
     variants: jsonb('variants').notNull().default({}),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp('deleted_at', { withTimezone: true }),

@@ -2,7 +2,10 @@ import type { Hono } from 'hono'
 import type { AppDeps } from './app.js'
 import { createAdminSitesRouter } from './routes/cms-admin-sites.js'
 import { createAdminSchemaRouter } from './routes/cms-admin-schema.js'
+import { createAdminSchemaExtraRouter } from './routes/cms-admin-schema-extra.js'
+import { createAdminAuditRouter } from './routes/cms-admin-audit.js'
 import { createCmsDocumentsRouter } from './routes/cms-documents.js'
+import { createCmsDocumentsExtraRouter } from './routes/cms-documents-extra.js'
 import { createAdminPresentationRouter } from './routes/cms-admin-presentation.js'
 import { createRenderRouter } from './routes/cms-render.js'
 import { createSsrRouter } from './routes/cms-ssr.js'
@@ -28,10 +31,13 @@ import { createPluginsRouter } from './routes/cms-plugins.js'
 export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
   if (deps.adminSites) app.route('/', createAdminSitesRouter({ authorizer, ...deps.adminSites }))
+  if (deps.adminSites && deps.cms) app.route('/', createAdminAuditRouter({ sites: deps.adminSites.sites, audit: deps.cms.audit, authorizer }))
   if (deps.adminSchema) app.route('/', createAdminSchemaRouter({ authorizer, ...deps.adminSchema }))
+  if (deps.adminSchema) app.route('/', createAdminSchemaExtraRouter({ authorizer, ...deps.adminSchema }))
   // AVANT le routeur documents : sinon `/api/v1/cms/:siteSlug/:entityUid` capture `/media` (404).
   if (deps.media) app.route('/', createCmsMediaRouter({ authorizer, ...deps.media }))
   if (deps.documents) app.route('/', createCmsDocumentsRouter({ authorizer, ...deps.documents }))
+  if (deps.documents) app.route('/', createCmsDocumentsExtraRouter({ authorizer, ...deps.documents }))
   if (deps.presentation) app.route('/', createAdminPresentationRouter({ authorizer, ...deps.presentation }))
   if (deps.render) app.route('/', createRenderRouter({ authorizer, ...deps.render }))
   if (deps.ssr) app.route('/', createSsrRouter(deps.ssr))

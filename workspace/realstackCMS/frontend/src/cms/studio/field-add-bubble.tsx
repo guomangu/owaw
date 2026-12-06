@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
@@ -10,6 +10,7 @@ import { buildFieldBody } from './field-body';
 import { ChoiceRow } from './choice-row';
 import { RelationPickerBubble } from './relation-picker-bubble';
 import { FIELD_TYPE_LIST, fieldTypeHint } from './field-types';
+import { FormField } from './form-field';
 
 const FIELD_TYPE_LABELS = FIELD_TYPE_LIST.map((f) => f.label);
 
@@ -43,14 +44,7 @@ export function FieldAddBubble({ siteSlug, entity, entities, onDone, onClose }: 
   return (
     <GlassSurface depth={3}>
       <ThemedText type="smallBold">+ Champ sur {entity.displayName}</ThemedText>
-      <TextInput
-        placeholder="Nom du champ (ex. titre)"
-        value={name}
-        onChangeText={setName}
-        autoCapitalize="none"
-        style={[styles.input, { color: theme.text, borderColor: theme.glassBorder }]}
-        placeholderTextColor={theme.textSecondary}
-      />
+      <FormField label="Nom du champ" placeholder="Nom du champ (ex. titre)" value={name} onChangeText={setName} autoCapitalize="none" />
       <ChoiceRow options={FIELD_TYPE_LABELS} selected={FIELD_TYPE_LIST.find((f) => f.type === type)?.label ?? type} onSelect={(label) => setType(FIELD_TYPE_LIST.find((f) => f.label === label)?.type ?? 'string')} />
       <ThemedText style={{ color: theme.textSecondary, fontSize: 13 }}>{fieldTypeHint(type)}</ThemedText>
       {type === 'relation' ? (
@@ -83,7 +77,6 @@ export function FieldAddBubble({ siteSlug, entity, entities, onDone, onClose }: 
 }
 
 const styles = StyleSheet.create({
-  input: { minHeight: 48, borderWidth: 1, borderRadius: Radius.input, paddingHorizontal: Spacing.three, fontSize: 17 },
   row: { flexDirection: 'row', gap: Spacing.two },
   tagButton: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center' },
   tagText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },

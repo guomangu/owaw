@@ -6,6 +6,7 @@ export type { ActorContext }
 export const FILTER_OPERATORS = [
   '$eq', '$ne', '$gt', '$gte', '$lt', '$lte', '$in', '$notIn',
   '$contains', '$containsi', '$startsWith', '$endsWith',
+  '$between', '$notContains', '$notContainsi', '$startsWithi', '$endsWithi',
   '$null', '$notNull', '$and', '$or', '$not', '$search', '$near',
 ] as const
 export type FilterOperator = (typeof FILTER_OPERATORS)[number]
@@ -59,6 +60,7 @@ export interface DocumentEnvelope {
   computed: Record<string, unknown>
   version: number
   publishedAt: string | null
+  firstPublishedAt?: string | null
   createdAt: string
   updatedAt: string
 }

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
@@ -10,6 +10,7 @@ import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { cmsContent } from '@/cms/api/cms-content-client';
 import { ScreenShell } from '@/cms/studio/screen-shell';
+import { FormField } from '@/cms/studio/form-field';
 import { styles } from '@/cms/studio/styles/releases-styles';
 import type { CmsRelease } from '@/cms/types';
 
@@ -44,7 +45,7 @@ export default function ReleasesScreen() {
     <ScreenShell title={`Releases — ${slug}`}>
       <GlassSurface depth={2}>
         <View style={styles.row}>
-          <TextInput value={name} onChangeText={setName} placeholder="Nom de la release" placeholderTextColor={theme.textSecondary} style={[styles.input, { color: theme.text, borderColor: theme.glassBorder }]} />
+          <FormField label="Nom de la release" value={name} onChangeText={setName} />
           <Pressable accessibilityRole="button" onPress={() => void create()} style={[styles.btn, { backgroundColor: theme.accent, borderRadius: Radius.pill }]}>
             <ThemedText style={styles.btnText}>Créer</ThemedText>
           </Pressable>

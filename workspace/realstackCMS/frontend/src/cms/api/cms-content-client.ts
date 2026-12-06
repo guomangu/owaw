@@ -30,4 +30,14 @@ export const cmsContent = {
   publish(siteSlug: string, entityUid: string, id: string, scheduledAt?: string, signal?: AbortSignal): Promise<CmsDocument> {
     return cmsSend('POST', `/api/v1/cms/${siteSlug}/${entityUid}/${id}/publish`, scheduledAt ? { scheduledAt } : {}, signal);
   },
+  unpublish: (site: string, uid: string, id: string) => cmsSend('POST', `/api/v1/cms/${site}/${uid}/${id}/unpublish`, {}),
+  discardDraft: (site: string, uid: string, id: string) => cmsSend('POST', `/api/v1/cms/${site}/${uid}/${id}/discard-draft`, {}),
+  clone: (site: string, uid: string, id: string) => cmsSend<CmsDocument>('POST', `/api/v1/cms/${site}/${uid}/${id}/clone`, {}),
+  bulkPublish: (site: string, uid: string, ids: string[]) => cmsSend('POST', `/api/v1/cms/${site}/${uid}/bulk/publish`, { ids }),
+  bulkUnpublish: (site: string, uid: string, ids: string[]) => cmsSend('POST', `/api/v1/cms/${site}/${uid}/bulk/unpublish`, { ids }),
+  bulkDelete: (site: string, uid: string, ids: string[]) => cmsSend('POST', `/api/v1/cms/${site}/${uid}/bulk/delete`, { ids }),
+  getSingle: (site: string, uid: string, signal?: AbortSignal) => cmsGet<CmsDocument>(`/api/v1/cms/${site}/single/${uid}`, signal),
+  putSingle: (site: string, uid: string, body: Record<string, unknown>) => cmsSend<CmsDocument>('PUT', `/api/v1/cms/${site}/single/${uid}`, body),
+  deleteSingle: (site: string, uid: string) => cmsSend('DELETE', `/api/v1/cms/${site}/single/${uid}`, undefined),
+  transitionStage: (site: string, uid: string, id: string, stageId: string, assigneeId?: string) => cmsSend('POST', `/api/v1/cms/${site}/${uid}/${id}/workflow/stage`, { stageId, assigneeId }),
 };

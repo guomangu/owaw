@@ -19,7 +19,7 @@ export interface FilterContext {
 
 const MAX_DEPTH = 4
 const MAX_RELATION_DEPTH = 3
-const CMP_OPS = new Set(['$eq', '$ne', '$gt', '$gte', '$lt', '$lte', '$in', '$notIn', '$contains', '$containsi', '$startsWith', '$endsWith', '$null', '$notNull'])
+const CMP_OPS = new Set(['$eq', '$ne', '$gt', '$gte', '$lt', '$lte', '$in', '$notIn', '$contains', '$containsi', '$startsWith', '$endsWith', '$null', '$notNull', '$between', '$notContains', '$notContainsi', '$startsWithi', '$endsWithi'])
 
 function badField(field: string): never {
   throw new ApiError(400, 'INVALID_QUERY_FIELD', `Champ de filtre inconnu : "${field}".`)

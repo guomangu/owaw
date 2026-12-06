@@ -1,9 +1,11 @@
 import { Tabs, useRouter } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
+import { cmsAuth } from '@/cms/api/cms-auth-client';
 import { StudioSiteSlugProvider, useStudioSiteSlugSource } from '@/cms/studio/use-studio-site-slug';
+import { StudioTabIcon } from '@/cms/studio/tab-icons';
 
 /**
  * Menu du bas du Studio, ordonné selon la ligne temporelle du projet (docs/14 §4) :
@@ -19,6 +21,18 @@ export default function StudioSiteLayout() {
   const theme = useTheme();
   const router = useRouter();
   const siteSlug = useStudioSiteSlugSource();
+  const [sessionSlug, setSessionSlug] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!siteSlug) return;
+    let active = true;
+    cmsAuth.session().then((session) => {
+      if (!active) return;
+      if (!session.authenticated) router.replace('/login');
+      else setSessionSlug(siteSlug);
+    }).catch(() => { if (active) router.replace('/login'); });
+    return () => { active = false; };
+  }, [siteSlug, router]);
 
   useEffect(() => {
     if (siteSlug) return;
@@ -26,7 +40,7 @@ export default function StudioSiteLayout() {
     return () => clearTimeout(timer);
   }, [siteSlug, router]);
 
-  if (!siteSlug) return <View style={{ flex: 1, backgroundColor: theme.background }} />;
+  if (!siteSlug || sessionSlug !== siteSlug) return <View style={{ flex: 1, backgroundColor: theme.background }} />;
 
   return (
     <StudioSiteSlugProvider slug={siteSlug}>
@@ -39,12 +53,12 @@ export default function StudioSiteLayout() {
           tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border },
           headerShown: false,
         }}>
-        <Tabs.Screen name="entities" options={{ title: 'Entités' }} />
-        <Tabs.Screen name="views" options={{ title: 'Vues' }} />
-        <Tabs.Screen name="cards" options={{ title: 'Cartes' }} />
-        <Tabs.Screen name="pages" options={{ title: 'Pages' }} />
-        <Tabs.Screen name="media" options={{ title: 'Médias' }} />
-        <Tabs.Screen name="plus" options={{ title: 'Plus' }} />
+        <Tabs.Screen name="entities" options={{ title: 'Entités', tabBarIcon: ({ color }) => <StudioTabIcon name="entities" color={color} /> }} />
+        <Tabs.Screen name="views" options={{ title: 'Vues', tabBarIcon: ({ color }) => <StudioTabIcon name="views" color={color} /> }} />
+        <Tabs.Screen name="cards" options={{ title: 'Cartes', tabBarIcon: ({ color }) => <StudioTabIcon name="cards" color={color} /> }} />
+        <Tabs.Screen name="pages" options={{ title: 'Pages', tabBarIcon: ({ color }) => <StudioTabIcon name="pages" color={color} /> }} />
+        <Tabs.Screen name="media" options={{ title: 'Médias', tabBarIcon: ({ color }) => <StudioTabIcon name="media" color={color} /> }} />
+        <Tabs.Screen name="plus" options={{ title: 'Plus', tabBarIcon: ({ color }) => <StudioTabIcon name="plus" color={color} /> }} />
         <Tabs.Screen name="content/[entityUid]" options={{ title: 'Contenus', href: null }} />
         <Tabs.Screen name="components" options={{ title: 'Composants', href: null }} />
         <Tabs.Screen name="releases" options={{ title: 'Releases', href: null }} />
@@ -55,6 +69,11 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="ai" options={{ title: 'IA', href: null }} />
         <Tabs.Screen name="plugins" options={{ title: 'Extensions', href: null }} />
         <Tabs.Screen name="plugin/[name]" options={{ href: null }} />
+        <Tabs.Screen name="workflows" options={{ href: null }} />
+        <Tabs.Screen name="audit-logs" options={{ href: null }} />
+        <Tabs.Screen name="transfer" options={{ href: null }} />
+        <Tabs.Screen name="end-users" options={{ href: null }} />
+        <Tabs.Screen name="settings" options={{ href: null }} />
       </Tabs>
     </StudioSiteSlugProvider>
   );

@@ -17,6 +17,8 @@ export interface ComponentDef {
   uid: string
   displayName: string
   description: string | null
+  category?: string
+  icon?: string
   fields: ComponentFieldDef[]
   createdAt: string
   updatedAt: string
@@ -26,6 +28,8 @@ export interface ComponentInput {
   uid: string
   displayName: string
   description?: string | null
+  category?: string
+  icon?: string
   fields: ComponentFieldDef[]
 }
 

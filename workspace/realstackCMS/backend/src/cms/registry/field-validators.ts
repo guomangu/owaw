@@ -24,6 +24,17 @@ function scalarValidator(field: ValidatorField, components?: Map<string, Compone
       if (num(r.max) !== undefined) n = n.max(num(r.max)!)
       return n
     }
+    case 'decimal': {
+      let n = z.number()
+      if (num(r.min) !== undefined) n = n.min(num(r.min)!)
+      if (num(r.max) !== undefined) n = n.max(num(r.max)!)
+      return n
+    }
+    case 'biginteger': return z.union([z.bigint(), z.string().regex(/^-?\d+$/)])
+    case 'time': return z.string().regex(/^\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/)
+    case 'password':
+    case 'color':
+      return z.string()
     case 'integer': {
       let n = z.number().int()
       if (num(r.min) !== undefined) n = n.min(num(r.min)!)
@@ -44,7 +55,7 @@ function scalarValidator(field: ValidatorField, components?: Map<string, Compone
       return z.string().regex(/^[a-z0-9-]+$/, 'Slug : minuscules, chiffres et tirets uniquement.')
     case 'enum': {
       const options = Array.isArray(r.options) ? r.options : []
-      const values = options.map((o) => String((o as { value: unknown }).value))
+      const values = Array.isArray(r.enumValues) ? r.enumValues.filter((v): v is string => typeof v === 'string') : options.map((o) => String((o as { value: unknown }).value))
       const base = values.length > 0 ? z.enum(values as [string, ...string[]]) : z.string()
       return r.multiple === true ? z.array(base) : base
     }

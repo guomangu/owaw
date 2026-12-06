@@ -37,6 +37,8 @@ export function fieldRowToDef(row: Row): FieldDef {
     relationConfig: (row.relationConfig ?? null) as RelationConfig | null,
     uiHints: (row.uiHints ?? {}) as Record<string, unknown>,
     position: Number(row.position ?? 0),
+    private: Boolean(row.private),
+    configurable: row.configurable !== false,
   }
 }
 
@@ -58,6 +60,10 @@ export function entityRowToDef(row: Row, fields: FieldDef[] = []): EntityTypeDef
     i18nEnabled: Boolean(row.i18nEnabled),
     defaultCardUid: row.defaultCardUid == null ? null : String(row.defaultCardUid),
     config: (row.config ?? {}) as Record<string, unknown>,
+    groupId: row.groupId == null ? null : String(row.groupId),
+    mainField: row.mainField == null ? null : String(row.mainField),
+    listConfig: (row.listConfig ?? {}) as Record<string, unknown>,
+    editConfig: (row.editConfig ?? {}) as Record<string, unknown>,
     version: Number(row.version ?? 1),
     fields,
   }

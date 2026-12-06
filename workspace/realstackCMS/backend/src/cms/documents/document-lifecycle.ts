@@ -20,7 +20,7 @@ export async function publishDocument(
   const willUnpublishLater = unpublishAt !== null && unpublishAt > now
   const patch = isScheduled
     ? { status: 'scheduled', scheduledAt, version: row.version, ...(willUnpublishLater ? { scheduledUnpublishAt: unpublishAt } : {}) }
-    : { status: 'published', publishedAt: now, scheduledAt: null, ...(willUnpublishLater ? { scheduledUnpublishAt: unpublishAt } : { scheduledUnpublishAt: null }), version: row.version + 1 }
+    : { status: 'published', publishedAt: now, ...(row.firstPublishedAt ? {} : { firstPublishedAt: now }), scheduledAt: null, ...(willUnpublishLater ? { scheduledUnpublishAt: unpublishAt } : { scheduledUnpublishAt: null }), version: row.version + 1 }
   const updated = (await deps.store.updateDocument(row.id, patch)) ?? row
   if (isScheduled && scheduledAt && deps.enqueueScheduledPublish) {
     await deps.enqueueScheduledPublish(row.id, scheduledAt)

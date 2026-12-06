@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -9,6 +9,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useCmsQuery } from '@/cms/hooks/use-cms-query';
 import { cmsWebhooks, type Webhook } from '@/cms/api/cms-webhooks-client';
 import { ScreenShell } from '@/cms/studio/screen-shell';
+import { FormField } from '@/cms/studio/form-field';
 import { styles } from '@/cms/studio/styles/webhooks-styles';
 
 const ALL_EVENTS = ['document.*', 'schema.updated', 'domain.verified', 'expo.release.published', 'presence.changed', 'form.submitted'];
@@ -57,8 +58,8 @@ export default function WebhooksScreen() {
     <ScreenShell title={`Webhooks de /${slug}`}>
       <GlassSurface depth={2} style={styles.panel}>
         <ThemedText type="smallBold">Nouveau webhook</ThemedText>
-        <TextInput style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]} value={url} onChangeText={setUrl} placeholder="https://…" placeholderTextColor={theme.textSecondary} autoCapitalize="none" />
-        <TextInput style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]} value={events} onChangeText={setEvents} placeholder={ALL_EVENTS.join(',')} placeholderTextColor={theme.textSecondary} />
+        <FormField label="URL de destination" value={url} onChangeText={setUrl} placeholder="https://…" autoCapitalize="none" />
+        <FormField label="Événements (séparés par des virgules)" value={events} onChangeText={setEvents} placeholder={ALL_EVENTS.join(',')} />
         <Pressable accessibilityRole="button" disabled={!url.trim()} onPress={() => void create()} style={[styles.button, { backgroundColor: theme.accent }]}>
           <ThemedText style={styles.buttonText}>Créer</ThemedText>
         </Pressable>

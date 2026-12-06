@@ -15,6 +15,12 @@ const DEFAULT_COMPONENTS: Record<string, string> = {
   RichText: 'RichText',
   RichTextBlock: 'RichTextBlock',
   ComponentBlock: 'ComponentBlock',
+  color: 'ColorField',
+  decimal: 'DecimalField',
+  time: 'TimeField',
+  password: 'PasswordField',
+  richtext: 'RichText',
+  blocks: 'Blocks',
 }
 
 /** Registre de composants SDUI : surcharge par nom de type, fallback texte. */

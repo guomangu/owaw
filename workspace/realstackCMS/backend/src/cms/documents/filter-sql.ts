@@ -2,7 +2,6 @@ import { sql, type SQL } from 'drizzle-orm'
 import { cmsDocumentRelations, cmsDocuments } from '../../db/schema.js'
 import type { FieldDef } from '../registry/registry.types.js'
 import type { FilterAst } from './filter-compiler.js'
-
 const SYSTEM_SQL: Record<string, SQL> = {
   id: sql`${cmsDocuments.id}::text`,
   documentId: sql`${cmsDocuments.documentId}::text`,
@@ -15,7 +14,6 @@ const SYSTEM_SQL: Record<string, SQL> = {
   updatedAt: sql`${cmsDocuments.updatedAt}`,
   publishedAt: sql`${cmsDocuments.publishedAt}`,
 }
-
 function jsonbValue(field: string, def: FieldDef | undefined): SQL {
   const raw = sql`${cmsDocuments.data}->>${field}`
   if (def?.fieldType === 'number' || def?.fieldType === 'integer') return sql`(${raw})::double precision`
@@ -23,11 +21,7 @@ function jsonbValue(field: string, def: FieldDef | undefined): SQL {
   if (def?.fieldType === 'date' || def?.fieldType === 'datetime') return sql`(${raw})::timestamptz`
   return raw
 }
-
-function likeEscape(value: string): string {
-  return value.replace(/[%_\\]/g, (m) => `\\${m}`)
-}
-
+function likeEscape(value: string): string { return value.replace(/[%_\\]/g, (m) => `\\${m}`) }
 function cmpSql(node: Extract<FilterAst, { kind: 'cmp' }>, def: FieldDef | undefined): SQL {
   const col = SYSTEM_SQL[node.field] ?? jsonbValue(node.field, def)
   switch (node.op) {
@@ -55,15 +49,24 @@ function cmpSql(node: Extract<FilterAst, { kind: 'cmp' }>, def: FieldDef | undef
       return sql`${col} ILIKE ${`${likeEscape(String(node.value))}%`}`
     case '$endsWith':
       return sql`${col} ILIKE ${`%${likeEscape(String(node.value))}`}`
-    case '$null':
-      return sql`${col} IS NULL`
-    case '$notNull':
-      return sql`${col} IS NOT NULL`
+    case '$between': {
+      const bounds = node.value as [string | number, string | number]
+      return sql`${col} BETWEEN ${bounds[0]} AND ${bounds[1]}`
+    }
+    case '$notContains':
+      return sql`${col} NOT LIKE ${`%${likeEscape(String(node.value))}%`}`
+    case '$notContainsi':
+      return sql`${col} NOT ILIKE ${`%${likeEscape(String(node.value))}%`}`
+    case '$startsWithi':
+      return sql`${col} ILIKE ${`${likeEscape(String(node.value))}%`}`
+    case '$endsWithi':
+      return sql`${col} ILIKE ${`%${likeEscape(String(node.value))}`}`
+    case '$null': return sql`${col} IS NULL`
+    case '$notNull': return sql`${col} IS NOT NULL`
     default:
       return sql`TRUE`
   }
 }
-
 /** Compile l'AST en condition SQL Drizzle (filtres JSONB, relations EXISTS, PostGIS $near). */
 export function filterAstToSql(ast: FilterAst, fieldByName: Map<string, FieldDef>): SQL {
   switch (ast.kind) {

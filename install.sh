@@ -223,7 +223,7 @@ if [ "$LINK_PATH_BINS" -eq 1 ]; then
       warn "Ignoré $_dest (fichier non-lien existant)"
     fi
   done
-  log "Commandes CLI liées dans $HOME/.local/bin/ (neon-doctor, neon-project-init, neon-github-harvester, neon-loop-checkpoint, neon-codex)"
+  log "Commandes CLI liées dans $HOME/.local/bin/ (neon-doctor, neon-project-init, neon-github-harvester, neon-loop-checkpoint, neon-wait-jobs, neon-prod-verify, neon-codex)"
   case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
     *) warn "$HOME/.local/bin n'est pas dans PATH ; ajoutez-le ou utilisez 'source $PORTABLE_ROOT/env.sh'" ;;

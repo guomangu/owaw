@@ -4,8 +4,8 @@ import { redisConnection } from '../config/redis.js'
 import { getDb } from '../db/client.js'
 import { cmsDocumentRevisions, cmsDocuments } from '../db/schema.js'
 import { createRealReleasePublishDeps, runReleasePublish } from '../core/release-publish.js'
-
 export const SCHEDULED_PUBLISH_QUEUE = 'cms-scheduled-publish'
+
 
 export interface ScheduledPublishPayload {
   docId: string

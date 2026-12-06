@@ -38,6 +38,8 @@ export const FieldInputSchema = z.object({
   relationConfig: RelationConfigSchema.nullable().optional(),
   uiHints: z.record(z.string(), z.unknown()).default({}),
   position: z.number().int().min(0).default(0),
+  private: z.boolean().default(false),
+  configurable: z.boolean().default(true),
 })
 
 export const FieldPatchSchema = FieldInputSchema.partial().omit({ name: true, fieldType: true })
@@ -55,6 +57,10 @@ export const EntityTypeInputSchema = z.object({
   draftAndPublish: z.boolean().default(true),
   i18nEnabled: z.boolean().default(false),
   config: z.record(z.string(), z.unknown()).default({}),
+  groupId: z.string().uuid().nullable().optional(),
+  mainField: z.string().nullable().optional(),
+  listConfig: z.record(z.string(), z.unknown()).default({}),
+  editConfig: z.record(z.string(), z.unknown()).default({}),
   fields: z.array(FieldInputSchema).max(100).default([]),
 })
 

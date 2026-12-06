@@ -1,8 +1,9 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
+import { ComponentBuilder } from '@/cms/studio/component-builder';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -16,22 +17,15 @@ export default function ComponentsScreen() {
   const theme = useTheme();
   const slug = useStudioSiteSlug();
   const components = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listComponents(slug, s), [slug]), `components:${slug}`);
-  const [uid, setUid] = useState('');
-  const [name, setName] = useState('');
-  const [fieldsJson, setFieldsJson] = useState('[{"name":"titre","label":"Titre","fieldType":"string","required":true,"validationRules":{},"uiHints":{},"position":0}]');
   const [error, setError] = useState<string | null>(null);
 
-  const create = async () => {
+  const create = async (component: { uid: string; displayName: string; category: string; fields: { name: string; label: string; fieldType: string; required: boolean }[] }) => {
     setError(null);
     try {
-      const fields = JSON.parse(fieldsJson) as unknown[];
-      await cmsAdmin.createComponent(slug, { uid: uid.trim(), displayName: name.trim(), fields });
-      setUid('');
-      setName('');
+      const fields = component.fields.map((field, position) => ({ ...field, position, validationRules: {}, uiHints: {} }));
+      await cmsAdmin.createComponent(slug, { ...component, fields });
       components.reload();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'JSON invalide.');
-    }
+    } catch (err) { setError(err instanceof Error ? err.message : 'Création impossible.'); }
   };
 
   const remove = async (c: CmsComponent) => {
@@ -43,13 +37,8 @@ export default function ComponentsScreen() {
     <ScreenShell title={`Composants — ${slug}`}>
       <GlassSurface depth={2}>
         <ThemedText type="smallBold">Nouveau composant</ThemedText>
-        <TextInput value={uid} onChangeText={setUid} placeholder="uid (ex. hero)" placeholderTextColor={theme.textSecondary} style={[{ minHeight: 44, borderWidth: 1, borderColor: theme.glassBorder, borderRadius: Radius.input, paddingHorizontal: Spacing.three, color: theme.text }, styles.mb]} />
-        <TextInput value={name} onChangeText={setName} placeholder="Nom affiché" placeholderTextColor={theme.textSecondary} style={[{ minHeight: 44, borderWidth: 1, borderColor: theme.glassBorder, borderRadius: Radius.input, paddingHorizontal: Spacing.three, color: theme.text }, styles.mb]} />
-        <TextInput value={fieldsJson} onChangeText={setFieldsJson} placeholder="Champs (JSON)" placeholderTextColor={theme.textSecondary} multiline style={[{ minHeight: 90, borderWidth: 1, borderColor: theme.glassBorder, borderRadius: Radius.input, paddingHorizontal: Spacing.three, color: theme.text }, styles.mb]} />
+        <ComponentBuilder onCreate={(component) => void create(component)} />
         {error ? <ThemedText style={{ color: theme.danger }}>{error}</ThemedText> : null}
-        <Pressable accessibilityRole="button" onPress={() => void create()} style={[styles.btn, { backgroundColor: theme.accent, borderRadius: Radius.pill }]}>
-          <ThemedText style={styles.btnText}>Créer</ThemedText>
-        </Pressable>
       </GlassSurface>
       <AsyncSection loading={components.loading} error={components.error} isEmpty={!components.data || components.data.items.length === 0} emptyTitle="Aucun composant" emptyDescription="Créez-en un ci-dessus." onRetry={components.reload}>
         <View style={{ gap: Spacing.two }}>
@@ -73,7 +62,6 @@ export default function ComponentsScreen() {
 }
 
 const styles = StyleSheet.create({
-  mb: { marginBottom: Spacing.two },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.two },
   btn: { minHeight: 44, paddingHorizontal: Spacing.three, justifyContent: 'center' },
   btnText: { color: '#ffffff', fontWeight: '600' },

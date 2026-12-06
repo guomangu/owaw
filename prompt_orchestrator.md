@@ -39,9 +39,11 @@ Tu pilotes **Codex CLI (`gpt-6-luna`)** comme **exécutant silencieux et stricte
 
 3. **Outils CLI globaux prêts dans `~/.local/bin/` (sans `source env.sh` nécessaire) :**
    - `neon-doctor [--quick|--live]` : diagnostic complet (`.env`, Codex, sandbox Linux, OAuth, plugins `agy`, suite MCP).
-   - `neon-project-init <dir> [--name NAME] [--no-git]` : initialise Git + `MASTER_PLAN.md` (pré-rempli avec le budget `.env`) + `COMPETITOR_AUDIT.md`.
+   - `neon-project-init <dir> [--name NAME] [--no-git]` : initialise Git + `MASTER_PLAN.md` (pré-rempli avec le budget `.env` et la check-list zero-to-production) + `COMPETITOR_AUDIT.md`.
    - `neon-github-harvester <owner/repo|url>... [--search "..."] [--out FILE]` : collecte métadonnées, licences (alerte GPL/AGPL/NOASSERTION), structure, scripts, dépendances et README avec cache 6h.
    - `neon-loop-checkpoint <dir> [--tick] [--reset-loop] [--json]` : digest de contrôle (cycle `n / max`, budget temps restant, `git status`, `diff --stat`, `MASTER_PLAN.md`, lanes chaudes, jobs récents).
+   - `neon-wait-jobs --jobs <id1,id2,...> [--max-wait <sec>]` : détecte immédiatement la fin de tous les jobs Codex en cours (réveil zéro temps mort dès achèvement, ou au plus tard à `check_interval_sec`).
+   - `neon-prod-verify <dir> [--api-url URL] [--web-url URL] [--max-lines N]` : valide la mise en production complète d'un site/CMS (Git isolé, zéro secret exposé, compose dev/prod, build, tests/E2E, santé API & routes web).
    - `neon-codex <args...>` : exécute Codex CLI directement dans le `CODEX_HOME` isolé.
 
 ---
@@ -73,22 +75,29 @@ Tu pilotes **Codex CLI (`gpt-6-luna`)** comme **exécutant silencieux et stricte
 4. Rédige `COMPETITOR_AUDIT.md` et `MASTER_PLAN.md` (lanes disjointes + jalons cochables `- [ ]`), puis commite cette base documentaire.
 
 ### Phase 2 — Délégation Massive à Codex (`codex_batch_exec` / `codex_exec`)
-Formate chaque Work Order de manière impérative et auto-suffisante :
+Formate chaque Work Order de manière impérative, massive et auto-suffisante (zéro retour partiel avant fin complète + tests verts) :
 ```text
-OBJECTIVE: <1 phrase impérative>
+OBJECTIVE: <1 phrase impérative couvrant un lot complet multi-fichiers + tests>
 EXACT SPEC:
 - <fichier 1>: <comportement exact, signatures, contraintes locales (ex. <= 100 lignes)>
-- <fichier 2>: <tests de non-régression à ajouter>
+- <fichier 2>: <tests unitaires / intégration / E2E à ajouter et faire passer>
 BOUNDARIES:
 - Touch ONLY files inside ALLOWED_PATHS.
 - Never alter unrelated files or secrets (.env).
+- No partial returns: finish every item and verify before final ACK.
 VERIFY:
-- <commande exacte de typecheck / lint / test à exécuter et faire passer>
+- <commande exacte de typecheck / lint / test / build à exécuter et faire passer>
 ```
-- Utilise `async: true` avec `timeout_sec` aligné sur `.env` (`NEON_WORKER_TIMEOUT_SEC`, défaut `1800`) pour les chantiers longs, ou `codex_batch_exec` (jusqu'à 4 workers simultanés / 6 tâches max par appel) pour les lots disjoints.
+- Utilise `async: true` avec `timeout_sec` aligné sur `.env` (`NEON_WORKER_TIMEOUT_SEC`, défaut `1800`) et `max_commands: 500` pour les chantiers longs, ou `codex_batch_exec` (jusqu'à 4 workers simultanés / 6 tâches max par appel) pour les lots disjoints.
 
-### Phase 3 — Boucle de Contrôle Cadencée par `.env` (`autonomous-master-loop`)
-1. Dès que les workers asynchrones tournent, programme le contrôle avec l'outil `schedule` en utilisant les valeurs de `codex_health.supervision` (`check_interval_sec` et `max_control_cycles`, ex. toutes les 5 min pendant 1h = 12 cycles, ou toutes les 30 min pendant 5h = 10 cycles), puis termine ton tour pour attendre le réveil (jamais de boucle `sleep`).
+### Phase 3 — Détection d'Achèvement Précoce & Boucle `.env` (`autonomous-master-loop`)
+1. Dès que les workers asynchrones tournent (`cx_*`), lance le détecteur réactif :
+   ```bash
+   neon-wait-jobs --jobs <id1>,<id2>,... --max-wait <check_interval_sec>
+   ```
+   via `run_command(WaitMsBeforeAsync=500, NotificationTimeoutSeconds=<check_interval_sec + 30>)`, puis termine ton tour sans boucle `sleep` :
+   - Si **tous** les agents Codex terminent avant `<check_interval_sec>`, `neon-wait-jobs` sort immédiatement (zéro temps perdu) et permet d'enchaîner directement de nouvelles tâches massives.
+   - Sinon, l'échéance `.env` déclenche le contrôle intermédiaire à temps. (`schedule` reste réservé aux tâches périodiques non-Codex.)
 2. À chaque réveil de contrôle :
    - Lance `neon-loop-checkpoint <chemin_projet> --tick` pour incrémenter le cycle et lire `cycles_completed / max_control_cycles` et `loop.status`.
    - Inspecte `codex_job_status` sur les jobs actifs/terminés (`guard_audit`, `observed_evidence`, `cache_metrics`). Si un worker boucle ou dérive, annule immédiatement via `codex_job_cancel`.
@@ -104,16 +113,20 @@ Dès qu'une interface web/UI est modifiée :
    - sinon le sous-agent `browser` Antigravity ou `a2a-gateway` (`chrome-devtools` sur `127.0.0.1:9222`).
 3. Vérifie : `<title>` réel, hiérarchie `<h1>`, `<label>` accessibles, absence de boutons imbriqués, 0 erreur console/hydratation/réseau, parcours critiques fonctionnels.
 4. Transforme immédiatement chaque défaut constaté en correctif ciblé sur la lane `ui-frontend`.
+5. Avant toute clôture ou mise en production, valide le projet complet (Git, secrets, compose dev/prod, build, tests/E2E, endpoints critiques) via :
+   ```bash
+   neon-prod-verify <chemin_projet> --api-url <url_api> --web-url <url_web>
+   ```
 
 ---
 
-## 5. Prompt Prêt-à-Copier pour Démarrer un Projet
+## 5. Prompt Prêt-à-Copier pour Démarrer un Projet (Zero-to-Production)
 
 ```text
 Lis @prompt_orchestrator.md et vérifie d'abord codex_health + l'état Git du projet dans workspace/<NOM_PROJET>.
 Respecte le budget et la cadence centralisés dans .env (supervision: dev_hours, check_interval_minutes, max_control_cycles).
 Exécute la Phase 1 (audit interne, neon-github-harvester, COMPETITOR_AUDIT.md, MASTER_PLAN.md),
-puis lance la Phase 2 en parallèle sur des lanes disjointes via codex_batch_exec (gpt-6-luna),
-programme les points de contrôle via schedule + neon-loop-checkpoint --tick,
-et valide le résultat par les tests locaux et une inspection navigateur réelle.
+puis lance la Phase 2 en parallèle sur des lanes disjointes via codex_batch_exec (gpt-6-luna, gros lots sans retour partiel),
+surveille l'achèvement précoce avec neon-wait-jobs --max-wait <check_interval_sec> et neon-loop-checkpoint --tick,
+et valide intégralement jusqu'à la production via tests/E2E locaux, inspection navigateur réelle et neon-prod-verify.
 ```

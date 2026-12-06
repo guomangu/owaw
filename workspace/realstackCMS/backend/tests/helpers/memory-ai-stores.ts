@@ -53,6 +53,10 @@ export function createMemoryAiStores() {
       auditLog.push(entry)
     },
     listRecent: async (siteId, limit) => auditLog.filter((a) => a.siteId === siteId).slice(0, limit),
+    query: async (siteId, filters) => {
+      const selected = auditLog.filter((a) => a.siteId === siteId && (!filters.action || a.action === filters.action) && (!filters.actorId || a.actorId === filters.actorId) && (!filters.resourceType || a.resourceType === filters.resourceType))
+      return { total: selected.length, items: selected.slice(filters.offset ?? 0, (filters.offset ?? 0) + (filters.limit ?? 100)) }
+    },
   }
 
   return { tokens: tokenStore, snapshots: snapshotStore, audit: auditStore, auditLog }

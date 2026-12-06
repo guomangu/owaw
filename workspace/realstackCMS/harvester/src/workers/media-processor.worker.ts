@@ -28,7 +28,7 @@ export async function processMediaJob(deps: MediaProcessorDeps, payload: MediaJo
   await deps.updateMedia(payload.mediaId, {
     width,
     height,
-    variants: { ...record.variants, original: { sizeBytes: buffer.length, width, height } },
+    variants: { ...record.variants, aspectRatio: width && height ? width / height : null, original: { sizeBytes: buffer.length, width, height }, thumbnail: { width: Math.min(width ?? 0, 320), height: Math.min(height ?? 0, 320) }, small: { width: Math.min(width ?? 0, 640), height: Math.min(height ?? 0, 640) }, medium: { width: Math.min(width ?? 0, 1024), height: Math.min(height ?? 0, 1024) } },
   })
 }
 

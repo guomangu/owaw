@@ -4,6 +4,9 @@ import { initCommand } from '../src/commands/init.mjs'
 import { blueprintApplyCommand, blueprintDiffCommand, blueprintPlanCommand } from '../src/commands/blueprint.mjs'
 import { sdkGenerateCommand } from '../src/commands/sdk.mjs'
 import { mcpConfigureCommand } from '../src/commands/mcp.mjs'
+import { auditCommand } from '../src/commands/audit.mjs'
+import { typesGenerateCommand } from '../src/commands/types.mjs'
+import { exportCommand, importCommand, parseTransferArgs, transferCommand } from '../src/commands/transfer.mjs'
 
 const USAGE = `realstack CLI — Config-as-Code & outils IA
 
@@ -30,6 +33,22 @@ async function main() {
   const cwd = process.cwd()
   const config = await resolveConfig({ cwd })
   const client = createApiClient(config)
+  if (['export', 'import', 'transfer'].includes(cmd)) {
+    const options = parseTransferArgs([cmd, sub, ...rest].filter(Boolean))
+    const result = cmd === 'export' ? await exportCommand({ client, ...options }) : cmd === 'import' ? await importCommand({ client, ...options }) : await transferCommand({ client, ...options })
+    console.log(JSON.stringify(result, null, 2))
+    return
+  }
+  if (cmd === 'types:generate') {
+    const result = await typesGenerateCommand({ client, site: argValue(args, '--site') ?? config.siteSlug, out: argValue(args, '--out') })
+    console.log(`✔ ${result.out}`)
+    return
+  }
+  if (cmd === 'audit') {
+    const result = await auditCommand({ client, site: argValue(args, '--site') ?? config.siteSlug, limit: argValue(args, '--limit'), action: argValue(args, '--action'), format: argValue(args, '--format') })
+    console.log(result)
+    return
+  }
   if (cmd === 'init') {
     const r = await initCommand({ cwd, force: args.includes('--force') })
     console.log(`✔ ${r.blueprintPath}\n✔ ${r.configPath}`)

@@ -30,5 +30,22 @@ export function createSduiClient(opts: SduiClientOptions) {
       }
       return (await res.json()) as SduiNode
     },
+    async getSingle(siteSlug: string, entityUid: string, opts2: Record<string, string> = {}): Promise<unknown> {
+      const params = new URLSearchParams(opts2)
+      const url = `${base}/api/v1/cms/${encodeURIComponent(siteSlug)}/single/${encodeURIComponent(entityUid)}`
+      return request(`${url}${params.size ? `?${params}` : ''}`)
+    },
+    async queryCollection(siteSlug: string, entityUid: string, query: Record<string, string> = {}): Promise<unknown> {
+      const params = new URLSearchParams(query)
+      return request(`${base}/api/v1/cms/${encodeURIComponent(siteSlug)}/${encodeURIComponent(entityUid)}?${params}`)
+    },
+  }
+  async function request(url: string): Promise<unknown> {
+    const headers: Record<string, string> = { accept: 'application/json' }
+    if (opts.previewToken) headers['x-preview-token'] = opts.previewToken
+    if (opts.token) headers.authorization = `Bearer ${opts.token}`
+    const res = await call(url, { headers })
+    if (!res.ok) throw Object.assign(new Error(`SDUI HTTP ${res.status}`), { status: res.status })
+    return res.json()
   }
 }

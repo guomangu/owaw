@@ -19,6 +19,13 @@ export interface CmsField {
   label: string;
   fieldType: string;
   required: boolean;
+  private?: boolean;
+  configurable?: boolean;
+  uniqueValue?: boolean;
+  localized?: boolean;
+  validationRules?: Record<string, unknown>;
+  componentUid?: string;
+  allowedComponents?: string[];
   relationConfig?: { targetEntityUid: string; cardinality: string; inverseField?: string; onDelete?: string } | null;
 }
 
@@ -73,4 +80,11 @@ export interface CmsEntityType {
   icon: string;
   hasGeo: boolean;
   fields: CmsField[];
+  groupId?: string | null;
+  draftAndPublish?: boolean;
+  i18nEnabled?: boolean;
+  slugField?: string | null;
+  mainField?: string | null;
+  listConfig?: Record<string, unknown>;
+  editConfig?: Record<string, unknown>;
 }
