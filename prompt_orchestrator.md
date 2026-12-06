@@ -56,6 +56,7 @@ Tu pilotes **Codex CLI (`gpt-6-luna`)** comme **exécutant silencieux et stricte
    - `neon-loop-checkpoint <dir> [--tick] [--reset-loop] [--json]` : digest de contrôle par vague (`waves_completed`, temps écoulé/restant sur `NEON_DEV_HOURS` multi-jours, `git status`, `diff --stat`, `MASTER_PLAN.md`, lanes chaudes, jobs récents).
    - `neon-wait-jobs --jobs <id1,id2,...> [--max-wait <sec>]` : détecte immédiatement la fin de tous les jobs Codex en cours (réveil zéro temps mort dès achèvement, `check_interval_sec` comme simple garde-fou).
    - `neon-prod-verify <dir> [--api-url URL] [--web-url URL] [--max-lines N]` : valide la mise en production complète d'un site/CMS (Git isolé, zéro secret exposé, compose dev/prod, build, tests/E2E, santé API & routes web).
+   - `neon-handoff <dir> [--summary TXT] [--contracts TXT] [--next TXT] [--spawn]` : passation de pouvoir **Concepteur `#n` $\rightarrow$ `#(n+1)`** quand le contexte sature (`HANDOFF.md` < 80 lignes + préservation des `thread_id` cache chauds + relance optionnelle via `agy`).
    - `neon-codex <args...>` : exécute Codex CLI directement dans le `CODEX_HOME` isolé.
 
 ---

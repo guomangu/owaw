@@ -23,7 +23,7 @@ Ce plugin active la boucle d'ingénierie autonome continue bornée par `.env` (`
 - **Anti-dérive & anti-ping-pong :** les horizons sont séparés (Long = Concepteur, Court = Worker, Moyen = Contrôleur) et le Contrôleur tranche avant toute nouvelle expansion.
 - **Anti-collision Watchdog (`auto_revert_violations`) :** ne jamais éditer `MASTER_PLAN.md`, `COMPETITOR_AUDIT.md` ou des fichiers partagés pendant qu'un worker actif tourne sur le même dépôt ; séquencer les mises à jour de plans entre deux vagues.
 - **Anti-entropie / anti-bloat :** planifier une **Vague d'Hygiène, Refactoring & Synchronisation Docs** régulière (tous les N jalons) pour factoriser, purger le code mort et vérifier la taille/clarté des modules.
-- **Anti-amnésie multi-jours :** toute vérité d'avancement reste persistée sur disque (`MASTER_PLAN.md`, `COMPETITOR_AUDIT.md`, `docs/`, `data/loops/*.json` via `neon-loop-checkpoint <dir> --tick`, commits Git atomiques par jalon validé).
+- **Anti-amnésie multi-jours & relais Concepteur :** toute vérité d'avancement reste persistée sur disque (`MASTER_PLAN.md`, `COMPETITOR_AUDIT.md`, `HANDOFF.md`, `docs/`, `data/loops/*.json` via `neon-loop-checkpoint <dir> --tick`, commits Git atomiques par jalon validé). Quand le contexte approche la saturation ou après plusieurs jalons, exécuter `neon-handoff <dir>` sur un jalon vert pour passer proprement le relais de **Concepteur `#n` $\rightarrow$ Concepteur `#(n+1)`** (en conservant les *lanes* Codex chaudes et la limite stricte de 3 types d'agents).
 
 ## 3. Flux Opérationnel Continu (Groupé & Zéro Timer Aveugle)
 

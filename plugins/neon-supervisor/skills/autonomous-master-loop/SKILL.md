@@ -51,6 +51,6 @@ Ce skill orchestre une évolution logicielle continue sans dépasser **3 types d
 ## Phase 4 — Boucle Éternelle, Hygiène Périodique & Garde-Fous Structurels
 
 1. **Rotation Hygiène & Cohérence (anti-entropie) :** tous les 2 à 3 jalons, imposer une vague dédiée à la déduplication, au respect de la taille max des fichiers, à la purge du code mort et à la synchronisation documentation ↔ code réel.
-2. **Persistance multi-jours (anti-amnésie) :** toute vérité reste sur disque (`MASTER_PLAN.md`, `COMPETITOR_AUDIT.md`, `docs/`, `data/loops/*.json`, commits Git atomiques).
+2. **Persistance multi-jours & Passation Concepteur `#n -> #(n+1)` :** toute vérité reste sur disque (`MASTER_PLAN.md`, `COMPETITOR_AUDIT.md`, `HANDOFF.md`, `docs/`, `data/loops/*.json`, commits Git atomiques). Quand le contexte sature ou ralentit l'IDE, valider d'abord le jalon vert puis exécuter `neon-handoff <project_dir>` (ou `--spawn` via `agy`) pour transférer le flambeau au **Concepteur `#(n+1)`** avec contrats figés et `thread_id` cache chauds préservés.
 3. **Boucle continue :** tant que `elapsed_minutes < dev_budget_minutes`, le **Concepteur-Analyste** conçoit un nouveau macro-lot complet et relance `>= 3` workers massifs.
 4. **Validation Zero-to-Production :** avant clôture (ou à chaque jalon majeur), exécuter `neon-prod-verify <project_dir> --api-url ... --web-url ...` et exiger `ready_for_production: true`.

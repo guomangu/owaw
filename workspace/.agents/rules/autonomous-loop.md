@@ -8,4 +8,4 @@
    - Attendre la vague groupée via `neon-wait-jobs --jobs <ids> --max-wait <check_interval_sec>` (`WaitMsBeforeAsync=500`, sans `--any` par défaut), tracer via `neon-loop-checkpoint <dir> --tick`, et enchaîner tant que `remaining_hours > 0`.
 3. **Garde-Fous Structurels Obligatoires :**
    - Ne jamais éditer `MASTER_PLAN.md` / `COMPETITOR_AUDIT.md` pendant qu'un worker actif tourne (anti-revert Watchdog).
-   - Exécuter une **Vague d'Hygiène, Refactoring & Sync Docs** périodique (anti-entropie / anti-bloat) et commiter atomiquement chaque jalon vert.
+   - Exécuter une **Vague d'Hygiène, Refactoring & Sync Docs** périodique (anti-entropie / anti-bloat), commiter atomiquement chaque jalon vert et utiliser `neon-handoff <dir>` sur jalon vert si le contexte sature (relais **Concepteur `#n -> #(n+1)`** sans 4e type d'agent).

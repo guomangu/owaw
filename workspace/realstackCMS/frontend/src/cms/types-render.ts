@@ -1,4 +1,4 @@
-import type { CanvasNode, GlobalRegion } from './types-canvas'
+import type { CanvasNode, GlobalRegion, GlobalRegionsMap } from './types-canvas'
 import type { CmsSite } from './types-base.js'
 import type { CmsDocument, CmsDocumentPage } from './types-documents.js'
 import type { CmsCardTemplate, CmsPage, CmsView } from './types-content.js'
@@ -16,15 +16,17 @@ export interface RenderedPage {
   cardTemplates: CmsCardTemplate[];
   seo: Record<string, unknown>;
   etag: string;
+  resolvedTree?: CanvasNode[];
   canvasTree?: CanvasNode[];
-  globalRegions?: GlobalRegion[];
+  globalRegions?: GlobalRegion[] | GlobalRegionsMap;
 }
 
 export interface RenderRedirect {
   redirect: { targetPath: string; httpCode: number };
   etag: string;
+  resolvedTree?: CanvasNode[];
   canvasTree?: CanvasNode[];
-  globalRegions?: GlobalRegion[];
+  globalRegions?: GlobalRegion[] | GlobalRegionsMap;
 }
 
 export type CmsCapabilities = {

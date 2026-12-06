@@ -4,17 +4,21 @@ import { Platform, Pressable, ScrollView, StyleSheet, View, type ViewStyle } fro
 import { ThemedText } from '@/components/themed-text';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import type { CmsCardTemplate, CmsView, RenderedPage } from '../types';
+import type { CanvasNode, CmsCardTemplate, CmsView, GlobalRegionsMap, RenderedPage } from '../types';
 import { BreadcrumbScrollSpy, type BreadcrumbSection } from './breadcrumb-scrollspy';
 import { RecursiveCard } from './recursive-card';
 import { ViewRenderer } from './view-renderer';
 import { CanvasRenderer } from './canvas-renderer';
+const pickRegions = (regions: RenderedPage['globalRegions'], keys: ('header' | 'announcement' | 'sidebar' | 'footer')[]): CanvasNode[][] => !regions ? [] : Array.isArray(regions) ? regions.filter((r) => keys.some((k) => r.name.toLowerCase() === k)).map((r) => r.tree) : keys.flatMap((k) => (regions as GlobalRegionsMap)[k] ?? []);
 
 /** Assemble les blocs L1 d'une page publique + fil d'Ariane ScrollSpy + SEO (titre). */
 export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
   const theme = useTheme();
   const { site, page, entity, views, viewsData, cardTemplates } = rendered;
   const templatesByUid = new Map<string, CmsCardTemplate>(cardTemplates.map((t) => [t.uid, t]));
+  const canvasNodes = rendered.resolvedTree ?? rendered.canvasTree ?? (page as { tree?: CanvasNode[] } | null)?.tree ?? [];
+  const headerRegions = pickRegions(rendered.globalRegions, ['header', 'announcement']);
+  const footerRegions = pickRegions(rendered.globalRegions, ['sidebar', 'footer']);
   // Menu du site (site.navigation) : entrées { label, path } gérées par le template / l'atelier Pages.
   const navItems = (Array.isArray(site.navigation) ? site.navigation : [])
     .filter((v): v is { label: string; path: string } => typeof v === 'object' && v !== null && 'label' in v && 'path' in v)
@@ -34,7 +38,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
   return (
     <ScrollView style={[styles.screen, { backgroundColor: theme.background }]} contentContainerStyle={styles.container}>
       <View style={styles.inner}>
-        {(rendered.globalRegions ?? []).filter((region) => region.name === 'Header' || region.name === 'Announcement').map((region) => <CanvasRenderer key={region.id} nodes={region.tree} />)}
+        {headerRegions.map((nodes, index) => <CanvasRenderer key={`hdr-${index}`} nodes={nodes} />)}
         <BreadcrumbScrollSpy sections={[{ id: 'section-top', label: site.name }, ...sections]} />
         {navItems.length ? (
           <View style={[styles.nav, { borderColor: theme.border }]}>
@@ -54,7 +58,7 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
             </ThemedText>
           </View>
         ) : null}
-        {rendered.canvasTree?.length ? <CanvasRenderer nodes={rendered.canvasTree} data={Object.values(viewsData).flatMap((pageData) => pageData.items.map((item) => item.data))} /> : null}
+        {canvasNodes.length ? <CanvasRenderer nodes={canvasNodes} data={Object.values(viewsData).flatMap((pageData) => pageData.items.map((item) => item.data))} /> : null}
         {(page?.blocks ?? []).map((block, index) => (
           <View
             key={`${block.type}-${index}`}
@@ -64,37 +68,22 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
             {block.type === 'hero' && block.text ? <ThemedText style={styles.body}>{block.text}</ThemedText> : null}
             {block.type === 'richtext' ? <ThemedText style={styles.body}>{block.text ?? ''}</ThemedText> : null}
             {block.type === 'view' && block.viewUid && viewsData[block.viewUid] ? (
-              <ViewRenderer
-                view={views.find((v) => v.uid === block.viewUid) ?? ({ uid: block.viewUid, name: block.viewUid ?? '', entityUid: '', queryConfig: {}, exposedFilters: [], displayMode: 'grid', cardTemplateUid: cardTemplates[0]?.uid ?? '' } as CmsView)}
-                page={viewsData[block.viewUid]}
-                templatesByUid={templatesByUid}
-                siteSlug={site.slug}
-              />
+              <ViewRenderer view={views.find((v) => v.uid === block.viewUid) ?? ({ uid: block.viewUid, name: block.viewUid ?? '', entityUid: '', queryConfig: {}, exposedFilters: [], displayMode: 'grid', cardTemplateUid: cardTemplates[0]?.uid ?? '' } as CmsView)} page={viewsData[block.viewUid]} templatesByUid={templatesByUid} siteSlug={site.slug} />
             ) : null}
             {block.type === 'entity_detail' && entity ? (
-              <RecursiveCard
-                doc={entity}
-                template={templatesByUid.get(cardTemplates[0]?.uid ?? '') ?? cardTemplates[0]}
-                templatesByUid={templatesByUid}
-                depth={1}
-                siteSlug={site.slug}
-              />
+              <RecursiveCard doc={entity} template={templatesByUid.get(cardTemplates[0]?.uid ?? '') ?? cardTemplates[0]} templatesByUid={templatesByUid} depth={1} siteSlug={site.slug} />
             ) : null}
           </View>
         ))}
-        {(rendered.globalRegions ?? []).filter((region) => region.name === 'Sidebar' || region.name === 'Footer').map((region) => <CanvasRenderer key={region.id} nodes={region.tree} />)}
+        {footerRegions.map((nodes, index) => <CanvasRenderer key={`ftr-${index}`} nodes={nodes} />)}
       </View>
     </ScrollView>
   );
 }
 const styles = StyleSheet.create({
-  screen: { flex: 1 },
-  container: { alignItems: 'center', paddingHorizontal: Spacing.three, paddingVertical: Spacing.four },
-  inner: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.four },
-  hero: { paddingTop: Spacing.two },
-  heroTitle: { fontSize: 30, lineHeight: 38 },
+  screen: { flex: 1 }, container: { alignItems: 'center', paddingHorizontal: Spacing.three, paddingVertical: Spacing.four },
+  inner: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.four }, hero: { paddingTop: Spacing.two },
+  heroTitle: { fontSize: 30, lineHeight: 38 }, body: { fontSize: 17, lineHeight: 25 }, section: { gap: Spacing.two },
   nav: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, paddingVertical: Spacing.two, borderBottomWidth: 1 },
   navItem: { minHeight: 40, paddingHorizontal: Spacing.three, borderRadius: 9999, justifyContent: 'center' },
-  section: { gap: Spacing.two },
-  body: { fontSize: 17, lineHeight: 25 },
 });
