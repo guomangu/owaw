@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import Head from 'expo-router/head';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -41,9 +42,10 @@ export default function StudioScreen() {
     <ScrollView
       style={[styles.screen, { backgroundColor: theme.background }]}
       contentContainerStyle={[styles.container, { paddingTop: Platform.OS === 'web' ? 88 : insets.top + Spacing.three, paddingBottom: insets.bottom + BottomTabInset + Spacing.four }]}>
-      <View style={styles.inner}>
+      <View role={'main' as never} style={styles.inner}>
+        <Head><title>Studio — RealStackCMS</title></Head>
         <View style={styles.headerRow}>
-          <ThemedText type="subtitle" style={styles.heading}>Studio</ThemedText>
+          <ThemedText accessibilityRole="header" aria-level={1} type="subtitle" style={styles.heading}>Studio</ThemedText>
           <Pressable accessibilityRole="button" onPress={() => setCreating((v) => !v)} {...agentProps('toggle-create-site', 'studio', creating)} style={[styles.tagButton, { backgroundColor: theme.accent }]}>
             <ThemedText style={styles.tagText}>{creating ? 'Fermer' : '+ Nouveau site'}</ThemedText>
           </Pressable>
@@ -52,8 +54,7 @@ export default function StudioScreen() {
         {data && data.items.length > 0 ? <StartGuide slug={data.items[0].slug} /> : null}
         <AsyncSection loading={loading} error={loadError} isEmpty={!data || data.items.length === 0} loadingLabel="Chargement des sites…" emptyTitle="Aucun site" emptyDescription="Créez votre premier site avec un modèle ou + Nouveau site." onRetry={reload}>
           {(data?.items ?? []).map((site: CmsSite) => (
-            <Pressable key={site.id} onPress={() => router.push(`/studio/${site.slug}`)} accessibilityRole="button" {...agentProps('open-site-studio', site.slug)}>
-              <GlassSurface>
+            <GlassSurface key={site.id}>
                 <ThemedText type="smallBold">{site.name}</ThemedText>
                 <ThemedText style={{ color: theme.textSecondary }}>/{site.slug} — {site.status}</ThemedText>
                 <View style={styles.row}>
@@ -64,8 +65,8 @@ export default function StudioScreen() {
                     <ThemedText style={{ color: theme.danger, fontWeight: '600' }}>Supprimer</ThemedText>
                   </Pressable>
                 </View>
-              </GlassSurface>
-            </Pressable>
+              <Pressable accessibilityRole="button" onPress={() => router.push(`/studio/${site.slug}`)} {...agentProps('open-site-studio', site.slug)} style={[styles.miniTag, { backgroundColor: theme.accent }]}><ThemedText style={styles.tagText}>Ouvrir le Studio</ThemedText></Pressable>
+            </GlassSurface>
           ))}
         </AsyncSection>
       </View>

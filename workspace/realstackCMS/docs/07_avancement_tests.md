@@ -3,6 +3,8 @@
 > **Chapitre 7** | **Statut :** Vivant (à mettre à jour en fin de session) | **Maj :** 2026-12-04
 > **Env. de référence :** Fedora 44 (Ultramarine) — Podman 5.8+, podman-compose 1.6+, Node 22+
 
+> **Cycle de validation (2026-12-06) :** `npm run ci:local` strictement vert. Backend `tsx --test` : 145 tests passés, 0 échec (+1 dans `backend/tests/cms-sdk-realtime.test.ts` pour l'union `component`/`blocks`/`enum` de `sdk-generator.ts`). Harvester : 29 tests passés, 0 échec (+1 dans `harvester/tests/webhook-delivery.test.ts` ; refactor de `webhook-delivery.ts`, extraction de `webhook-envelope.ts` et mesure réelle de `latencyMs` à l'échec). Frontend : `expo lint` 0 erreur, Vitest 19 fichiers / 68 tests passés (+5 dans `frontend/tests/studio-qa-accessibility.test.tsx`) ; export web statique : 23 routes. CLI : 8 tests passés ; Expo SDUI : 5 tests passés. Intégration PG et Playwright e2e ignorés hors ligne sans `DATABASE_URL`. QA navigateur du build statique (`/`, `/login`, `/studio` sur `:18081`) : titres uniques via `expo-router/head`, `<h1>`, landmarks `<main>`, labels explicites / `aria-labelledby` via `FormField`, aucun `<button>` imbriqué, parité scalaire/enum `DocCreateBubble`, badges numérotés `TemplatePicker` sans glyphes emoji manquants et 0 erreur JS / React #418 d'hydratation.
+
 ## 1. Étapes achevées `[IMPL]`
 
 - **Harmonisation Anti-Akira, Agent-First & Modularisation Studio `[IMPL]` (2026-12-04) :**

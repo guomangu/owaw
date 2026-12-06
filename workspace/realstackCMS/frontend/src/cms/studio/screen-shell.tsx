@@ -17,8 +17,8 @@ export function ScreenShell({ title, children }: { title: string; children: Reac
         styles.container,
         { paddingTop: Platform.OS === 'web' ? 32 : insets.top + Spacing.two, paddingBottom: insets.bottom + BottomTabInset + Spacing.four },
       ]}>
-      <View style={styles.inner}>
-        <ThemedText type="subtitle" style={[styles.heading, { color: theme.text }]}>{title}</ThemedText>
+      <View role={'main' as never} style={styles.inner}>
+        <ThemedText accessibilityRole="header" aria-level={1} type="subtitle" style={[styles.heading, { color: theme.text }]}>{title}</ThemedText>
         {children}
       </View>
     </ScrollView>

@@ -1,4 +1,5 @@
-import { StyleSheet, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import { Platform, StyleSheet, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import { useId } from 'react';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -32,12 +33,14 @@ export function FormField({
   onSubmitEditing?: () => void;
 }) {
   const theme = useTheme();
+  const labelId = useId();
   return (
     <View style={styles.wrap}>
-      <ThemedText type="smallBold" style={[styles.label, { color: theme.text }]}>
+      <ThemedText nativeID={labelId} {...(Platform.OS === 'web' ? { role: 'label' as never } : {})} type="smallBold" style={[styles.label, { color: theme.text }]}>
         {label}
       </ThemedText>
       <TextInput
+        aria-labelledby={labelId}
         accessibilityLabel={label}
         value={value}
         onChangeText={onChangeText}

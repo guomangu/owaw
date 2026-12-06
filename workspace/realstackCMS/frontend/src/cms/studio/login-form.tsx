@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Pressable, TextInput } from 'react-native';
+import { Platform, Pressable } from 'react-native';
 
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
@@ -8,6 +8,7 @@ import { cmsAuth } from '@/cms/api/cms-auth-client';
 import { agentProps, emitAgentEvent } from '@/lib/agent-props';
 import { ClientApiError } from '@/lib/api';
 import { styles } from './login-styles';
+import { FormField } from './form-field';
 
 /** Connexion email/mot de passe (+ OIDC uniquement s'il est configuré côté serveur). */
 export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; onLoggedIn: () => void }) {
@@ -45,28 +46,8 @@ export function LoginForm({ oidcEnabled, onLoggedIn }: { oidcEnabled: boolean; o
 
   return (
     <GlassSurface>
-      <ThemedText type="smallBold" style={styles.label}>Email</ThemedText>
-      <TextInput
-        style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]} 
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        keyboardType="email-address"
-        placeholder="vous@exemple.com"
-        placeholderTextColor={theme.textSecondary}
-        accessibilityLabel="Email"
-      />
-      <ThemedText type="smallBold" style={styles.label}>Mot de passe</ThemedText>
-      <TextInput
-        style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]} 
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        placeholder="••••••••"
-        placeholderTextColor={theme.textSecondary}
-        onSubmitEditing={() => void submit()}
-        accessibilityLabel="Mot de passe"
-      />
+      <FormField label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" placeholder="vous@exemple.com" />
+      <FormField label="Mot de passe" value={password} onChangeText={setPassword} secureTextEntry placeholder="••••••••" onSubmitEditing={() => void submit()} />
       {error ? <ThemedText style={[styles.error, { color: theme.accent }]}>{error}</ThemedText> : null}
       <Pressable
         accessibilityRole="button"

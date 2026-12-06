@@ -18,6 +18,17 @@ const TS_TYPE: Record<string, string> = {
   relation: 'string[]',
   json: 'unknown',
   computed: 'unknown',
+  component: 'Record<string, unknown>',
+  blocks: 'Array<Record<string, unknown>>',
+}
+
+function fieldTsType(field: SiteSchema['entityTypes'][number]['fields'][number]): string {
+  const values = field.validationRules?.enumValues
+  if (field.fieldType === 'enum' && Array.isArray(values)) {
+    const strings = values.filter((value): value is string => typeof value === 'string')
+    if (strings.length > 0) return strings.map((value) => JSON.stringify(value)).join(' | ')
+  }
+  return TS_TYPE[field.fieldType] ?? 'unknown'
 }
 
 /** uid -> PascalCase (ex. blog_post -> BlogPost). */
@@ -71,7 +82,7 @@ export function generateSdk(siteSlug: string, schema: SiteSchema): string {
   for (const entity of schema.entityTypes) {
     const name = pascalCase(entity.uid)
     out.push(`export interface ${name}Data {`)
-    const fields = entity.fields.map((f) => `  ${JSON.stringify(f.name)}?: ${TS_TYPE[f.fieldType] ?? 'unknown'}`)
+    const fields = entity.fields.map((f) => `  ${JSON.stringify(f.name)}?: ${fieldTsType(f)}`)
     out.push(fields.length > 0 ? fields.join('\n') : '  [key: string]: unknown')
     out.push('}')
     out.push(`export type ${name} = DocumentEnvelope<${name}Data>`)

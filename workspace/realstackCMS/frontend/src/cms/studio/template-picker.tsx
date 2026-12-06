@@ -41,16 +41,17 @@ export function TemplatePicker({ onCreated }: { onCreated: () => void }) {
       <ThemedText type="smallBold">Ou partez d’un modèle prêt à l’emploi</ThemedText>
       <ThemedText style={[styles.hint, { color: theme.textSecondary }]}>Un site complet créé en 1 clic : structure, apparence, pages et exemples.</ThemedText>
       <View style={styles.row}>
-        {SITE_TEMPLATES.map((tpl) => (
+        {SITE_TEMPLATES.map((tpl, idx) => (
           <Pressable
             key={tpl.id}
             accessibilityRole="button"
             disabled={busyId !== null}
             onPress={() => void start(tpl)}
             style={[styles.tpl, { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder, opacity: busyId && busyId !== tpl.id ? 0.5 : 1 }]}>
-            <ThemedText style={styles.tplName}>
-              {tpl.icon} {tpl.name}
-            </ThemedText>
+            <View style={styles.tplHeading}>
+              <View style={[styles.numberBadge, { backgroundColor: theme.accent }]}><ThemedText style={styles.numberText}>{idx + 1}</ThemedText></View>
+              <ThemedText style={styles.tplName}>{tpl.name}</ThemedText>
+            </View>
             <ThemedText style={[styles.hint, { color: theme.textSecondary }]}>{tpl.hint}</ThemedText>
             <ThemedText style={{ color: theme.accent, fontWeight: '600' }}>{busyId === tpl.id ? 'Création…' : 'Choisir ce modèle'}</ThemedText>
           </Pressable>
@@ -75,4 +76,7 @@ const styles = StyleSheet.create({
     gap: Spacing.one,
   },
   tplName: { fontSize: 16, fontWeight: '600' },
+  tplHeading: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  numberBadge: { width: 32, height: 32, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
+  numberText: { color: '#ffffff', fontWeight: '700' },
 });

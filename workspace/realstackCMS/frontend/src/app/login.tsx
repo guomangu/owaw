@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import Head from 'expo-router/head';
 import { useEffect, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,15 +11,6 @@ import { FirstAdminForm } from '@/cms/studio/first-admin-form';
 import { LoginForm } from '@/cms/studio/login-form';
 import { useTheme } from '@/hooks/use-theme';
 import { cmsAuth, type AuthStatus } from '@/cms/api/cms-auth-client';
-
-// Ajout de la balise title pour l'accessibilité et SEO
-export function Head() {
-  return (
-    <>
-      <title>Connexion - RealStackCMS</title>
-    </>
-  );
-}
 
 /**
  * Connexion Studio. Si aucun utilisateur n'existe encore, l'écran propose de créer le
@@ -45,8 +37,9 @@ export default function LoginScreen() {
         styles.container,
         { paddingTop: Platform.OS === 'web' ? 88 : insets.top + Spacing.three, paddingBottom: insets.bottom + BottomTabInset + Spacing.four },
       ]}>
-      <View style={styles.inner}>
-        <ThemedText type="subtitle" style={styles.heading}>
+      <View role={'main' as never} style={styles.inner}>
+        <Head><title>Connexion — RealStackCMS</title></Head>
+        <ThemedText accessibilityRole="header" aria-level={1} type="subtitle" style={styles.heading}>
           {registrationOpen ? 'Créer le compte administrateur' : 'Connexion Studio'}
         </ThemedText>
         {registrationOpen ? (

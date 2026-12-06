@@ -1,4 +1,5 @@
 import { Link } from 'expo-router';
+import Head from 'expo-router/head';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,14 +10,6 @@ import { BottomTabInset, MaxContentWidth, Radius, Spacing } from '@/constants/th
 import { useTheme } from '@/hooks/use-theme';
 import { agentProps } from '@/lib/agent-props';
 import { fetchHealth, type HealthResponse } from '@/lib/api';
-
-export function Head() {
-  return (
-    <>
-      <title>Accueil - RealStackCMS</title>
-    </>
-  );
-}
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -35,6 +28,7 @@ export default function HomeScreen() {
 
   return (
     <ScrollView
+      accessibilityLabel="Accueil"
       style={[styles.screen, { backgroundColor: theme.background }]} 
       contentContainerStyle={[
         styles.container,
@@ -43,9 +37,10 @@ export default function HomeScreen() {
           paddingBottom: insets.bottom + BottomTabInset + Spacing.four,
         },
       ]}>
-      <View style={styles.inner}>
+      <View role={'main' as never} style={styles.inner}>
+        <Head><title>Accueil — RealStackCMS</title></Head>
         <View style={styles.headerRow}>
-          <ThemedText type="subtitle" style={styles.heading}>RealStackCMS</ThemedText>
+          <ThemedText accessibilityRole="header" aria-level={1} type="subtitle" style={styles.heading}>RealStackCMS</ThemedText>
         </View>
         <GlassSurface>
           <ThemedText type="smallBold" style={styles.cardTitle}>État du système</ThemedText>

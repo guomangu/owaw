@@ -54,6 +54,25 @@ test('runWebhookDelivery - erreur réseau non HTTP', async () => {
   await runWebhookDelivery(deps, mockPayload)
 })
 
+test('runWebhookDelivery - mesure la latence des erreurs réseau', async () => {
+  let delivery: { delivered: boolean; statusCode: number | null; error: string | null; latencyMs: number } | undefined
+  const deps = {
+    ...mockDeps,
+    fetchImpl: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+      throw new Error('Slow network failure')
+    },
+    recordDelivery: async (input: typeof delivery extends infer _T ? { delivered: boolean; statusCode: number | null; error: string | null; latencyMs: number } : never) => { delivery = input },
+  }
+
+  await runWebhookDelivery(deps, mockPayload)
+  assert.ok(delivery)
+  assert.equal(delivery.delivered, false)
+  assert.equal(delivery.statusCode, null)
+  assert.equal(delivery.error, 'Slow network failure')
+  assert.ok(delivery.latencyMs >= 10)
+})
+
 test('runWebhookDelivery - enqueueRetry undefined', async () => {
   const deps = {
     ...mockDeps,

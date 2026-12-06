@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { GlassSurface } from '@/components/glass-surface';
 import { ThemedText } from '@/components/themed-text';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { cmsAdmin } from '../api/cms-admin-client';
+import { FormField } from './form-field';
 
 export interface NavItem {
   label: string;
@@ -69,21 +70,8 @@ export function MenuEditor({ siteSlug, navigation, onSaved }: { siteSlug: string
           </Pressable>
         </View>
       ))}
-      <TextInput
-        placeholder="Libellé (ex. Accueil)"
-        value={label}
-        onChangeText={setLabel}
-        style={[styles.input, { color: theme.text, borderColor: theme.glassBorder }]}
-        placeholderTextColor={theme.textSecondary}
-      />
-      <TextInput
-        placeholder="Chemin (ex. / ou /articles)"
-        value={path}
-        onChangeText={setPath}
-        autoCapitalize="none"
-        style={[styles.input, { color: theme.text, borderColor: theme.glassBorder }]}
-        placeholderTextColor={theme.textSecondary}
-      />
+      <FormField label="Libellé" placeholder="Libellé (ex. Accueil)" value={label} onChangeText={setLabel} />
+      <FormField label="Chemin" placeholder="Chemin (ex. / ou /articles)" value={path} onChangeText={setPath} autoCapitalize="none" />
       {error ? <ThemedText style={{ color: theme.danger }}>{error}</ThemedText> : null}
       <Pressable
         accessibilityRole="button"
@@ -99,7 +87,6 @@ export function MenuEditor({ siteSlug, navigation, onSaved }: { siteSlug: string
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, borderWidth: 1, borderRadius: Radius.input, paddingHorizontal: Spacing.two },
   rowText: { fontSize: 15 },
-  input: { minHeight: 48, borderWidth: 1, borderRadius: Radius.input, paddingHorizontal: Spacing.three, fontSize: 17 },
   button: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center', alignSelf: 'flex-start' },
   buttonText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
 });
