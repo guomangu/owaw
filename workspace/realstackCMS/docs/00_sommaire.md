@@ -9,7 +9,7 @@
 | :-: | :--- | :--- | :--- |
 | 0 | [00_sommaire.md](./00_sommaire.md) | Index, carte repo, commandes, matrice `[IMPL]`/`[SPEC]` | Toujours en premier |
 | 1 | [01_architecture_infra.md](./01_architecture_infra.md) | Stack + versions, invariants, Compose/Podman, `start.sh`, `.env`, EAS | Infra, Docker/Podman, env, déploiement |
-| 2 | [02_regles_ia_pieges.md](./02_regles_ia_pieges.md) | Règles de code obligatoires (≤100L, sécurité) + 41 pièges terrain | Avant toute écriture/refactor de code |
+| 2 | [02_regles_ia_pieges.md](./02_regles_ia_pieges.md) | Règles de code obligatoires (≤100L, sécurité) + 42 pièges terrain | Avant toute écriture/refactor de code |
 | 3 | [03_backend_db_modele.md](./03_backend_db_modele.md) | API Hono, Drizzle/PostGIS, migrations `[IMPL]` + EAV/États/Auth `[SPEC]` | Backend, SQL, schéma, endpoints |
 | 4 | [04_api_cache_harvester.md](./04_api_cache_harvester.md) | Souveraineté, Cache/SWR/ETag/Bloom, Harvester BullMQ/Zod, adaptateurs | API externes, queues Redis, ingestion |
 | 5 | [05_frontend_spa_offline.md](./05_frontend_spa_offline.md) | Expo Router, composants `[IMPL]` + SPA ancrée/ScrollSpy, Zero CLS, Offline/SEO `[SPEC]` | Frontend, écrans, navigation, hors-ligne |

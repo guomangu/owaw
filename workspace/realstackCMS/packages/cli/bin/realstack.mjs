@@ -8,6 +8,7 @@ import { auditCommand } from '../src/commands/audit.mjs'
 import { typesGenerateCommand } from '../src/commands/types.mjs'
 import { exportCommand, importCommand, parseTransferArgs, transferCommand } from '../src/commands/transfer.mjs'
 import { recipeApplyCommand, recipeCheckCommand, recipeListCommand } from '../src/commands/recipes.mjs'
+import { canvasValidateCommand } from '../src/commands/canvas.mjs'
 import { USAGE } from '../src/usage.mjs'
 
 function argValue(args, flag) {
@@ -44,6 +45,11 @@ async function main() {
   }
   if (cmd === 'recipe') {
     const result = sub === 'list' ? await recipeListCommand({ client }) : sub === 'check' ? await recipeCheckCommand({ client, config, site: argValue(args, '--site') }) : sub === 'apply' ? await recipeApplyCommand({ client, config, site: argValue(args, '--site'), recipeId: rest[0] }) : (() => { throw new Error(`Sous-commande inconnue: recipe ${sub ?? ''}\n${USAGE}`) })()
+    console.log(JSON.stringify(result, null, 2))
+    return
+  }
+  if (cmd === 'canvas' && sub === 'validate') {
+    const result = await canvasValidateCommand({ client, config, site: argValue(args, '--site'), filePath: rest.find((arg) => !arg.startsWith('--')) })
     console.log(JSON.stringify(result, null, 2))
     return
   }
