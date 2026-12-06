@@ -1,0 +1,73 @@
+import { Hono } from 'hono'
+import { cors } from 'hono/cors'
+import { secureHeaders } from 'hono/secure-headers'
+import { checkDatabaseHealth } from './db/client.js'
+import { parseCorsOrigins } from './lib/env.js'
+import { registerErrorHandlers } from './lib/errors.js'
+import { requestIdMiddleware } from './lib/request-id.js'
+import { checkRedisHealth } from './lib/queue.js'
+import { createHealthRouter, type HealthDeps } from './routes/health.js'
+import type { AdminSitesDeps } from './routes/cms-admin-sites.js'
+import type { AdminSchemaDeps } from './routes/cms-admin-schema.js'
+import type { CmsDocumentsDeps } from './routes/cms-documents.js'
+import type { PresentationDeps } from './routes/cms-admin-presentation.js'
+import type { RenderRouterDeps } from './routes/cms-render.js'
+import type { SsrRouterDeps } from './routes/cms-ssr.js'
+import type { CmsAiDeps } from './routes/cms-ai.js'
+import type { AdminTokensDeps } from './routes/cms-admin-tokens.js'
+import type { CmsMediaDeps } from './routes/cms-media.js'
+import type { AdminDomainsDeps } from './routes/cms-admin-domains.js'
+import type { InternalTlsDeps } from './routes/internal-tls.js'
+import type { AdminWebhooksDeps } from './routes/cms-admin-webhooks.js'
+import type { RealtimeDeps } from './routes/cms-realtime.js'
+import type { ExpoDeps } from './routes/cms-expo.js'
+import type { AuthDeps } from './routes/cms-auth.js'
+import type { CollaborationDeps } from './routes/cms-collaboration.js'
+import type { I18nDeps } from './routes/cms-i18n.js'
+import type { SeoDeps } from './routes/cms-seo.js'
+import type { AdminComponentsDeps } from './routes/cms-admin-components.js'
+import type { SearchDeps } from './routes/cms-search.js'
+import type { ReleasesDeps } from './routes/cms-releases-helpers.js'
+import type { CmsContext } from './cms/cms-context.js'
+import type { Authorizer } from './cms/auth/authorizer.js'
+import type { CmsPlugin } from './cms/plugins/plugin.types.js'
+import { createDomainResolverMiddleware, siteOriginOf } from './cms/domains/domain-resolver.js'
+import type { DomainStore } from './cms/domains/domain-store.js'
+import { registerCmsAppRoutes } from './bootstrap-app-routes.js'
+
+export interface AppDeps {
+  health?: HealthDeps; corsOrigins?: string[]; cms?: CmsContext; plugins?: CmsPlugin[]
+  domainResolver?: { domains: DomainStore }; internalTls?: InternalTlsDeps
+  adminDomains?: AdminDomainsDeps; adminWebhooks?: AdminWebhooksDeps
+  realtime?: RealtimeDeps; expo?: ExpoDeps; auth?: AuthDeps; collaboration?: CollaborationDeps
+  i18n?: I18nDeps; seo?: SeoDeps; adminComponents?: AdminComponentsDeps; releases?: ReleasesDeps
+  search?: SearchDeps; adminSites?: AdminSitesDeps; adminSchema?: AdminSchemaDeps
+  documents?: CmsDocumentsDeps; presentation?: PresentationDeps
+  render?: RenderRouterDeps; ssr?: SsrRouterDeps; ai?: CmsAiDeps
+  tokens?: AdminTokensDeps; media?: CmsMediaDeps; authorizer?: Authorizer
+}
+
+/** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */
+export function createApp(deps: AppDeps = {}): Hono {
+  const app = new Hono()
+  const allowedOrigins = deps.corsOrigins ?? parseCorsOrigins(process.env.CORS_ORIGINS)
+  app.use('*', secureHeaders(), requestIdMiddleware())
+  if (deps.domainResolver) app.use('*', createDomainResolverMiddleware(deps.domainResolver))
+  app.use('*', cors({
+    origin: (origin, c) => (!origin ? null : allowedOrigins.includes('*') || allowedOrigins.includes(origin) || origin === siteOriginOf(c) ? origin : null),
+    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowHeaders: ['Content-Type', 'Authorization', 'X-Site-Slug', 'Idempotency-Key'],
+    credentials: true,
+  }))
+  app.get('/', (c) => c.json({
+    name: 'universal-stack-api',
+    status: 'running',
+    health: '/health',
+    studio: '/studio',
+    ...(deps.plugins?.length ? { plugins: deps.plugins.map((p) => p.name) } : {}),
+  }))
+  app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
+  registerCmsAppRoutes(app, deps)
+  registerErrorHandlers(app)
+  return app
+}

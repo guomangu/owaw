@@ -1,0 +1,52 @@
+# Neon + Codex Luna Portable Infrastructure
+
+Stack de développement autonome **100 % portable et relocalisable** couplant :
+- **Google Antigravity (Gemini Neon)** : benchmark GitHub (*Copier et Faire Mieux*), `MASTER_PLAN.md`, supervision cadencée par `.env` et QA visuelle navigateur.
+- **OpenAI Codex CLI (`gpt-6-luna`)** : exécution autonome isolée dans `runtime/` + `codex-home/` via session OAuth ChatGPT (aucune clé API facturée à l'usage).
+- **Plugins Antigravity** :
+  - `plugins/codex-executor` (`codex-worker` MCP stdio, garde-fous temps réel, cache lanes 90 min, 250 commandes max, kill récursif Linux, piloté par `.env`).
+  - `plugins/neon-supervisor` (règles et skills `copier-et-faire-mieux` & `autonomous-master-loop`).
+
+## Mise en service automatique (1 commande)
+
+Le script central `install.sh` automatise toute l'installation et la relocalisation :
+- crée `.env` depuis `.env.example` si absent et synchronise `codex-home/config.toml` ;
+- vérifie les prérequis système (`git`, `node >= 20`, `npm`, `curl`) et le binaire Codex ;
+- **importe automatiquement la session OAuth ChatGPT active** depuis `~/.codex` vers `codex-home/` si Codex est déjà connecté sur la machine (sans relancer `codex login`) ;
+- lie et valide les plugins Antigravity (`codex-executor`, `neon-supervisor`) ;
+- expose les commandes `neon-*` dans `~/.local/bin/` ;
+- exécute le diagnostic complet.
+
+```bash
+# Installation / relocalisation complète (idempotent)
+~/neon-codex-portable/install.sh
+
+# Optionnel : inclure un test live bout-en-bout MCP + gpt-6-luna
+~/neon-codex-portable/install.sh --live
+```
+
+Options utiles de `install.sh` : `--sync-auth` (re-synchroniser `~/.codex`), `--sync-config`, `--login` (connexion OAuth interactive si jamais non connecté), `--update-codex`, `--system-codex`, `--install-deps`, `--no-path-links`, `--live`.
+
+## Configuration centralisée (`.env`)
+
+Toutes les variables clés sont centralisées dans [`.env`](./.env) (modèle [`.env.example`](./.env.example)), notamment le **temps de développement prévu** et le **nombre de cycles de contrôle** :
+
+```dotenv
+NEON_DEV_HOURS=5                  # Durée de développement cible (ex. 5h = 300 min)
+NEON_CHECK_INTERVAL_MINUTES=30    # Fréquence des contrôles Neon -> Codex (30 min)
+NEON_MAX_CONTROL_CYCLES=10        # Nombre de cycles (5h / 30 min = 10 cycles ; auto-calculé si vide)
+NEON_WORKER_TIMEOUT_SEC=1800      # Timeout par défaut d'un worker Codex (30 min)
+
+CODEX_DEFAULT_MODEL=gpt-6-luna
+CODEX_DEFAULT_REASONING_EFFORT=medium
+CODEX_LANE_IDLE_MINUTES=90
+CODEX_DEFAULT_MAX_COMMANDS=250
+```
+
+## Outils CLI inclus (`bin/`, liés dans `~/.local/bin/` par `install.sh`)
+
+- `neon-doctor [--quick|--live]` : vérifie `.env`, prérequis, `config.toml --strict-config`, sandbox Linux, auth OAuth, validation stricte des plugins Antigravity, MCP `codex-worker` et surfaces navigateur.
+- `neon-project-init [dir] [--name NAME] [--no-git]` : prépare un projet (Git + `MASTER_PLAN.md` avec budget `.env` + `COMPETITOR_AUDIT.md`).
+- `neon-github-harvester <owner/repo|url>... [--search "..."]` : extrait métadonnées, licences (avec alerte copyleft), structure, dépendances et README des concurrents GitHub avec cache local 6h.
+- `neon-loop-checkpoint [dir] [--tick] [--reset-loop] [--json]` : génère un résumé compact pour chaque point de contrôle (compteur de cycles `cycle / NEON_MAX_CONTROL_CYCLES`, budget temps `.env`, lanes chaudes, jobs récents, `git diff --stat`, avancement `MASTER_PLAN.md`).
+- `neon-codex [args...]` : exécute Codex CLI directement dans le `CODEX_HOME` portable isolé sans toucher au `~/.codex` global.

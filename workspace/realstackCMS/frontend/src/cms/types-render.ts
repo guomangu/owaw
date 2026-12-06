@@ -1,0 +1,34 @@
+import type { CmsSite } from './types-base.js'
+import type { CmsDocument, CmsDocumentPage } from './types-documents.js'
+import type { CmsCardTemplate, CmsPage, CmsView } from './types-content.js'
+
+/** Types de rendu public (RenderedPage, redirect, capabilities). */
+
+export interface RenderedPage {
+  site: CmsSite;
+  path: string;
+  page: CmsPage | null;
+  entity: CmsDocument | null;
+  routeParams: Record<string, string>;
+  views: CmsView[];
+  viewsData: Record<string, CmsDocumentPage>;
+  cardTemplates: CmsCardTemplate[];
+  seo: Record<string, unknown>;
+  etag: string;
+}
+
+export interface RenderRedirect {
+  redirect: { targetPath: string; httpCode: number };
+  etag: string;
+}
+
+export type CmsCapabilities = {
+  protocolVersion: string;
+  fieldTypes: string[];
+  filterOperators: string[];
+  widgets: string[];
+  displayModes: string[];
+  maxVisualCardDepth: number;
+  sites: { slug: string; name: string; status: string }[];
+  site?: unknown;
+};

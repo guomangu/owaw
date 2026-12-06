@@ -1,0 +1,67 @@
+import { ApiError } from '../../../../lib/errors.js'
+import type { EventBus } from '../../../events/event-bus.js'
+import type { FormDef, FormStore, Submission } from './forms-store.js'
+
+export const FORMS_NOTIFY_QUEUE = 'forms-notify'
+const RATE_WINDOW_MS = 60_000
+const RATE_MAX_PER_IP = 5
+
+export interface FormsServiceDeps {
+  store: FormStore
+  events?: EventBus
+  enqueue?: (queue: string, name: string, payload: unknown) => Promise<unknown>
+}
+
+/** Rate-limit mémoire par IP (fenêtre glissante 60 s). */
+export function createIpRateLimiter(max = RATE_MAX_PER_IP, windowMs = RATE_WINDOW_MS) {
+  const hits = new Map<string, number[]>()
+  return {
+    check(ip: string | null): boolean {
+      if (!ip) return true
+      const now = Date.now()
+      const recent = (hits.get(ip) ?? []).filter((t) => now - t < windowMs)
+      if (recent.length >= max) return false
+      recent.push(now)
+      hits.set(ip, recent)
+      return true
+    },
+  }
+}
+
+/** Validation des champs requis + types simples. */
+export function validateSubmission(form: FormDef, data: Record<string, unknown>): string[] {
+  const errors: string[] = []
+  for (const field of form.fields) {
+    const value = data[field.name]
+    if (field.required && (value === undefined || value === null || value === '')) errors.push(`Champ requis : ${field.name}`)
+    if (value !== undefined && value !== null && value !== '') {
+      if (field.type === 'email' && typeof value === 'string' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) errors.push(`Email invalide : ${field.name}`)
+      if (field.type === 'number' && typeof value !== 'number' && Number.isNaN(Number(value))) errors.push(`Nombre invalide : ${field.name}`)
+    }
+  }
+  return errors
+}
+
+export interface SubmitResult {
+  ok: boolean
+  status: 'received' | 'spam' | 'invalid'
+  submission?: Submission
+  errors?: string[]
+}
+
+/** Soumission publique : honeypot anti-spam, rate-limit IP, validation, événement + job notify. */
+export async function submitForm(deps: FormsServiceDeps, input: { siteId: string; formUid: string; data: Record<string, unknown>; ip?: string | null }, limiter = createIpRateLimiter()): Promise<SubmitResult> {
+  const form = await deps.store.findFormByUid(input.siteId, input.formUid)
+  if (!form || form.status !== 'published') throw new ApiError(404, 'FORM_NOT_FOUND', 'Formulaire introuvable.')
+  if (form.honeypot && input.data[form.honeypot]) {
+    const submission = await deps.store.createSubmission({ siteId: input.siteId, formId: form.id, data: {}, ip: input.ip, status: 'spam' })
+    return { ok: true, status: 'spam', submission }
+  }
+  if (!limiter.check(input.ip ?? null)) throw new ApiError(429, 'RATE_LIMITED', 'Trop de soumissions, réessayez plus tard.')
+  const errors = validateSubmission(form, input.data)
+  if (errors.length > 0) return { ok: false, status: 'invalid', errors }
+  const submission = await deps.store.createSubmission({ siteId: input.siteId, formId: form.id, data: input.data, ip: input.ip })
+  await deps.events?.emit({ type: 'form.submitted', siteId: input.siteId, documentId: form.id, entityUid: form.entityUid ?? undefined, payload: { formUid: form.uid, submissionId: submission.id } })
+  await deps.enqueue?.(FORMS_NOTIFY_QUEUE, 'notify', { siteId: input.siteId, formUid: form.uid, submissionId: submission.id }).catch(() => undefined)
+  return { ok: true, status: 'received', submission }
+}

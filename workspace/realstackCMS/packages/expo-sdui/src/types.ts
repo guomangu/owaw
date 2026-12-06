@@ -1,0 +1,11 @@
+/** Nœud SDUI sérialisé par le backend (`GET /api/v1/render/:site/resolve?target=expo`). */
+export interface SduiNode {
+  type: string
+  props: Record<string, unknown>
+  platforms?: string[]
+  children?: SduiNode[]
+}
+
+export interface SduiScreen extends SduiNode {
+  type: 'Screen'
+}

@@ -1,0 +1,98 @@
+import type { AppDeps } from './app.js'
+import type { CmsContext } from './cms/cms-context.js'
+import { createDocumentService } from './cms/documents/document-service.js'
+import { createTokenAuthorizer } from './cms/auth/rbac-middleware.js'
+import { createUserAuthorizer, createCompositeAuthorizer } from './cms/auth/user-authorizer.js'
+import { buildAuthDeps } from './bootstrap-auth.js'
+import { loadEnabledPlugins, subscribePluginEvents } from './cms/plugins/plugin-registry.js'
+import { dispatchEvent } from './cms/webhooks/webhook-service.js'
+import { enqueueCmsJob } from './lib/queue.js'
+import { createStorageDriver } from './cms/media/storage-driver.js'
+import { createDrizzleLockStore } from './cms/collaboration/lock-store.drizzle.js'
+import { createDrizzleRedirectStore } from './cms/seo/redirect-store.drizzle.js'
+import { createDrizzleDlqStore } from './cms/webhooks/dlq-store.drizzle.js'
+import { createDrizzleReleaseStore } from './cms/releases/release-store.drizzle.js'
+import { getDb } from './db/client.js'
+import { createEmbedder } from './cms/ai/embeddings.js'
+import { wireEmbeddingIndexer } from './bootstrap-events.js'
+import { createDrizzleEmbeddingStore } from './cms/ai/embedding-store.drizzle.js'
+export const SCHEDULED_QUEUE = 'cms-scheduled-publish'
+const redirects = createDrizzleRedirectStore()
+
+/** Construit les AppDeps complets depuis le contexte CMS (plugins, bus→webhooks, services câblés). */
+export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps; cmsFull: CmsContext }> {
+  wireEmbeddingIndexer(cms)
+  const plugins = await loadEnabledPlugins(process.env.ENABLED_PLUGINS, { cms })
+  subscribePluginEvents(cms.events, plugins)
+  cms.events.on('*', (event) =>
+    void dispatchEvent({ webhooks: cms.webhooks, enqueue: enqueueCmsJob }, event).catch((error) => console.error('[webhooks] dispatch:', error))
+  )
+  const documents = createDocumentService({
+    store: cms.docStore,
+    registry: cms.registry,
+    tagCache: cms.tagCache,
+    aliases: cms.aliases,
+    redirects,
+    releases: createDrizzleReleaseStore(),
+    events: cms.events,
+    enqueueScheduledPublish: async (docId, at) => void enqueueCmsJob(SCHEDULED_QUEUE, 'publish', { docId, action: 'publish' }, { jobId: `sched-${docId}-publish`, delay: Math.max(at.getTime() - Date.now(), 0) }),
+    enqueueScheduledTransition: async (docId, at, action) => void enqueueCmsJob(SCHEDULED_QUEUE, action, { docId, action }, { jobId: `sched-${docId}-${action}`, delay: Math.max(at.getTime() - Date.now(), 0) }),
+    siteResolver: (siteId) => cms.sites.findById(siteId),
+  })
+  const cmsFull: CmsContext = { ...cms, documents }
+  const tokenAuth = process.env.CMS_BOOTSTRAP_ADMIN_TOKEN ? createTokenAuthorizer({ tokens: cms.tokens, bootstrapToken: process.env.CMS_BOOTSTRAP_ADMIN_TOKEN }) : null
+  const userAuth = createUserAuthorizer({ users: cms.users, sites: cms.sites })
+  const authorizer = createCompositeAuthorizer([...(tokenAuth ? [tokenAuth] : []), userAuth])
+  const renderBase = { sites: cms.sites, pages: cms.pages, aliases: cms.aliases, redirects, views: cms.views, cards: cms.cards, registry: cms.registry, documents: (siteId: string, entityUid: string) => cms.documents.documents(siteId, entityUid), service: cms.documents }
+  const appDeps: AppDeps = {
+    cms: cmsFull,
+    plugins,
+    authorizer,
+    tokens: { tokens: cms.tokens },
+    media: {
+      sites: cms.sites,
+      media: cms.media,
+      storage: createStorageDriver(),
+      enqueueProcess: async (mediaId) => void enqueueCmsJob('cms-media-process', 'process', { mediaId }, { jobId: `media-${mediaId}` }),
+    },
+    domainResolver: { domains: cms.domains },
+    internalTls: { domains: cms.domains, secret: process.env.CMS_INTERNAL_SECRET || undefined },
+    adminDomains: { sites: cms.sites, domains: cms.domains, tagCache: cms.tagCache, cnameTarget: process.env.CMS_PUBLIC_CNAME_TARGET || undefined },
+    adminSites: { sites: cms.sites },
+    adminSchema: { sites: cms.sites, service: cms.schemaService, events: cms.events },
+    adminComponents: { sites: cms.sites, components: cms.components },
+    releases: { sites: cms.sites, releases: createDrizzleReleaseStore(), docStore: cms.docStore, tagCache: cms.tagCache, events: cms.events, enqueue: enqueueCmsJob, tx: (fn) => getDb().transaction(fn) },
+    search: (process.env.EMBEDDING_PROVIDER ?? 'mock') !== 'off' ? { sites: cms.sites, service: documents, embeddings: createDrizzleEmbeddingStore(), embedder: createEmbedder() } : undefined,
+    documents: { sites: cms.sites, service: documents },
+    adminWebhooks: { sites: cms.sites, webhooks: cms.webhooks, enqueue: enqueueCmsJob, dlq: createDrizzleDlqStore() },
+    auth: buildAuthDeps(cms),
+    collaboration: { sites: cms.sites, service: documents, docStore: cms.docStore, locks: createDrizzleLockStore(), events: cms.events, audit: cms.audit },
+    i18n: { sites: cms.sites, service: documents, docStore: cms.docStore, registry: cms.registry, events: cms.events },
+    seo: { sites: cms.sites, redirects },
+    realtime: { sites: cms.sites, events: cms.events, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined },
+    expo: { sites: cms.sites, expo: cms.expo, domains: cms.domains, events: cms.events, audit: cms.audit, baseUrl: process.env.API_BASE_URL || undefined, previewSecret: process.env.CMS_PREVIEW_TOKEN || undefined },
+    presentation: { sites: cms.sites, cards: cms.cards, views: cms.views, pages: cms.pages, registry: cms.registry },
+    render: { ...renderBase, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined },
+    ssr: { ...renderBase, previewToken: process.env.CMS_PREVIEW_TOKEN || undefined, tagCache: cms.tagCache, cacheTtlSec: Number(process.env.SSR_CACHE_TTL_SEC || 300), appScripts: (process.env.SSR_APP_SCRIPTS ?? '').split(',').map((s) => s.trim()).filter(Boolean) },
+    ai: {
+      sites: cms.sites,
+      registry: cms.registry,
+      cards: cms.cards,
+      views: cms.views,
+      pages: cms.pages,
+      docStore: cms.docStore,
+      entities: cms.entities,
+      fields: cms.fields,
+      snapshots: cms.snapshots,
+      audit: cms.audit,
+      tagCache: cms.tagCache,
+      domains: cms.domains,
+      expo: cms.expo,
+      events: cms.events,
+      embeddings: createDrizzleEmbeddingStore(),
+      embedder: createEmbedder(),
+      plugins,
+    },
+  }
+  return { appDeps, cmsFull }
+}

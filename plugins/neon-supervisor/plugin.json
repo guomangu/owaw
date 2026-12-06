@@ -1,0 +1,12 @@
+{
+  "name": "neon-supervisor",
+  "displayName": "Neon Supervisor & Copier-Mieux",
+  "version": "1.0.0",
+  "logo": "assets/logo.svg",
+  "description": "Autonomous engineering supervision playbook for Gemini Neon: GitHub competitive benchmarking (Copier et Faire Mieux), MASTER_PLAN synthesis, 30-minute Codex worker control loops, and browser visual QA.",
+  "suggestedPrompts": [
+    "Audite ce projet face à ses concurrents GitHub et génère MASTER_PLAN.md",
+    "Lance la boucle autonome de supervision 30 min avec workers Codex Luna parallèles",
+    "Exécute un point de contrôle (code + diff + navigateur) et lance le lot correctif suivant"
+  ]
+}

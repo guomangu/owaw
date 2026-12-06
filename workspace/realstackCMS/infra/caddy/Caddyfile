@@ -1,0 +1,28 @@
+# Caddy edge de développement (compose.yaml) : tout est proxyfié vers le backend
+# (le SPA Studio tourne séparément sur le port 8081 en dev).
+{
+	email {$ACME_EMAIL:admin@example.com}
+	on_demand_tls {
+		# Caddy demande au backend si le domaine est vérifié en base (dns_status = 'verified')
+		ask http://backend:{$API_PORT:3000}/internal/tls-ask
+	}
+}
+
+:80 {
+	redir https://{host}{uri} 308
+}
+
+:443 {
+	tls {
+		on_demand
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	encode zstd gzip
+	reverse_proxy backend:{$API_PORT:3000}
+}

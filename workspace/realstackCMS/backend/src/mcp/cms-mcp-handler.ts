@@ -1,0 +1,88 @@
+import type { SiteStore } from '../cms/admin/site-store.js'
+import type { SchemaRegistry } from '../cms/registry/schema-registry.js'
+import type { CardStore } from '../cms/cards/card-repo.js'
+import type { ViewStore } from '../cms/views/view-repo.js'
+import type { PageStore } from '../cms/pages/page-repo.js'
+import type { DocumentStore } from '../cms/documents/document-store.types.js'
+import type { SnapshotStore } from '../cms/ai/snapshot-store.js'
+import type { AuditStore } from '../cms/auth/audit-service.js'
+import type { TagCache } from '../cms/cache/tag-cache.js'
+import type { DomainStore } from '../cms/domains/domain-store.js'
+import type { ExpoStore } from '../cms/expo/expo-store.js'
+import type { EventBus } from '../cms/events/event-bus.js'
+import type { EntityStore, FieldStore } from '../cms/admin/entity-store.types.js'
+import { MCP_TOOL_NAMES, callMcpTool } from './cms-mcp-tools.js'
+import type { EmbeddingStore } from '../cms/ai/embedding-store.js'
+import type { Embedder } from '../cms/ai/embeddings.js'
+import type { CmsPlugin } from '../cms/plugins/plugin.types.js'
+import { collectPluginMcpTools } from '../cms/plugins/plugin-registry.js'
+import { ApiError } from '../lib/errors.js'
+
+export interface McpDeps {
+  sites: SiteStore
+  registry: SchemaRegistry
+  cards: CardStore
+  views: ViewStore
+  pages: PageStore
+  docStore: DocumentStore
+  entities: EntityStore
+  fields: FieldStore
+  snapshots: SnapshotStore
+  audit: AuditStore
+  tagCache?: TagCache
+  domains?: DomainStore
+  expo?: ExpoStore
+  events?: EventBus
+  embeddings?: EmbeddingStore
+  embedder?: Embedder
+  plugins?: CmsPlugin[]
+}
+
+interface JsonRpcRequest {
+  jsonrpc: '2.0'
+  id: string | number | null
+  method: string
+  params?: Record<string, unknown>
+}
+
+/** Dispatcher JSON-RPC 2.0 MCP (tools/list + tools/call), batch support\u00e9. */
+export async function handleMcpRequest(deps: McpDeps, body: Record<string, unknown> | Record<string, unknown>[]) {
+  const requests = Array.isArray(body) ? body : [body]
+  const responses = []
+  for (const raw of requests) {
+    const req = raw as unknown as JsonRpcRequest
+    try {
+      const pluginTools = deps.plugins?.length ? collectPluginMcpTools(deps.plugins, {}) : []
+      if (req.method === 'tools/list') {
+        responses.push({
+          jsonrpc: '2.0',
+          id: req.id ?? null,
+          result: {
+            tools: [
+              ...MCP_TOOL_NAMES.map((name) => ({ name, description: name, inputSchema: { type: 'object', properties: {} } })),
+              ...pluginTools.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })),
+            ],
+          },
+        })
+      } else if (req.method === 'tools/call') {
+        const name = String(req.params?.name)
+        const args = (req.params?.arguments ?? {}) as Record<string, unknown>
+        let result: unknown
+        try {
+          result = await callMcpTool(deps, name, args)
+        } catch (error) {
+          const pluginTool = pluginTools.find((t) => t.name === name)
+          if (!(error instanceof ApiError && error.code === 'UNKNOWN_TOOL') || !pluginTool) throw error
+          result = await pluginTool.handler(args, {})
+        }
+        responses.push({ jsonrpc: '2.0', id: req.id ?? null, result: { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] } })
+      } else {
+        responses.push({ jsonrpc: '2.0', id: req.id ?? null, error: { code: -32601, message: `M\u00e9thode inconnue: ${req.method}` } })
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      responses.push({ jsonrpc: '2.0', id: req.id ?? null, error: { code: -32000, message } })
+    }
+  }
+  return Array.isArray(body) ? responses : responses[0]
+}

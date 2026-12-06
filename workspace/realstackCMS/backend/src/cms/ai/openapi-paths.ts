@@ -1,0 +1,37 @@
+/** Chemins OpenAPI 3.1 exposés par l'API RealStackCMS (cœur + auth + médias + releases + IA). */
+export const OPENAPI_SYSTEM_PATHS: Record<string, unknown> = {
+  '/health': { get: { summary: 'Santé globale (DB + Redis)', responses: { '200': { description: 'OK' }, '503': { description: 'Dégradé' } } } },
+  '/health/ready': { get: { summary: 'Sonde de disponibilité', responses: { '200': { description: 'Prêt' } } } },
+  '/api/v1/auth/status': { get: { summary: 'État bootstrap premier administrateur et OIDC', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/auth/login': { post: { summary: 'Connexion email / mot de passe (cookies HttpOnly)', responses: { '200': { description: 'Connecté' }, '401': { description: 'Identifiants invalides' } } } },
+  '/api/v1/admin/sites': { get: { summary: 'Liste des sites', responses: { '200': { description: 'OK' } } }, post: { summary: 'Créer un site', responses: { '201': { description: 'Créé' } } } },
+  '/api/v1/admin/sites/{siteSlug}/entities': { get: { summary: 'Types de fiches du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/views': { get: { summary: 'Listes intelligentes du site', responses: { '200': { description: 'OK' } } }, post: { summary: 'Créer ou mettre à jour une liste', responses: { '201': { description: 'Créée' } } } },
+  '/api/v1/admin/sites/{siteSlug}/pages': { get: { summary: 'Pages du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/releases': { get: { summary: 'Releases atomiques', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/domains': { get: { summary: 'Domaines personnalisés & TLS', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/card-templates': { get: { summary: 'Modèles de cartes du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/components': { get: { summary: 'Composants du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/webhooks': { get: { summary: 'Webhooks du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/dlq': { get: { summary: 'Dead Letter Queue du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/redirects': { get: { summary: 'Redirections du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/webhooks/{id}/deliveries': { get: { summary: 'Livraisons d’un webhook', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/admin/sites/{siteSlug}/ai/export': { post: { summary: 'Export IA du site', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/mcp': { post: { summary: 'Point d’entrée MCP (Model Context Protocol)', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/expo/{appSlug}/config': { get: { summary: 'Configuration Expo', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/cms/{siteSlug}/media': { get: { summary: 'Liste des médias DAM', responses: { '200': { description: 'OK' } } }, post: { summary: 'Upload média multipart', responses: { '201': { description: 'Créé' } } } },
+  '/api/v1/cms/{siteSlug}/{entityUid}': { get: { summary: 'findMany Strapi-like', responses: { '200': { description: 'Page de documents' } } } },
+  '/api/v1/cms/{siteSlug}/{entityUid}/query': { post: { summary: 'findMany via corps JSON', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/cms/{siteSlug}/{entityUid}/semantic': { post: { summary: 'Recherche hybride sémantique pgvector + RRF', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/render/{siteSlug}/resolve': { get: { summary: 'Résout un chemin public (ETag/304)', responses: { '200': { description: 'Page hydratée' } } } },
+  '/api/v1/ai/capabilities': { get: { summary: 'Manifeste des capacités IA', responses: { '200': { description: 'OK' } } } },
+  '/api/v1/ai/blueprint': { post: { summary: 'Applique un blueprint (dryRun/apply)', responses: { '200': { description: 'OK' }, '400': { description: 'Blueprint invalide' } } } },
+  '/api/v1/plugins': { get: { summary: 'Manifeste des plugins actifs', responses: { '200': { description: 'OK' } } } },
+  /** Ajout d'une vérification de sécurité pour les routes IA */
+  '/api/v1/ai/blueprint/apply': { post: { 
+    summary: 'Applique un blueprint IA avec validation', 
+    security: [{ bearerAuth: [] }], 
+    responses: { '200': { description: 'Blueprint appliqué' }, '400': { description: 'Blueprint invalide' }, '401': { description: 'Non autorisé' } } 
+  }},
+  '/api/v1/metrics': { get: { summary: 'Métriques système', responses: { '200': { description: 'OK' } } } },
+};

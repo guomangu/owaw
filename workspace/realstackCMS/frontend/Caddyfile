@@ -1,0 +1,16 @@
+# Serveur statique du SPA Studio (conteneur frontend, derrière le Caddy edge).
+:80 {
+	root * /srv
+	encode zstd gzip
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	file_server
+	# Piège #32 : /login existe en login.html (export statique Expo) — sans
+	# {path}.html, Caddy servait index.html et le routeur client hydratait /login
+	# sur le HTML de / → React #418. Ordre : fichier exact, clean URL, dossier, fallback SPA.
+	try_files {path} {path}.html {path}/index.html /index.html
+}

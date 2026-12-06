@@ -1,0 +1,41 @@
+import { createDrizzleEntityStore } from './admin/entity-store.drizzle.js'
+import { createDrizzleFieldStore } from './admin/field-store.drizzle.js'
+import { createDrizzleSiteStore } from './admin/site-store.drizzle.js'
+import { createDrizzleDocumentStore } from './documents/document-repo-factory.js'
+import { createDrizzleCardStore } from './cards/card-repo.js'
+import { createDrizzleViewStore } from './views/view-repo.js'
+import { createDrizzlePageStore } from './pages/page-store.drizzle.js'
+import { createDrizzleAliasStore } from './pages/alias-store.drizzle.js'
+import { createDrizzleTokenStore } from './auth/token-store.js'
+import { createDrizzleSnapshotStore } from './ai/snapshot-store.js'
+import { createDrizzleAuditStore } from './auth/audit-service.js'
+import { createDrizzleMediaStore } from './media/media-repo.js'
+import { createDrizzleDomainStore } from './domains/domain-store.drizzle.js'
+import { createDrizzleWebhookStore } from './webhooks/webhook-store.drizzle.js'
+import { createDrizzleExpoStore } from './expo/expo-store.drizzle.js'
+import { createDrizzleUserStore } from './auth/user-store.drizzle.js'
+import { createDrizzleMemberStore } from './auth/member-store.drizzle.js'
+import { createDrizzleComponentStore } from './registry/component-store.drizzle.js'
+
+/** Stores Drizzle/Postgres par défaut du contexte CMS (une seule source de vérité). */
+export function createDefaultStores() {
+  return {
+    sites: createDrizzleSiteStore(),
+    entities: createDrizzleEntityStore(),
+    fields: createDrizzleFieldStore(),
+    docStore: createDrizzleDocumentStore(),
+    cards: createDrizzleCardStore(),
+    views: createDrizzleViewStore(),
+    pages: createDrizzlePageStore(),
+    aliases: createDrizzleAliasStore(),
+    tokens: createDrizzleTokenStore(),
+    snapshots: createDrizzleSnapshotStore(),
+    audit: createDrizzleAuditStore(),
+    media: createDrizzleMediaStore(),
+    domains: createDrizzleDomainStore(),
+    webhooks: createDrizzleWebhookStore(),
+    expo: createDrizzleExpoStore(),
+    users: { ...createDrizzleUserStore(), ...createDrizzleMemberStore() },
+    components: createDrizzleComponentStore(),
+  }
+}

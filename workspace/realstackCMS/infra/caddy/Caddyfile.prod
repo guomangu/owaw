@@ -1,0 +1,35 @@
+# Caddy edge de production (compose.prod.yaml) :
+# - TLS à la demande (ask vers le backend, dns_status = 'verified')
+# - /api/*, /internal/*, sondes et métriques → backend
+# - tout le reste → SPA statique (conteneur frontend)
+{
+	email {$ACME_EMAIL:admin@example.com}
+	on_demand_tls {
+		ask http://backend:{$API_PORT:3000}/internal/tls-ask
+	}
+}
+
+:80 {
+	redir https://{host}{uri} 308
+}
+
+:443 {
+	tls {
+		on_demand
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	encode zstd gzip
+	@api path /api/* /internal/* /health /health/* /metrics
+	reverse_proxy @api backend:{$API_PORT:3000}
+	# Sites publics SSR/ISR : HTML complet servi par le backend (hydratation via __RS_DATA__)
+	@ssr path /s/*
+	reverse_proxy @ssr backend:{$API_PORT:3000}
+	reverse_proxy frontend:80
+}
