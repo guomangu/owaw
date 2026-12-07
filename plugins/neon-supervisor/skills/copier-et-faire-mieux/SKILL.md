@@ -51,10 +51,10 @@ $$S = \frac{I \times A}{E}$$
 - Corriger les défauts d'ergonomie ou d'API observés chez le concurrent.
 - Zéro dépendance superflue : privilégier la bibliothèque standard ou les paquets déjà présents.
 
-### Phase 5 : Exécution Incrémentale & Validation
-1. Appliquer une amélioration atomique à la fois (ou par lot disjoint via `codex_batch_exec`).
-2. Écrire/mettre à jour les tests de non-régression correspondants.
-3. Synchroniser la documentation (`README.md`, docstrings, `MASTER_PLAN.md`).
+### Phase 5 : Exécution Groupée & Validation (Méga-Lots Multi-Primitives)
+1. **Méga-vagues multi-familles (exploitation complète du contexte) :** regrouper **des familles d'objectifs entières avec leurs fonctionnalités et recommandations associées** dans **de grands chantiers cohérents** sur `>= 3` workers parallèles (`codex_wave_pipeline` / `codex_batch_exec`, `timeout_sec: 3600`, `max_commands: 500`), afin d'exploiter tout le contexte disponible de chaque agent, de maximiser les fonctionnalités développées par token dépensé et d'éviter les micro-vagues répétitives.
+2. Écrire/mettre à jour la batterie complète de tests unitaires, d'intégration et E2E dans la même passe.
+3. Synchroniser la documentation (`README.md`, docstrings, `MASTER_PLAN.md`) puis, dès que le Concepteur juge la famille **prête pour la production**, relancer `neon-github-harvester` pour découvrir une **nouvelle famille d'objectifs**.
 
 ## Garde-Fous Stricts
 - **Licences Open Source :** vérifier systématiquement `MIT`, `Apache-2.0`, `BSD`, `GPL`, `AGPL` (signalées par `neon-github-harvester`). Ne jamais copier de code `GPL`/`AGPL` dans un dépôt permissif ; réimplémenter le concept de zéro.

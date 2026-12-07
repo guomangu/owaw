@@ -2,9 +2,9 @@
 
 Stack de développement autonome **100 % portable et relocalisable** couplant :
 - **Google Antigravity (Gemini Neon) + Codex CLI (`gpt-6-luna`) — Boucle Éternelle Tri-Agent Économique en Tokens (MAX 3 strict)** bornée par `.env` (`NEON_DEV_HOURS` sur plusieurs heures ou jours, attente groupée via `neon-wait-jobs`, zéro timer aveugle) :
-  1. **Concepteur-Analyste (Long Terme)** — Gemini Neon (Stratège) + `research` (lecture seule) : benchmark GitHub (*Copier et Faire Mieux*), architecture, contrats inter-couches, `COMPETITOR_AUDIT.md`, `MASTER_PLAN.md`, ordres massifs vers **minimum 3 workers parallèles**.
-  2. **Développeur-Worker (Court Terme)** — `codex-worker` (`gpt-6-luna`) : **minimum 3 workers parallèles** sur *lanes* disjointes (`allowed_paths` stricts, `strict_guard: true`) exécutant de **gros objectifs complets** pour amortir le chargement du contexte en cache chaud.
-  3. **Testeur-Contrôleur (Moyen Terme — Contrôle Groupé, Auto-Correction & Véto)** — Exécuté par **Codex CLI `gpt-6-luna`** (`lane: "testeur-controleur"`, avec droits d'écriture code/tests pour **corriger directement sur place les défauts mineurs et re-tester dans le même thread chaud** sans aller-retour vers les workers, pour l'économie de tokens) + contrôles hôte/navigateur par **arbre d'accessibilité & balises DOM uniquement** (mode image / captures d'écran proscrit par économie de tokens) via `browser` / **BrowserOS neo** / `neon-prod-verify` ; escalade uniquement les défauts majeurs/architecturaux au Concepteur-Analyste.
+  1. **Concepteur-Analyste (Long Terme)** — Gemini Neon (Stratège) + `research` (lecture seule) : benchmark GitHub (*Copier et Faire Mieux*), jugement qualitatif de maturité *prêt pour la production* puis ouverture autonome de **nouvelles familles d'objectifs** (zéro seuil chiffré rigide), architecture, contrats inter-couches, `COMPETITOR_AUDIT.md`, `MASTER_PLAN.md`, méga-ordres regroupant un maximum de primitives vers **minimum 3 workers parallèles** (viser **2–3 lancements** par famille au lieu de 10 micro-vagues).
+  2. **Développeur-Worker (Court Terme)** — `codex-worker` (`gpt-6-luna`) : **minimum 3 workers parallèles** sur *lanes* disjointes (`allowed_paths` par dossiers, `timeout_sec: 3600`, `max_commands: 500`, `strict_guard: true`) exécutant des **tâches immenses regroupant des familles d'objectifs entières avec leurs fonctionnalités et recommandations associées** en continu sans rechargement fréquent de contexte.
+  3. **Testeur-Contrôleur (Moyen Terme — Boucle Fermée `codex_wave_pipeline`, Auto-Correction & Retour Workers)** — Exécuté par **Codex CLI `gpt-6-luna`** (`lane: "testeur-controleur"`, `tester-output-schema.json`) : audite toute la vague, **corrige directement les petits bugs sur place**, **renvoie automatiquement aux Workers ce qui manque (`INCOMPLETE`) en cache chaud à 0 token d'orchestrateur**, et ne réveille le Concepteur-Analyste qu'à validation (`COMPLETE`) ou défaut architectural (`VETO`). Complété côté hôte par contrôles DOM/accessibilité uniquement (`browser` / **BrowserOS neo** / `neon-prod-verify`, mode image/captures proscrit).
 - **OpenAI Codex CLI (`gpt-6-luna`)** : exécution autonome isolée dans `runtime/` + `codex-home/` via session OAuth ChatGPT (aucune clé API facturée à l'usage).
 - **Plugins Antigravity** :
   - `plugins/codex-executor` (`codex-worker` MCP stdio, garde-fous temps réel, cache lanes 90 min, 250–500 commandes max, kill récursif Linux, piloté par `.env`).
@@ -36,12 +36,12 @@ Toutes les variables clés sont centralisées dans [`.env`](./.env) (modèle [`.
 
 ```dotenv
 NEON_DEV_HOURS=12                 # Budget temps total en autonomie complète (ex. 5, 12, 24, 72)
-NEON_WORKER_TIMEOUT_SEC=1800      # Timeout max d'un worker Codex / plafond d'attente neon-wait-jobs (30 min)
+NEON_WORKER_TIMEOUT_SEC=3600      # Timeout max d'un worker Codex / plafond d'attente neon-wait-jobs (60 min)
 
 CODEX_DEFAULT_MODEL=gpt-6-luna
 CODEX_DEFAULT_REASONING_EFFORT=medium
-CODEX_LANE_IDLE_MINUTES=90
-CODEX_DEFAULT_MAX_COMMANDS=250
+CODEX_LANE_IDLE_MINUTES=150
+CODEX_DEFAULT_MAX_COMMANDS=500
 ```
 
 ## Outils CLI inclus (`bin/`, liés dans `~/.local/bin/` par `install.sh`)
