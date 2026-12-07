@@ -139,6 +139,13 @@ approval_policy = "$CODEX_APPROVAL_POLICY"
 sandbox_mode = "$CODEX_SANDBOX_MODE"
 suppress_unstable_features_warning = true
 EOF
+  if [ -n "${NEON_BROWSEROS_MCP_URL:-}" ]; then
+    cat << EOF >> "$tmp_cfg"
+
+[mcp_servers.browseros-neo]
+url = "$NEON_BROWSEROS_MCP_URL"
+EOF
+  fi
   if [ ! -f "$CONFIG_TOML" ] || ! cmp -s "$tmp_cfg" "$CONFIG_TOML"; then
     mv "$tmp_cfg" "$CONFIG_TOML"
     log "Configuration Codex mise à jour : $CONFIG_TOML ($CODEX_DEFAULT_MODEL / $CODEX_DEFAULT_REASONING_EFFORT)"

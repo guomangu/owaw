@@ -1,5 +1,4 @@
-import type { SiteStore } from '../cms/admin/site-store.js'
-import type { SchemaRegistry } from '../cms/registry/schema-registry.js'
+import type { SiteStore } from '../cms/admin/site-store.js'; import type { SchemaRegistry } from '../cms/registry/schema-registry.js'
 import type { CardStore } from '../cms/cards/card-repo.js'
 import type { ViewStore } from '../cms/views/view-repo.js'
 import type { PageStore } from '../cms/pages/page-repo.js'
@@ -20,9 +19,11 @@ import type { TaxonomyStore } from '../cms/canvas/taxonomy-store.js'
 import type { SchemaService } from '../cms/admin/schema-service.js'
 import type { createDocumentService } from '../cms/documents/document-service.js'
 import type { RedirectStore } from '../cms/seo/redirect-store.js'; import type { FormStore } from '../cms/plugins/builtin/forms/forms-store.js'; import type { EmailTemplateStore } from '../cms/emails/email-store.js'; import type { EsignStore } from '../cms/esign/esign-store.js'; import type { RedirectStore as CmsRedirectStore } from '../cms/redirects/redirect-store.js'; import type { LicenseStore } from '../cms/licenses/license-store.js'; import type { PodcastStore } from '../cms/podcasts/podcast-store.js'
+import type { StatusStore } from '../cms/status-page/status-store.js'; import type { ExperimentStore } from '../cms/experiments/experiment-store.js'; import type { SocialStore } from '../cms/social/social-store.js'; import type { PortalStore } from '../cms/portal/portal-store.js'; import type { InvoiceStore } from '../cms/invoices/invoice-store.js'
+import type { GeoLocatorStore } from '../cms/geo-locator/geo-locator-store.js'; import type { ConsentStore } from '../cms/consent/consent-store.js'; import type { FeedbackStore } from '../cms/feedback/feedback-store.js'; import type { SmartTableStore } from '../cms/smart-tables/smart-table-store.js'; import type { BrandKitStore } from '../cms/brand-kit/brand-kit-store.js'
+import type { WebhookPortalStore } from '../cms/webhook-portal/webhook-portal-store.js'; import type { OnboardingStore } from '../cms/onboarding/onboarding-store.js'; import type { TaskRunnerStore } from '../cms/task-runner/task-runner-store.js'; import type { LoyaltyStore } from '../cms/loyalty/loyalty-store.js'; import type { ImporterStore } from '../cms/importers/importer-store.js'
 import { collectPluginMcpTools } from '../cms/plugins/plugin-registry.js'
 import { ApiError } from '../lib/errors.js'
-
 export interface McpDeps {
   sites: SiteStore
   registry: SchemaRegistry
@@ -48,15 +49,16 @@ export interface McpDeps {
   redirects?: RedirectStore
   forms?: FormStore
   emailStudio?: EmailTemplateStore; esign?: EsignStore; redirectStore?: CmsRedirectStore; licenses?: LicenseStore; podcasts?: PodcastStore
+  status?: StatusStore; experiments?: ExperimentStore; social?: SocialStore; portal?: PortalStore; invoices?: InvoiceStore
+  geoLocator?: GeoLocatorStore; consent?: ConsentStore; feedback?: FeedbackStore; smartTables?: SmartTableStore; brandKit?: BrandKitStore
+  webhookPortal?: WebhookPortalStore; onboarding?: OnboardingStore; taskRunner?: TaskRunnerStore; loyalty?: LoyaltyStore; importers?: ImporterStore
 }
-
 interface JsonRpcRequest {
   jsonrpc: '2.0'
   id: string | number | null
   method: string
   params?: Record<string, unknown>
 }
-
 /** Dispatcher JSON-RPC 2.0 MCP (tools/list + tools/call), batch support\u00e9. */
 export async function handleMcpRequest(deps: McpDeps, body: Record<string, unknown> | Record<string, unknown>[]) {
   const requests = Array.isArray(body) ? body : [body]

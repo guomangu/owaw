@@ -29,6 +29,21 @@ import { PgRedirectStore } from './redirects/redirect-pg-store.js'; import { InM
 import { PgLicenseStore } from './licenses/license-pg-store.js'; import { InMemoryLicenseStore } from './licenses/license-store.js'
 import { PgPodcastStore } from './podcasts/podcast-pg-store.js'; import { InMemoryPodcastStore } from './podcasts/podcast-store.js'
 import { getDb } from '../db/client.js'
+import { InMemoryStatusStore } from './status-page/status-store.js'; import { PgStatusStore } from './status-page/status-pg-store.js'
+import { InMemoryExperimentStore } from './experiments/experiment-store.js'; import { PgExperimentStore } from './experiments/experiment-pg-store.js'
+import { InMemorySocialStore } from './social/social-store.js'; import { PgSocialStore } from './social/social-pg-store.js'
+import { InMemoryPortalStore } from './portal/portal-store.js'; import { PgPortalStore } from './portal/portal-pg-store.js'
+import { InMemoryInvoiceStore } from './invoices/invoice-store.js'; import { PgInvoiceStore } from './invoices/invoice-pg-store.js'
+import { GeoLocatorStore } from './geo-locator/geo-locator-store.js'; import { GeoLocatorPgStore } from './geo-locator/geo-locator-pg-store.js'
+import { ConsentStore } from './consent/consent-store.js'; import { ConsentPgStore } from './consent/consent-pg-store.js'
+import { FeedbackStore } from './feedback/feedback-store.js'; import { FeedbackPgStore } from './feedback/feedback-pg-store.js'
+import { SmartTableStore } from './smart-tables/smart-table-store.js'; import { SmartTablePgStore } from './smart-tables/smart-table-pg-store.js'
+import { BrandKitStore } from './brand-kit/brand-kit-store.js'; import { BrandKitPgStore } from './brand-kit/brand-kit-pg-store.js'
+import { WebhookPortalStore } from './webhook-portal/webhook-portal-store.js'; import { WebhookPortalPgStore } from './webhook-portal/webhook-portal-pg-store.js'
+import { OnboardingStore } from './onboarding/onboarding-store.js'; import { OnboardingPgStore } from './onboarding/onboarding-pg-store.js'
+import { TaskRunnerStore } from './task-runner/task-runner-store.js'; import { TaskRunnerPgStore } from './task-runner/task-runner-pg-store.js'
+import { LoyaltyStore } from './loyalty/loyalty-store.js'; import { LoyaltyPgStore } from './loyalty/loyalty-pg-store.js'
+import { ImporterStore } from './importers/importer-store.js'; import { ImporterPgStore } from './importers/importer-pg-store.js'
 
 /** Stores Drizzle/Postgres par défaut du contexte CMS (une seule source de vérité). */
 export function createDefaultStores() {
@@ -63,5 +78,20 @@ export function createDefaultStores() {
     redirects: hasDb ? new PgRedirectStore(getDb()) : new InMemoryRedirectStore(),
     licenses: hasDb ? new PgLicenseStore(getDb()) : new InMemoryLicenseStore(),
     podcasts: hasDb ? new PgPodcastStore(getDb()) : new InMemoryPodcastStore(),
+    status: hasDb ? new PgStatusStore(getDb()) : new InMemoryStatusStore(),
+    experiments: hasDb ? new PgExperimentStore(getDb()) : new InMemoryExperimentStore(),
+    social: hasDb ? new PgSocialStore(getDb()) : new InMemorySocialStore(),
+    portal: hasDb ? new PgPortalStore(getDb()) : new InMemoryPortalStore(),
+    invoices: hasDb ? new PgInvoiceStore(getDb()) : new InMemoryInvoiceStore(),
+    geoLocator: hasDb ? new GeoLocatorPgStore(getDb()) : new GeoLocatorStore(),
+    consent: hasDb ? new ConsentPgStore(getDb()) : new ConsentStore(),
+    feedback: hasDb ? new FeedbackPgStore(getDb()) : new FeedbackStore(),
+    smartTables: hasDb ? new SmartTablePgStore(getDb()) : new SmartTableStore(),
+    brandKit: hasDb ? new BrandKitPgStore(getDb()) : new BrandKitStore(),
+    webhookPortal: hasDb ? new WebhookPortalPgStore(getDb()) : new WebhookPortalStore(),
+    onboarding: hasDb ? new OnboardingPgStore(getDb()) : new OnboardingStore(),
+    taskRunner: hasDb ? new TaskRunnerPgStore(getDb()) : new TaskRunnerStore(),
+    loyalty: hasDb ? new LoyaltyPgStore(getDb()) : new LoyaltyStore(),
+    importers: hasDb ? new ImporterPgStore(getDb()) : new ImporterStore(),
   }
 }

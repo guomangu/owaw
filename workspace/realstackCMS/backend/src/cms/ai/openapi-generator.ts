@@ -1,6 +1,9 @@
 import { FIELD_TYPES } from '../registry/registry.types.js'
 import type { EntityTypeDef } from '../registry/registry.types.js'
 import { OPENAPI_SYSTEM_PATHS } from './openapi-paths.js'
+import { OPENAPI_FEATURE_PATHS } from './openapi-feature-paths.js'
+import { OPENAPI_FEATURE_PATHS_V2 } from './openapi-feature-paths-v2.js'
+import { OPENAPI_FEATURE_PATHS_V3 } from './openapi-feature-paths-v3.js'
 
 const JSON_TYPE: Record<string, Record<string, unknown>> = {
   string: { type: 'string' },
@@ -42,7 +45,7 @@ export function generateOpenApi(siteSlug: string | undefined, entityTypes: Entit
   return {
     openapi: '3.1.0',
     info: { title: siteSlug ? `RealStack CMS — ${siteSlug}` : 'RealStack CMS', version: '1.0.0' },
-    paths: OPENAPI_SYSTEM_PATHS,
+    paths: { ...OPENAPI_SYSTEM_PATHS, ...OPENAPI_FEATURE_PATHS, ...OPENAPI_FEATURE_PATHS_V2, ...OPENAPI_FEATURE_PATHS_V3 },
     components: { schemas },
   }
 }

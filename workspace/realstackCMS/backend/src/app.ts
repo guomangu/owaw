@@ -73,6 +73,9 @@ export interface AppDeps {
   recipes?: { cms: CmsContext; sites: AdminSitesDeps['sites']; taxonomies: TaxonomyStore; forms?: FormStore; authorizer?: Authorizer }
   forms?: { store: FormStore; documents: NonNullable<import('./cms/plugins/builtin/forms/forms-service.js').FormsServiceDeps['documents']>; enqueue?: NonNullable<import('./cms/plugins/builtin/forms/forms-service.js').FormsServiceDeps['enqueue']>; endUserSecret?: string; endUsers?: EndUserStore }
   auditLinks?: AuditLinksDeps; analytics?: AnalyticsStore; commerce?: CommerceStore; crm?: CrmStore; crmEmail?: CrmMail; bookings?: BookingStore; connectors?: ConnectorStore; automations?: AutomationStore; subscriptions?: SubscriptionStore; courses?: CourseStore; tickets?: TicketStore; events?: EventStore; flags?: FlagStore; affiliates?: AffiliateStore; roadmap?: RoadmapStore; jobs?: JobStore; galleries?: GalleryStore; apiKeys?: ApiKeyStore; quotes?: QuoteStore; knowledge?: KnowledgeStore; directory?: DirectoryStore; shortlinks?: ShortlinkStore; alerts?: AlertStore; seoAudit?: SeoAuditStore; gamification?: GamificationStore; qa?: QaStore; fundraisers?: FundraiserStore; chat?: ChatStore; scheduler?: SchedulerStore; surveys?: SurveyStore; vault?: VaultStore; classifieds?: ClassifiedStore; certificates?: CertificateStore; emailStudio?: EmailTemplateStore; esign?: EsignStore; redirectStore?: RedirectStore; licenses?: LicenseStore; podcasts?: PodcastStore
+  status?: CmsContext['status']; experiments?: CmsContext['experiments']; social?: CmsContext['social']; portal?: CmsContext['portal']; invoices?: CmsContext['invoices']
+  geoLocator?: CmsContext['geoLocator']; consent?: CmsContext['consent']; feedback?: CmsContext['feedback']; smartTables?: CmsContext['smartTables']; brandKit?: CmsContext['brandKit']
+  webhookPortal?: CmsContext['webhookPortal']; onboarding?: CmsContext['onboarding']; taskRunner?: CmsContext['taskRunner']; loyalty?: CmsContext['loyalty']; importers?: CmsContext['importers']
 }
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */
 export function createApp(deps: AppDeps = {}): Hono {
@@ -86,13 +89,7 @@ export function createApp(deps: AppDeps = {}): Hono {
     allowHeaders: ['Content-Type', 'Authorization', 'X-Site-Slug', 'Idempotency-Key'],
     credentials: true,
   }))
-  app.get('/', (c) => c.json({
-    name: 'universal-stack-api',
-    status: 'running',
-    health: '/health',
-    studio: '/studio',
-    ...(deps.plugins?.length ? { plugins: deps.plugins.map((p) => p.name) } : {}),
-  }))
+  app.get('/', (c) => c.json({ name: 'universal-stack-api', status: 'running', health: '/health', studio: '/studio', ...(deps.plugins?.length ? { plugins: deps.plugins.map((p) => p.name) } : {}) }))
   app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
   registerCmsAppRoutes(app, deps)
   registerErrorHandlers(app)
