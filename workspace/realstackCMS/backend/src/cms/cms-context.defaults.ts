@@ -23,9 +23,16 @@ import { createDrizzleWorkflowStore } from './collaboration/workflow-store.drizz
 import { createDrizzleRoleStore } from './auth/role-store.drizzle.js'
 import { createDrizzleEndUserStore } from './auth/end-user-store.drizzle.js'
 import { createDrizzleCanvasStore } from './canvas/canvas-store.drizzle.js'
+import { PgEmailTemplateStore } from './emails/email-pg-store.js'; import { InMemoryEmailTemplateStore } from './emails/email-store.js'
+import { PgEsignStore } from './esign/esign-pg-store.js'; import { InMemoryEsignStore } from './esign/esign-store.js'
+import { PgRedirectStore } from './redirects/redirect-pg-store.js'; import { InMemoryRedirectStore } from './redirects/redirect-store.js'
+import { PgLicenseStore } from './licenses/license-pg-store.js'; import { InMemoryLicenseStore } from './licenses/license-store.js'
+import { PgPodcastStore } from './podcasts/podcast-pg-store.js'; import { InMemoryPodcastStore } from './podcasts/podcast-store.js'
+import { getDb } from '../db/client.js'
 
 /** Stores Drizzle/Postgres par défaut du contexte CMS (une seule source de vérité). */
 export function createDefaultStores() {
+  const hasDb = Boolean(process.env.DATABASE_URL)
   return {
     sites: createDrizzleSiteStore(),
     entities: createDrizzleEntityStore(),
@@ -51,5 +58,10 @@ export function createDefaultStores() {
     roles: createDrizzleRoleStore(),
     endUsers: createDrizzleEndUserStore(),
     canvas: createDrizzleCanvasStore(),
+    emailTemplates: hasDb ? new PgEmailTemplateStore(getDb()) : new InMemoryEmailTemplateStore(),
+    esign: hasDb ? new PgEsignStore(getDb()) : new InMemoryEsignStore(),
+    redirects: hasDb ? new PgRedirectStore(getDb()) : new InMemoryRedirectStore(),
+    licenses: hasDb ? new PgLicenseStore(getDb()) : new InMemoryLicenseStore(),
+    podcasts: hasDb ? new PgPodcastStore(getDb()) : new InMemoryPodcastStore(),
   }
 }

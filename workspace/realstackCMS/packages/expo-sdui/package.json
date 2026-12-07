@@ -6,7 +6,7 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
-    "test": "node ../../backend/node_modules/tsx/dist/cli.mjs --test tests/*.test.ts"
+    "test": "node --import ./tests/resolve-typescript.mjs --test tests/*.test.ts"
   },
   "peerDependencies": {
     "react": "*",
