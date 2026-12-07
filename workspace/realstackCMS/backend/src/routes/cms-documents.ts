@@ -9,11 +9,15 @@ import type { DocumentQuery } from '../cms/documents/document.types.js'
 import { PublishBodySchema, QueryBodySchema, WriteBodySchema, parseJsonParam, queryFromSearch } from '../cms/documents/query-codec.js'
 import type { SchemaRegistry } from '../cms/registry/schema-registry.js'
 import { redactPublicDocument, redactPublicPage } from '../cms/documents/document-public-redaction.js'
+import { createCmsDocumentsReactRouter } from './cms-documents-react.js'; import { attachExtractedHashtags } from '../cms/events/tag-extractor.js'
+import { indexMentionNotifications, type NotificationStore } from '../cms/events/notification-store.js'
 export interface CmsDocumentsDeps {
   sites: SiteStore
   service: ReturnType<typeof createDocumentService>
   authorizer?: Authorizer
   registry?: SchemaRegistry
+  tagCache?: import('../cms/cache/tag-cache.js').TagCache
+  events?: import('../cms/events/event-bus.js').EventBus; notifications?: NotificationStore
 }
 /** API contenu Strapi-like : /api/v1/cms/:siteSlug/:entityUid*. */
 export function createCmsDocumentsRouter(deps: CmsDocumentsDeps): Hono {
@@ -56,14 +60,14 @@ export function createCmsDocumentsRouter(deps: CmsDocumentsDeps): Hono {
   router.post(base, async (c) => {
     const actor = await auth.authorize(c, 'content:write')
     const sid = await siteId(c)
-    const body = WriteBodySchema.parse(await c.req.json().catch(() => ({})))
+    const body = WriteBodySchema.parse(await c.req.json().catch(() => ({}))); body.data = attachExtractedHashtags(body.data)
     assertFieldsWritable(Object.keys((body as { data?: Record<string, unknown> }).data ?? {}), actor.fieldRules)
-    return c.json(await deps.service.documents(sid, c.req.param('entityUid')).create(body, actor), 201)
+    const created = await deps.service.documents(sid, c.req.param('entityUid')).create(body, actor); await indexMentionNotifications(deps.notifications, deps.events, { siteId: sid, entityUid: c.req.param('entityUid'), documentId: created.id, content: body.data }); return c.json(created, 201)
   })
   router.patch(`${base}/:id`, async (c) => {
     const actor = await auth.authorize(c, 'content:write')
     const sid = await siteId(c)
-    const body = WriteBodySchema.parse(await c.req.json().catch(() => ({})))
+    const body = WriteBodySchema.parse(await c.req.json().catch(() => ({}))); body.data = attachExtractedHashtags(body.data)
     assertFieldsWritable(Object.keys((body as { data?: Record<string, unknown> }).data ?? {}), actor.fieldRules)
     return c.json(await deps.service.documents(sid, c.req.param('entityUid')).update(c.req.param('id'), body, actor))
   })
@@ -91,5 +95,6 @@ export function createCmsDocumentsRouter(deps: CmsDocumentsDeps): Hono {
     if (!Number.isInteger(version) || version < 1) throw new ApiError(400, 'INVALID_VERSION', 'Version invalide.')
     return c.json(await deps.service.documents(sid, c.req.param('entityUid')).rollbackRevision(c.req.param('id'), version, actor))
   })
+  router.route('/', createCmsDocumentsReactRouter(deps))
   return router
 }

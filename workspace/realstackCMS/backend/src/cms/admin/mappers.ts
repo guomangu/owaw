@@ -13,6 +13,7 @@ export function siteRowToDef(row: Row): SiteDef {
     locales: Array.isArray(row.locales) ? (row.locales as string[]) : ['fr'],
     localeFallback: (row.localeFallback ?? {}) as Record<string, string>,
     themeTokens: (row.themeTokens ?? {}) as Record<string, unknown>,
+    siteVariables: (row.siteVariables ?? {}) as Record<string, unknown>,
     navigation: Array.isArray(row.navigation) ? row.navigation : [],
     seoDefaults: (row.seoDefaults ?? {}) as Record<string, unknown>,
     status: String(row.status ?? 'draft') as SiteDef['status'],

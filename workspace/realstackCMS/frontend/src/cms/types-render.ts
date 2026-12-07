@@ -1,5 +1,5 @@
 import type { CanvasNode, GlobalRegion, GlobalRegionsMap } from './types-canvas'
-import type { CmsSite } from './types-base.js'
+import type { CmsSite, SiteThemeConfig } from './types-base.js'
 import type { CmsDocument, CmsDocumentPage } from './types-documents.js'
 import type { CmsCardTemplate, CmsPage, CmsView } from './types-content.js'
 
@@ -7,6 +7,8 @@ import type { CmsCardTemplate, CmsPage, CmsView } from './types-content.js'
 
 export interface RenderedPage {
   site: CmsSite;
+  siteTheme?: SiteThemeConfig;
+  siteVariables?: Record<string, unknown>;
   path: string;
   page: CmsPage | null;
   entity: CmsDocument | null;

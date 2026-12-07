@@ -7,6 +7,7 @@ export interface SiteInput {
   locales?: string[]
   localeFallback?: Record<string, string>
   themeTokens?: Record<string, unknown>
+  siteVariables?: Record<string, unknown>
   navigation?: unknown[]
   seoDefaults?: Record<string, unknown>
   status?: 'draft' | 'published' | 'archived'

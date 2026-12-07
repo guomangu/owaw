@@ -17,6 +17,7 @@ export function buildPlusGroups(slug: string): MenuGroup[] {
       title: 'Mettre en ligne',
       intent: 'Rendre votre site accessible aux visiteurs.',
       items: [
+        { label: 'Thème & Variables', hint: 'Personnalisez les couleurs, médias et variables du site.', route: `/studio/${slug}/theme` },
         { label: 'Domaines', hint: 'L’adresse web de votre site (ex. monsite.fr).', route: `/studio/${slug}/domains` },
         { label: 'Automatisations', hint: 'Quand un événement arrive → faire une action automatiquement.', route: `/studio/${slug}/webhooks` },
       ],

@@ -43,8 +43,8 @@ export function createDrizzleFormStore(): FormStore {
       return hydrateForm(row)
     },
     findFormByUid: async (siteId, uid) => {
-      const [row] = await db().select().from(cmsForms).where(eq(cmsForms.uid, uid)).limit(1)
-      return row && row.siteId === siteId ? hydrateForm(row) : null
+      const [row] = await db().select().from(cmsForms).where(and(eq(cmsForms.siteId, siteId), eq(cmsForms.uid, uid))).limit(1)
+      return row ? hydrateForm(row) : null
     },
     listForms: async (siteId) => (await db().select().from(cmsForms).where(eq(cmsForms.siteId, siteId))).map(hydrateForm),
     deleteForm: async (siteId, uid) => (await db().delete(cmsForms).where(and(eq(cmsForms.siteId, siteId), eq(cmsForms.uid, uid))).returning({ id: cmsForms.id })).length === 1,
@@ -60,6 +60,11 @@ export function createDrizzleFormStore(): FormStore {
     listSubmissions: async (siteId, formId, limit = 100) => {
       const rows = await db().select().from(cmsFormSubmissions).orderBy(desc(cmsFormSubmissions.createdAt)).limit(limit)
       return rows.filter((r) => r.siteId === siteId && (!formId || r.formId === formId)).map(hydrateSubmission)
+    },
+    listSubmissionsByOwner: async (siteId, ownerUserId, limit = 100) => {
+      const rows = await db().select().from(cmsFormSubmissions).where(and(eq(cmsFormSubmissions.siteId, siteId), eq(cmsFormSubmissions.ownerUserId, ownerUserId))).orderBy(desc(cmsFormSubmissions.createdAt)).limit(limit)
+      const forms = await db().select().from(cmsForms).where(eq(cmsForms.siteId, siteId))
+      return rows.map((row) => ({ ...hydrateSubmission(row), formUid: forms.find((form) => form.id === row.formId)?.uid }))
     },
     deleteSubmission: async (id) => (await db().delete(cmsFormSubmissions).where(eq(cmsFormSubmissions.id, id)).returning({ id: cmsFormSubmissions.id })).length === 1,
   }

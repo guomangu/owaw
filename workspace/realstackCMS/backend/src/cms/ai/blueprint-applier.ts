@@ -63,6 +63,7 @@ export async function applyBlueprint(deps: ApplierDeps, req: BlueprintRequest, a
     snapshotId = snap.id
   }
   const site = existingSite ?? (await deps.sites.create(bp.site))
+  if (existingSite) await deps.sites.update(site.id, { themeTokens: bp.site.themeTokens, siteVariables: bp.site.siteVariables ?? {} })
   siteId = site.id
   await applyBlueprintDomains(deps, site.id, bp)
   const summary: StepSummary = { created: 0, updated: 0 }
@@ -96,5 +97,4 @@ export async function applyBlueprint(deps: ApplierDeps, req: BlueprintRequest, a
   else if (req.idempotencyKey) {
     const snap = await deps.snapshots.create({ siteId, label: `blueprint ${site.slug}`, source: 'ai_blueprint', actorId: actor.id, idempotencyKey: req.idempotencyKey, payload: { blueprint: bp, result } })
     result.snapshotId = snap.id
-  }
-  return result }
+  } return result }

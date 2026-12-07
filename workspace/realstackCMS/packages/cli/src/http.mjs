@@ -12,7 +12,7 @@ export async function resolveConfig({ cwd = process.cwd(), env = process.env } =
 
 /** Client HTTP minimal injectable (fetchImpl) pour les tests. */
 export function createApiClient({ baseUrl, token, fetchImpl = globalThis.fetch }) {
-  async function call(method, path, body) {
+  async function call(method, path, body, responseType = 'json') {
     const res = await fetchImpl(`${baseUrl}${path}`, {
       method,
       headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
@@ -31,7 +31,7 @@ export function createApiClient({ baseUrl, token, fetchImpl = globalThis.fetch }
       err.data = data
       throw err
     }
-    return data
+    return responseType === 'text' ? text : data
   }
-  return { get: (path) => call('GET', path), post: (path, body) => call('POST', path, body ?? {}) }
+  return { get: (path) => call('GET', path), getText: (path) => call('GET', path, undefined, 'text'), post: (path, body) => call('POST', path, body ?? {}), patch: (path, body) => call('PATCH', path, body ?? {}) }
 }

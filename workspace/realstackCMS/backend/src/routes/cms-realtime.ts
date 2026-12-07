@@ -4,6 +4,7 @@ import { allowAllAuthorizer, type Authorizer } from '../cms/auth/authorizer.js'
 import type { SiteStore } from '../cms/admin/site-store.js'
 import type { EventBus } from '../cms/events/event-bus.js'
 import { ApiError } from '../lib/errors.js'
+import { createRealtimeFeedsRouter } from './cms-realtime-feeds.js'
 
 export const PREVIEW_EVENTS = ['preview.updated', 'document.updated', 'schema.updated', 'presence.changed'] as const
 
@@ -27,6 +28,7 @@ export interface RealtimeDeps {
 export function createRealtimeRouter(deps: RealtimeDeps): Hono {
   const router = new Hono()
   const auth = deps.authorizer ?? allowAllAuthorizer
+  router.route('/', createRealtimeFeedsRouter(deps))
 
   router.get('/api/v1/realtime/preview', async (c) => {
     const queryToken = c.req.query('token')

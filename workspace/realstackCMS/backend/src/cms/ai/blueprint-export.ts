@@ -43,6 +43,7 @@ export async function exportSite(deps: ExportDeps, siteId: string): Promise<Blue
       defaultLocale: site.defaultLocale,
       locales: site.locales,
       themeTokens: site.themeTokens,
+      siteVariables: site.siteVariables ?? {},
       navigation: site.navigation,
       seoDefaults: site.seoDefaults,
       status: site.status,

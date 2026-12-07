@@ -46,6 +46,7 @@ export function createDrizzleSiteStore(): SiteStore {
             locales: input.locales ?? ['fr'],
             localeFallback: input.localeFallback ?? {},
             themeTokens: input.themeTokens ?? {},
+            siteVariables: input.siteVariables ?? {},
             navigation: input.navigation ?? [],
             seoDefaults: input.seoDefaults ?? {},
             status: input.status ?? 'draft',

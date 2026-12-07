@@ -11,7 +11,7 @@ import { cmsAdmin } from '../api/cms-admin-client';
 import { cmsCanvas } from '../api/cms-canvas-client';
 import { applySiteTemplate } from './apply-template';
 import { SITE_TEMPLATES, type SiteTemplate } from './site-templates';
-const recipes = [{ id: 'blog-carousel', name: 'Portail Blog & Carrousel', fallback: 'blog' }, { id: 'directory-geo', name: 'Annuaire Local', fallback: 'annuaire' }, { id: 'catalog-vitrine', name: 'Catalogue Vitrine', fallback: 'vitrine' }];
+const recipes = [{ id: 'blog-carousel', name: 'Portail Blog & Carrousel', fallback: 'blog' }, { id: 'directory-geo', name: 'Annuaire Local', fallback: 'annuaire' }, { id: 'catalog-vitrine', name: 'Catalogue Vitrine', fallback: 'vitrine' }, { id: 'social-community', name: 'Réseau Social', fallback: 'blog' }, { id: 'wiki-knowledge', name: 'Wiki Collaboratif', fallback: 'blog' }];
 export function TemplatePicker({ onCreated }: { onCreated: () => void }) {
   const theme = useTheme(), router = useRouter(), seq = useRef(0);
   const [busyId, setBusyId] = useState<string | null>(null), [error, setError] = useState<string | null>(null);

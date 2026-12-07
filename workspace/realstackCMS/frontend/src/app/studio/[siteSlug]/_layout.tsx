@@ -64,6 +64,7 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="releases" options={{ title: 'Releases', href: null }} />
         <Tabs.Screen name="team" options={{ title: 'Équipe', href: null }} />
         <Tabs.Screen name="domains" options={{ title: 'Domaines', href: null }} />
+        <Tabs.Screen name="theme" options={{ title: 'Thème & Variables', href: null }} />
         <Tabs.Screen name="webhooks" options={{ title: 'Webhooks', href: null }} />
         <Tabs.Screen name="forms" options={{ title: 'Formulaires', href: null }} />
         <Tabs.Screen name="mobile" options={{ title: 'Mobile', href: null }} />

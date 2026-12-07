@@ -1,6 +1,7 @@
 import type { RenderedPage } from './page-renderer.js'
 import { buildSeoMeta, type SeoMeta } from '../seo/seo-meta.js'
 import { renderCanvasNodes, renderGlobalRegions } from './ssr-canvas-html.js'
+import { buildSiteThemeCss, interpolateSiteVars, normalizeSiteTheme, renderSiteBackdrop } from './site-theme.js'
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -48,7 +49,12 @@ function renderBodyHtml(rendered: RenderedPage): string {
 
 /** HTML complet SSR : head SEO (title, canonical, OG, Twitter, hreflang, JSON-LD) + body + payload `__rs-data`. */
 export function renderPageHtml(input: SsrInput): string {
-  const { rendered, locale, payload, appScripts = [] } = input
+  const { locale, appScripts = [] } = input
+  const theme = normalizeSiteTheme(input.rendered.site.themeTokens, input.rendered.site.siteVariables)
+  const siteVariables = input.rendered.site.siteVariables ?? {}
+  const rendered = interpolateSiteVars(input.rendered, { ...siteVariables, ...theme.variables.customVars })
+  const interpolatedPayload = interpolateSiteVars(input.payload, { ...siteVariables, ...theme.variables.customVars })
+  const payload = { ...(interpolatedPayload && typeof interpolatedPayload === 'object' ? interpolatedPayload as Record<string, unknown> : { data: interpolatedPayload }), siteTheme: theme, siteVariables }
   const site = rendered.site
   const meta: SeoMeta = buildSeoMeta({
     path: rendered.path,
@@ -67,12 +73,13 @@ export function renderPageHtml(input: SsrInput): string {
     ...Object.entries(meta.twitter).map(([k, v]) => `<meta name="${k}" content="${escapeHtml(v)}"/>`),
     ...meta.hreflang.map((l) => `<link rel="alternate" hreflang="${escapeHtml(l.locale)}" href="${escapeHtml(l.href)}"/>`),
     `<script type="application/ld+json">${JSON.stringify(meta.jsonLd)}</script>`,
+    `<style>${buildSiteThemeCss(theme)}</style>`,
   ].join('\n')
   const scripts = [
     ...appScripts.map((src) => `<script type="module" src="${escapeHtml(src)}"></script>`),
     `<script id="__rs-data" type="application/json">${JSON.stringify(payload).replace(/</g, '\\u003c')}</script>`,
   ].join('\n')
-  return `<!doctype html>\n<html lang="${escapeHtml(locale)}">\n<head>\n<meta charset="utf-8"/>\n<meta name="viewport" content="width=device-width, initial-scale=1"/>\n${head}\n</head>\n<body>\n${renderBodyHtml(rendered)}\n${scripts}\n</body>\n</html>\n`
+  return `<!doctype html>\n<html lang="${escapeHtml(locale)}" data-theme-mode="${theme.mode}">\n<head>\n<meta charset="utf-8"/>\n<meta name="viewport" content="width=device-width, initial-scale=1"/>\n${head}\n</head>\n<body>${renderSiteBackdrop(theme)}\n${renderBodyHtml(rendered)}\n${scripts}\n</body>\n</html>\n`
 }
 
 /** Page 404 SSR (SEO-propre : title 404 + payload). */

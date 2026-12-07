@@ -40,6 +40,7 @@ export function createMemoryFormStore(): FormStore {
     updateSubmission: async (id, patch) => { const item = submissions.find((s) => s.id === id); if (!item) return null; Object.assign(item, patch, { updatedAt: new Date().toISOString() }); return item },
     findSubmissionById: async (id) => submissions.find((s) => s.id === id) ?? null,
     listSubmissions: async (siteId, formId, limit = 100) => submissions.filter((s) => s.siteId === siteId && (!formId || s.formId === formId)).slice(0, limit),
+    listSubmissionsByOwner: async (siteId, ownerUserId, limit = 100) => submissions.filter((s) => s.siteId === siteId && s.ownerUserId === ownerUserId).slice(0, limit).map((s) => ({ ...s, formUid: [...forms.values()].find((f) => f.id === s.formId)?.uid })),
     deleteSubmission: async (id) => {
       const i = submissions.findIndex((s) => s.id === id)
       if (i < 0) return false

@@ -69,8 +69,8 @@ export interface AppDeps {
   transfer?: TransferDeps & { sites: AdminSitesDeps['sites'] }
   taxonomies?: { sites: AdminSitesDeps['sites']; store: TaxonomyStore }
   canvas?: { sites: AdminSitesDeps['sites']; store: CanvasStore; entities?: EntityStore; preview?: (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => Promise<Record<string, unknown>[]> }
-  recipes?: { cms: CmsContext; sites: AdminSitesDeps['sites']; taxonomies: TaxonomyStore; authorizer?: Authorizer }
-  forms?: { store: FormStore; documents: NonNullable<import('./cms/plugins/builtin/forms/forms-service.js').FormsServiceDeps['documents']>; enqueue?: NonNullable<import('./cms/plugins/builtin/forms/forms-service.js').FormsServiceDeps['enqueue']> }
+  recipes?: { cms: CmsContext; sites: AdminSitesDeps['sites']; taxonomies: TaxonomyStore; forms?: FormStore; authorizer?: Authorizer }
+  forms?: { store: FormStore; documents: NonNullable<import('./cms/plugins/builtin/forms/forms-service.js').FormsServiceDeps['documents']>; enqueue?: NonNullable<import('./cms/plugins/builtin/forms/forms-service.js').FormsServiceDeps['enqueue']>; endUserSecret?: string; endUsers?: EndUserStore }
   auditLinks?: AuditLinksDeps
 }
 

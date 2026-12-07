@@ -21,7 +21,7 @@
 | `GET` | `/api/v1/ai/snapshots?siteSlug=` | Liste des snapshots de configuration |
 | `GET` | `/api/v1/ai/snapshots/:id/diff` | Diff structuré du snapshot contre le blueprint courant du site (`create`/`update`/`delete`) |
 | `POST` | `/api/v1/ai/snapshots/:id/rollback` | Rollback (structure uniquement, jamais de documents utilisateur supprimés) |
-| `POST` | `/api/v1/mcp` | JSON-RPC 2.0 (`tools/list`, `tools/call`) : `cms_capabilities`, `cms_get_schema`, `cms_query_documents`, `cms_create_document`, `cms_apply_blueprint`, `cms_apply_recipe`, `cms_generate_canvas_tree`, `cms_audit_links`, `cms_list_forms`, `cms_upsert_form`, `cms_list_snapshots`, outils Canvas/Taxonomies/Plugins |
+| `POST` | `/api/v1/mcp` | JSON-RPC 2.0 (`tools/list`, `tools/call`) : `cms_capabilities`, `cms_get_schema`, `cms_query_documents`, `cms_create_document`, `cms_react_document`, `cms_public_search`, `cms_apply_blueprint`, `cms_apply_recipe`, `cms_generate_canvas_tree`, `cms_audit_links`, `cms_update_site_theme`, `cms_list_forms`, `cms_upsert_form`, `cms_moderate_form_submission`, `cms_bulk_moderate_submissions`, `cms_list_snapshots`, outils Canvas/Taxonomies/Plugins |
 
 ## 3. Blueprints : planification & application idempotente `[IMPL]`
 

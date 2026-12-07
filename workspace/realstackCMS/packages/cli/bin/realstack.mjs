@@ -4,19 +4,22 @@ import { initCommand } from '../src/commands/init.mjs'
 import { blueprintApplyCommand, blueprintDiffCommand, blueprintPlanCommand } from '../src/commands/blueprint.mjs'
 import { sdkGenerateCommand } from '../src/commands/sdk.mjs'
 import { mcpConfigureCommand } from '../src/commands/mcp.mjs'
-import { auditCommand, auditLinksCommand } from '../src/commands/audit.mjs'
+import { runAuditCommand } from '../src/commands/audit.mjs'
 import { typesGenerateCommand } from '../src/commands/types.mjs'
 import { exportCommand, importCommand, parseTransferArgs, transferCommand } from '../src/commands/transfer.mjs'
 import { recipeApplyCommand, recipeCheckCommand, recipeListCommand } from '../src/commands/recipes.mjs'
 import { canvasGenerateCommand, canvasValidateCommand } from '../src/commands/canvas.mjs'
 import { USAGE } from '../src/usage.mjs'
-import { auditDlqCommand } from '../src/commands/dlq.mjs'
 import { snapshotDiffCommand } from '../src/commands/snapshot.mjs'
 import { runFormsCommand } from '../src/commands/forms.mjs'
-function argValue(args, flag) {
-  const i = args.indexOf(flag)
-  return i >= 0 ? args[i + 1] : undefined
-}
+import { runThemeCommand } from '../src/commands/theme.mjs'
+import { runContentCommand, runDocsCommand } from '../src/commands/content.mjs'
+import { runSearchCommand } from '../src/commands/search.mjs'
+import { runSitesUsersCommand } from '../src/commands/sites-users.mjs'
+import { notificationsListCommand, notificationsReadCommand } from '../src/commands/notifications.mjs'
+import { runAuthorsCommand } from '../src/commands/authors.mjs'
+import { manifestCommand } from '../src/commands/manifest.mjs'; import { runCommunityCommand } from '../src/commands/community.mjs'
+const argValue = (args, flag) => args.indexOf(flag) >= 0 ? args[args.indexOf(flag) + 1] : undefined
 async function main() {
   const [cmd, sub, ...rest] = process.argv.slice(2)
   const args = rest
@@ -34,26 +37,27 @@ async function main() {
     console.log(`✔ ${result.out}`)
     return
   }
-  if (cmd === 'audit') {
-    if (sub === 'dlq') {
-      const result = await auditDlqCommand({ client, config, site: argValue(args, '--site'), status: argValue(args, '--status'), replayAll: args.includes('--replay-all') })
-      console.log(JSON.stringify(result, null, 2))
-      return
-    }
-    if (sub === 'links') {
-      const result = await auditLinksCommand({ client, config, site: argValue(args, '--site') })
-      console.log(JSON.stringify(result, null, 2))
-      return
-    }
-    const result = await auditCommand({ client, site: argValue(args, '--site') ?? config.siteSlug, limit: argValue(args, '--limit'), action: argValue(args, '--action'), format: argValue(args, '--format') })
-    console.log(result)
+  if (cmd === 'audit') return runAuditCommand({ client, config, sub, args, argValue, cwd })
+  if (cmd === 'sites' || cmd === 'users') {
+    console.log(JSON.stringify(await runSitesUsersCommand({ client, command: cmd, args: [sub, ...rest].filter(Boolean) }), null, 2))
+    return
+  }
+  if (cmd === 'notifications') {
+    const result = sub === 'list' ? await notificationsListCommand({ client, siteSlug: rest[0], handle: argValue(rest, '--handle'), unread: rest.includes('--unread') }) : sub === 'read' ? await notificationsReadCommand({ client, siteSlug: rest[0], handle: argValue(rest, '--handle'), id: argValue(rest, '--id') }) : (() => { throw new Error(`Unknown notifications command: ${sub ?? ''}\n${USAGE}`) })()
+    console.log(JSON.stringify(result, null, 2))
     return
   }
   if (cmd === 'snapshot' && sub === 'diff') {
     console.log(await snapshotDiffCommand({ client, snapshotId: rest[0], json: args.includes('--json') }))
     return
   }
-  if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue })
+  if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue }); if (cmd === 'community') return runCommunityCommand({ client, sub, args, argValue })
+  if (cmd === 'authors') return runAuthorsCommand({ client, sub, args })
+  if (cmd === 'manifest') return console.log(JSON.stringify(await manifestCommand({ client, siteSlug: sub }), null, 2))
+  if (cmd === 'theme') return runThemeCommand({ client, config, sub, args, argValue })
+  if (cmd === 'content') return runContentCommand({ client, config, sub, args, argValue })
+  if (cmd === 'docs') return console.log(JSON.stringify(await runDocsCommand({ client, sub, args: rest }), null, 2))
+  if (cmd === 'search') return console.log(await runSearchCommand({ client, config, siteArg: sub, rest, argValue }))
   if (cmd === 'init') {
     const r = await initCommand({ cwd, force: args.includes('--force') })
     console.log(`✔ ${r.blueprintPath}\n✔ ${r.configPath}`)
@@ -93,7 +97,4 @@ async function main() {
   console.log(USAGE)
   if (cmd && cmd !== 'help' && cmd !== '--help') process.exitCode = 1
 }
-main().catch((err) => {
-  console.error(`✖ ${err.message}`)
-  process.exitCode = 1
-})
+main().catch((err) => { console.error(`✖ ${err.message}`); process.exitCode = 1 })

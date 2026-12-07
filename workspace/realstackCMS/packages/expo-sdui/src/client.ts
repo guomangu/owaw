@@ -1,4 +1,5 @@
 import type { SduiNode } from './types.js'
+import { normalizeCanvasComponentType } from './canvas-widgets.js'
 
 export interface SduiClientOptions {
   baseUrl: string
@@ -65,11 +66,6 @@ function normalizeRegions(value: unknown): SduiNode['globalRegions'] {
     return [name, list.map(normalizeCanvasNode).filter((node): node is SduiNode => !!node)]
   }))
 }
-const BUILTIN_ALIASES: Record<string, string> = {
-  'ui.horizontal_carousel': 'HorizontalCarousel', 'core.visual_query': 'VisualQueryList', 'ui.content_card': 'ContentCard',
-  'ui.hero_banner': 'HeroBanner', 'ui.grid_container': 'Grid', 'ui.stack_container': 'Stack', 'ui.heading_text': 'HeadingText',
-  'ui.cta_button': 'CtaButton', 'ui.rich_text': 'RichText', 'ui.media_banner': 'MediaBanner', 'ui.badge_chip': 'BadgeChip',
-}
 function normalizeCanvasNode(value: unknown): SduiNode | null {
   if (!value || typeof value !== 'object') return null
   const node = value as Record<string, unknown>
@@ -84,5 +80,5 @@ function normalizeCanvasNode(value: unknown): SduiNode | null {
     rawChildren = Array.isArray(items) ? items : items == null ? [] : [items]
   }
   const children = rawChildren.map(normalizeCanvasNode).filter((child): child is SduiNode => !!child)
-  return { type: BUILTIN_ALIASES[type] ?? type, props, children }
+  return { type: normalizeCanvasComponentType(type), props, children }
 }

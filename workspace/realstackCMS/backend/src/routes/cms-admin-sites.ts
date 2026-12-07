@@ -3,6 +3,7 @@ import { allowAllAuthorizer, type Authorizer } from '../cms/auth/authorizer.js'
 import { SiteInputSchema, SitePatchSchema } from '../cms/admin/admin-schemas.js'
 import type { SiteStore } from '../cms/admin/site-store.js'
 import { ApiError } from '../lib/errors.js'
+import { createAdminSiteThemeRouter } from './cms-admin-site-theme.js'
 
 export interface AdminSitesDeps {
   sites: SiteStore
@@ -13,6 +14,7 @@ export interface AdminSitesDeps {
 export function createAdminSitesRouter(deps: AdminSitesDeps): Hono {
   const router = new Hono()
   const auth = deps.authorizer ?? allowAllAuthorizer
+  router.route('/', createAdminSiteThemeRouter(deps))
 
   router.get('/api/v1/admin/sites', async (c) => {
     await auth.authorize(c, 'site:read')

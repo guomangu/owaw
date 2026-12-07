@@ -13,6 +13,7 @@ export const cmsSites = pgTable(
     locales: jsonb('locales').notNull().default([]),
     localeFallback: jsonb('locale_fallback').notNull().default({}),
     themeTokens: jsonb('theme_tokens').notNull().default({}),
+    siteVariables: jsonb('site_variables').notNull().default({}),
     navigation: jsonb('navigation').notNull().default([]),
     seoDefaults: jsonb('seo_defaults').notNull().default({}),
     status: text('status').notNull().default('draft'),

@@ -14,6 +14,7 @@ import { handleBlueprintDiffTool, handleSemanticSearchTool } from './cms-mcp-sem
 import type { McpDeps } from './cms-mcp-handler.js'
 import { callCanvasMcp } from './mcp-canvas-tools.js'
 import { callFormsMcp } from './mcp-forms-tools.js'
+import { updateSiteTheme } from './mcp-site-theme.js'
 export const MCP_TOOL_NAMES = [
   'cms_capabilities',
   'cms_apply_blueprint',
@@ -27,12 +28,14 @@ export const MCP_TOOL_NAMES = [
   'cms_semantic_search',
   'cms_blueprint_diff',
   'cms_list_canvas_components', 'cms_validate_canvas_tree', 'cms_save_page_tree',
-  'cms_apply_recipe', 'cms_generate_canvas_tree', 'cms_audit_links',
-  'cms_list_forms', 'cms_upsert_form', 'cms_moderate_form_submission',
+  'cms_apply_recipe', 'cms_generate_canvas_tree', 'cms_audit_links', 'cms_react_document', 'cms_public_search',
+  'cms_list_forms', 'cms_upsert_form', 'cms_moderate_form_submission', 'cms_bulk_moderate_submissions',
+  'cms_update_site_theme',
 ] as const
 const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
 /** Ex\u00e9cute un outil MCP par nom (6 outils pr\u00eats pour tout client MCP). */ export async function callMcpTool(deps: McpDeps, name: string, args: Record<string, unknown>): Promise<unknown> {
   switch (name) {
+    case 'cms_update_site_theme': return updateSiteTheme(deps, args)
     case 'cms_capabilities':
       return buildCapabilities(deps, args.siteSlug as string | undefined)
     case 'cms_apply_blueprint':
@@ -85,15 +88,12 @@ const aiActor: ActorContext = { type: 'ai', id: 'mcp', scopes: ['*'] }
       if (action === 'setPrimary') return setPrimaryDomain(svc, site.id, String(args.domainId))
       throw new ApiError(400, 'BAD_ACTION', `action inconnue: ${action}`)
     }
-    case 'cms_translate_document_blueprint':
-      return handleTranslateTool(deps, args, aiActor)
-    case 'cms_semantic_search':
-      return handleSemanticSearchTool(deps, args, aiActor)
-    case 'cms_blueprint_diff':
-      return handleBlueprintDiffTool(deps, args)
+    case 'cms_translate_document_blueprint': return handleTranslateTool(deps, args, aiActor)
+    case 'cms_semantic_search': return handleSemanticSearchTool(deps, args, aiActor)
+    case 'cms_blueprint_diff': return handleBlueprintDiffTool(deps, args)
     case 'cms_list_canvas_components': case 'cms_validate_canvas_tree': case 'cms_save_page_tree': case 'cms_generate_canvas_tree': return callCanvasMcp(deps, name, args)
-    case 'cms_apply_recipe': case 'cms_audit_links': return callCanvasMcp(deps, name, args)
-    case 'cms_list_forms': case 'cms_upsert_form': case 'cms_moderate_form_submission': return callFormsMcp(deps, name, args)
+    case 'cms_apply_recipe': case 'cms_audit_links': case 'cms_react_document': case 'cms_public_search': return callCanvasMcp(deps, name, args)
+    case 'cms_list_forms': case 'cms_upsert_form': case 'cms_moderate_form_submission': case 'cms_bulk_moderate_submissions': return callFormsMcp(deps, name, args)
     default:
       throw new ApiError(400, 'UNKNOWN_TOOL', `Outil MCP inconnu : ${name}`)
   }

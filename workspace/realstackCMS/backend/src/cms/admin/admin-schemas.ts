@@ -10,6 +10,7 @@ export const SiteInputSchema = z.object({
   defaultLocale: z.string().trim().min(2).max(10).default('fr'),
   locales: z.array(z.string().trim().min(2).max(10)).min(1).default(['fr']),
   themeTokens: z.record(z.string(), z.unknown()).default({}),
+  siteVariables: z.record(z.string(), z.unknown()).default({}),
   navigation: z.array(z.unknown()).default([]),
   seoDefaults: z.record(z.string(), z.unknown()).default({}),
   status: z.enum(['draft', 'published', 'archived']).default('draft'),

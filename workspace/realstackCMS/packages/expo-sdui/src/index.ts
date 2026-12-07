@@ -7,3 +7,6 @@ export { toViewModel, collectSources, visibleFor, type ViewModel } from './view-
 export { formatRsSource, parseRsSource, RS_SOURCE_ATTR, RS_EDIT_MESSAGE, RS_PREVIEW_INIT_MESSAGE, type RsSource } from './visual-edit.js'
 export { SduiRenderer } from './sdui-renderer.js'
 export { evaluateFormCondition, computeFormFormula, normalizeFormSteps, type FormCondition, type FormStep } from './form-logic.js'
+export { resolveSiteThemeTokens, interpolateSiteVariables, type SiteThemeMode, type SiteThemeTokens } from './theme-tokens.js'
+export { buildWikiTree, applyOptimisticReaction, normalizePublicSearchResults, normalizeCommentThread, serializeSubmissionSummary, type WikiNode, type NormalizedComment, type SubmissionSummary } from './community-widgets.js'
+export { normalizeCanvasComponentType } from './canvas-widgets.js'
