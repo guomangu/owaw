@@ -44,7 +44,7 @@ import type { EmailService } from './cms/email/email-service.js'
 import type { TransferDeps } from './cms/transfer/transfer-service.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
-import type { AnalyticsStore } from './cms/analytics/analytics-store.js'; import type { CommerceStore } from './cms/commerce/commerce-store.js'; import type { CrmStore, EmailService as CrmMail } from './cms/crm/crm-store.js'
+import type { BookingStore } from './cms/bookings/booking-store.js'; import type { ConnectorStore } from './cms/connectors/connector-store.js'; import type { AutomationStore } from './cms/automations/automation-store.js'; import type { AnalyticsStore } from './cms/analytics/analytics-store.js'; import type { CommerceStore } from './cms/commerce/commerce-store.js'; import type { CrmStore, EmailService as CrmMail } from './cms/crm/crm-store.js'
 import type { CmsPlugin } from './cms/plugins/plugin.types.js'
 import type { FormStore } from './cms/plugins/builtin/forms/forms-store.js'
 import { createDomainResolverMiddleware, siteOriginOf } from './cms/domains/domain-resolver.js'
@@ -72,7 +72,7 @@ export interface AppDeps {
   canvas?: { sites: AdminSitesDeps['sites']; store: CanvasStore; entities?: EntityStore; preview?: (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => Promise<Record<string, unknown>[]> }
   recipes?: { cms: CmsContext; sites: AdminSitesDeps['sites']; taxonomies: TaxonomyStore; forms?: FormStore; authorizer?: Authorizer }
   forms?: { store: FormStore; documents: NonNullable<import('./cms/plugins/builtin/forms/forms-service.js').FormsServiceDeps['documents']>; enqueue?: NonNullable<import('./cms/plugins/builtin/forms/forms-service.js').FormsServiceDeps['enqueue']>; endUserSecret?: string; endUsers?: EndUserStore }
-  auditLinks?: AuditLinksDeps; analytics?: AnalyticsStore; commerce?: CommerceStore; crm?: CrmStore; crmEmail?: CrmMail
+  auditLinks?: AuditLinksDeps; analytics?: AnalyticsStore; commerce?: CommerceStore; crm?: CrmStore; crmEmail?: CrmMail; bookings?: BookingStore; connectors?: ConnectorStore; automations?: AutomationStore
 }
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */
 export function createApp(deps: AppDeps = {}): Hono {

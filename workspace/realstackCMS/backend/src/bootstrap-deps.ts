@@ -15,10 +15,8 @@ import { createDrizzleReleaseStore } from './cms/releases/release-store.drizzle.
 import { getDb } from './db/client.js'
 import { createEmbedder } from './cms/ai/embeddings.js'
 import { wireEmbeddingIndexer } from './bootstrap-events.js'
-import { createDrizzleEmbeddingStore } from './cms/ai/embedding-store.drizzle.js'
-import { createDrizzleFormStore } from './cms/plugins/builtin/forms/forms-store.drizzle.js'; import { createEmailService } from './cms/email/email-service.js'
-import { createDrizzleNotificationStore } from './cms/events/notification-store.drizzle.js'; import { createDrizzleBookmarkStore } from './cms/events/bookmark-store.drizzle.js'
-import { transferDeps, schemaSlugTaken, canvasDeps, recipeDeps, linkAuditDeps } from './bootstrap-deps-parity.js'; import { InMemoryCrmStore } from './cms/crm/crm-store.js'; import { PgCrmStore } from './cms/crm/crm-pg-store.js'; import { InMemoryAnalyticsStore } from './cms/analytics/analytics-store.js'; import { PgAnalyticsStore } from './cms/analytics/analytics-pg-store.js'; import { InMemoryCommerceStore } from './cms/commerce/commerce-store.js'; import { PgCommerceStore } from './cms/commerce/commerce-pg-store.js'
+import { createDrizzleEmbeddingStore } from './cms/ai/embedding-store.drizzle.js'; import { createDrizzleFormStore } from './cms/plugins/builtin/forms/forms-store.drizzle.js'; import { createEmailService } from './cms/email/email-service.js'; import { createDrizzleNotificationStore } from './cms/events/notification-store.drizzle.js'; import { createDrizzleBookmarkStore } from './cms/events/bookmark-store.drizzle.js'
+import { transferDeps, schemaSlugTaken, canvasDeps, recipeDeps, linkAuditDeps } from './bootstrap-deps-parity.js'; import { InMemoryBookingStore } from './cms/bookings/booking-store.js'; import { PgBookingStore } from './cms/bookings/booking-pg-store.js'; import { InMemoryConnectorStore } from './cms/connectors/connector-store.js'; import { PgConnectorStore } from './cms/connectors/connector-pg-store.js'; import { InMemoryAutomationStore } from './cms/automations/automation-store.js'; import { PgAutomationStore } from './cms/automations/automation-pg-store.js'; import { InMemoryCrmStore } from './cms/crm/crm-store.js'; import { PgCrmStore } from './cms/crm/crm-pg-store.js'; import { InMemoryAnalyticsStore } from './cms/analytics/analytics-store.js'; import { PgAnalyticsStore } from './cms/analytics/analytics-pg-store.js'; import { InMemoryCommerceStore } from './cms/commerce/commerce-store.js'; import { PgCommerceStore } from './cms/commerce/commerce-pg-store.js'
 export const SCHEDULED_QUEUE = 'cms-scheduled-publish'; const redirects = createDrizzleRedirectStore()
 export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps; cmsFull: CmsContext }> {
   wireEmbeddingIndexer(cms)
@@ -52,6 +50,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
     analytics: (() => { try { return new PgAnalyticsStore(getDb()) } catch { return new InMemoryAnalyticsStore() } })(),
     commerce: (() => { try { return new PgCommerceStore(getDb()) } catch { return new InMemoryCommerceStore() } })(),
     crm: (() => { try { return new PgCrmStore(getDb()) } catch { return new InMemoryCrmStore() } })(), crmEmail: { send: async (input) => email.send(input.to, input.subject, `${input.bodyMarkdown}\nUnsubscribe token: ${input.unsubscribeToken}`) },
+    bookings: (() => { try { return new PgBookingStore(getDb()) } catch { return new InMemoryBookingStore() } })(), connectors: (() => { try { return new PgConnectorStore(getDb()) } catch { return new InMemoryConnectorStore() } })(), automations: (() => { try { return new PgAutomationStore(getDb()) } catch { return new InMemoryAutomationStore() } })(),
     ...canvasDeps(cms),
     recipes: { ...recipeDeps(cmsFull), authorizer },
     auditLinks: linkAuditDeps(cmsFull, redirects),

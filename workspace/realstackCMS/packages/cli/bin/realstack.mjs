@@ -11,14 +11,13 @@ import { recipeApplyCommand, recipeCheckCommand, recipeListCommand } from '../sr
 import { canvasGenerateCommand, canvasValidateCommand } from '../src/commands/canvas.mjs'
 import { USAGE } from '../src/usage.mjs'
 import { snapshotDiffCommand } from '../src/commands/snapshot.mjs'
-import { runFormsCommand } from '../src/commands/forms.mjs'
-import { runThemeCommand } from '../src/commands/theme.mjs'
+import { runFormsCommand } from '../src/commands/forms.mjs'; import { runThemeCommand } from '../src/commands/theme.mjs'
 import { runContentCommand, runDocsCommand } from '../src/commands/content.mjs'
 import { runSearchCommand } from '../src/commands/search.mjs'
 import { runSitesUsersCommand } from '../src/commands/sites-users.mjs'
 import { notificationsListCommand, notificationsReadCommand } from '../src/commands/notifications.mjs'
-import { runAuthorsCommand } from '../src/commands/authors.mjs'
-import { manifestCommand } from '../src/commands/manifest.mjs'; import { runCommunityCommand } from '../src/commands/community.mjs'; import { analyticsCommand } from '../src/commands/analytics.mjs'; import { commerceCommand } from '../src/commands/commerce.mjs'; import { crmCommand } from '../src/commands/crm.mjs'
+import { runAuthorsCommand } from '../src/commands/authors.mjs'; import { manifestCommand } from '../src/commands/manifest.mjs'; import { runCommunityCommand } from '../src/commands/community.mjs'; import { analyticsCommand } from '../src/commands/analytics.mjs'; import { commerceCommand } from '../src/commands/commerce.mjs'; import { crmCommand } from '../src/commands/crm.mjs'
+import { bookingsCommand } from '../src/commands/bookings.mjs'; import { connectorsCommand } from '../src/commands/connectors.mjs'; import { automationsCommand } from '../src/commands/automations.mjs'
 const argValue = (args, flag) => args.indexOf(flag) >= 0 ? args[args.indexOf(flag) + 1] : undefined
 async function main() {
   const [cmd, sub, ...rest] = process.argv.slice(2)
@@ -54,6 +53,7 @@ async function main() {
   if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue }); if (cmd === 'community') return runCommunityCommand({ client, sub, args, argValue })
   if (cmd === 'authors') return runAuthorsCommand({ client, sub, args })
   if (cmd === 'analytics') return console.log(JSON.stringify(await analyticsCommand({ client, sub, args: rest, argValue }), null, 2)); if (cmd === 'commerce') return console.log(JSON.stringify(await commerceCommand({ client, sub, args: rest, argValue }), null, 2)); if (cmd === 'crm') return console.log(JSON.stringify(await crmCommand({ client, sub, args: rest, argValue }), null, 2))
+  if (cmd === 'bookings') return console.log(JSON.stringify(await bookingsCommand({client,sub,args:rest}),null,2)); if(cmd==='connectors')return console.log(JSON.stringify(await connectorsCommand({client,sub,args:rest}),null,2)); if(cmd==='automations')return console.log(JSON.stringify(await automationsCommand({client,sub,args:rest}),null,2))
   if (cmd === 'manifest') return console.log(JSON.stringify(await manifestCommand({ client, siteSlug: sub }), null, 2))
   if (cmd === 'theme') return runThemeCommand({ client, config, sub, args, argValue })
   if (cmd === 'content') return runContentCommand({ client, config, sub, args, argValue })
