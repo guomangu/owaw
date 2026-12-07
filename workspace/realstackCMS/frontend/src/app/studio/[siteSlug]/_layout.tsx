@@ -41,7 +41,6 @@ export default function StudioSiteLayout() {
   }, [siteSlug, router]);
 
   if (!siteSlug || sessionSlug !== siteSlug) return <View style={{ flex: 1, backgroundColor: theme.background }} />;
-
   return (
     <StudioSiteSlugProvider slug={siteSlug}>
       <Tabs
@@ -65,6 +64,16 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="bookings" options={{ title: 'Réservations', href: null }} />
         <Tabs.Screen name="connectors" options={{ title: 'Connecteurs', href: null }} />
         <Tabs.Screen name="automations" options={{ title: 'Automatisations', href: null }} />
+        <Tabs.Screen name="subscriptions" options={{ title: 'Abonnements', href: null }} />
+        <Tabs.Screen name="courses" options={{ title: 'Cours', href: null }} />
+        <Tabs.Screen name="tickets" options={{ title: 'Support', href: null }} />
+        <Tabs.Screen name="events" options={{ title: 'Événements', href: null }} />
+        <Tabs.Screen name="flags" options={{ title: 'Flags & GDPR', href: null }} />
+        <Tabs.Screen name="affiliates" options={{ title: 'Affiliés', href: null }} /><Tabs.Screen name="roadmap" options={{ title: 'Roadmap', href: null }} />
+        <Tabs.Screen name="jobs" options={{ title: 'Emplois', href: null }} />
+        <Tabs.Screen name="galleries" options={{ title: 'Galeries', href: null }} />
+        <Tabs.Screen name="api-keys" options={{ title: 'Clés API', href: null }} />
+        <Tabs.Screen name="quotes" options={{ title: 'Devis', href: null }} /><Tabs.Screen name="knowledge" options={{ title: 'Glossaire & FAQ', href: null }} /><Tabs.Screen name="directory" options={{ title: 'Annuaire', href: null }} /><Tabs.Screen name="shortlinks" options={{ title: 'Liens courts', href: null }} /><Tabs.Screen name="alerts" options={{ title: 'Health Alerts', href: null }} /><Tabs.Screen name="seo-audit" options={{ title: 'SEO & a11y', href: null }} />
         <Tabs.Screen name="content/[entityUid]" options={{ title: 'Contenus', href: null }} />
         <Tabs.Screen name="components" options={{ title: 'Composants', href: null }} />
         <Tabs.Screen name="releases" options={{ title: 'Releases', href: null }} />
