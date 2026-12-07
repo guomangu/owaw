@@ -60,7 +60,7 @@ export default function HomeScreen() {
             <Pressable
               accessibilityRole="button"
               {...agentProps('open-studio', 'home')}
-              style={[styles.tagButton, { backgroundColor: theme.accent }]}>
+              style={StyleSheet.flatten([styles.tagButton, { backgroundColor: theme.accent }])}>
               <ThemedText style={styles.tagText}>Ouvrir le Studio</ThemedText>
             </Pressable>
           </Link>

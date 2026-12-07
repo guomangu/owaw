@@ -44,7 +44,8 @@ import { OnboardingStore } from './onboarding/onboarding-store.js'; import { Onb
 import { TaskRunnerStore } from './task-runner/task-runner-store.js'; import { TaskRunnerPgStore } from './task-runner/task-runner-pg-store.js'
 import { LoyaltyStore } from './loyalty/loyalty-store.js'; import { LoyaltyPgStore } from './loyalty/loyalty-pg-store.js'
 import { ImporterStore } from './importers/importer-store.js'; import { ImporterPgStore } from './importers/importer-pg-store.js'
-
+import { ApiMappingStore } from './api-mappings/api-mapping-store.js'; import { ApiMappingPgStore } from './api-mappings/api-mapping-pg-store.js'
+import { VisualFlowStore } from './visual-flows/visual-flow-store.js'; import { VisualFlowPgStore } from './visual-flows/visual-flow-pg-store.js'
 /** Stores Drizzle/Postgres par défaut du contexte CMS (une seule source de vérité). */
 export function createDefaultStores() {
   const hasDb = Boolean(process.env.DATABASE_URL)
@@ -93,5 +94,7 @@ export function createDefaultStores() {
     taskRunner: hasDb ? new TaskRunnerPgStore(getDb()) : new TaskRunnerStore(),
     loyalty: hasDb ? new LoyaltyPgStore(getDb()) : new LoyaltyStore(),
     importers: hasDb ? new ImporterPgStore(getDb()) : new ImporterStore(),
+    apiMappings: hasDb ? new ApiMappingPgStore(getDb()) : new ApiMappingStore(),
+    visualFlows: hasDb ? new VisualFlowPgStore(getDb()) : new VisualFlowStore(),
   }
 }

@@ -1,8 +1,4 @@
-import type { SiteStore } from '../cms/admin/site-store.js'; import type { SchemaRegistry } from '../cms/registry/schema-registry.js'
-import type { CardStore } from '../cms/cards/card-repo.js'
-import type { ViewStore } from '../cms/views/view-repo.js'
-import type { PageStore } from '../cms/pages/page-repo.js'
-import type { DocumentStore } from '../cms/documents/document-store.types.js'
+import type { SiteStore } from '../cms/admin/site-store.js'; import type { SchemaRegistry } from '../cms/registry/schema-registry.js'; import type { CardStore } from '../cms/cards/card-repo.js'; import type { ViewStore } from '../cms/views/view-repo.js'; import type { PageStore } from '../cms/pages/page-repo.js'; import type { DocumentStore } from '../cms/documents/document-store.types.js'
 import type { SnapshotStore } from '../cms/ai/snapshot-store.js'
 import type { AuditStore } from '../cms/auth/audit-service.js'
 import type { TagCache } from '../cms/cache/tag-cache.js'
@@ -22,6 +18,7 @@ import type { RedirectStore } from '../cms/seo/redirect-store.js'; import type {
 import type { StatusStore } from '../cms/status-page/status-store.js'; import type { ExperimentStore } from '../cms/experiments/experiment-store.js'; import type { SocialStore } from '../cms/social/social-store.js'; import type { PortalStore } from '../cms/portal/portal-store.js'; import type { InvoiceStore } from '../cms/invoices/invoice-store.js'
 import type { GeoLocatorStore } from '../cms/geo-locator/geo-locator-store.js'; import type { ConsentStore } from '../cms/consent/consent-store.js'; import type { FeedbackStore } from '../cms/feedback/feedback-store.js'; import type { SmartTableStore } from '../cms/smart-tables/smart-table-store.js'; import type { BrandKitStore } from '../cms/brand-kit/brand-kit-store.js'
 import type { WebhookPortalStore } from '../cms/webhook-portal/webhook-portal-store.js'; import type { OnboardingStore } from '../cms/onboarding/onboarding-store.js'; import type { TaskRunnerStore } from '../cms/task-runner/task-runner-store.js'; import type { LoyaltyStore } from '../cms/loyalty/loyalty-store.js'; import type { ImporterStore } from '../cms/importers/importer-store.js'
+import type { ApiMappingStore } from '../cms/api-mappings/api-mapping-store.js'; import type { VisualFlowStore } from '../cms/visual-flows/visual-flow-store.js'
 import { collectPluginMcpTools } from '../cms/plugins/plugin-registry.js'
 import { ApiError } from '../lib/errors.js'
 export interface McpDeps {
@@ -52,6 +49,7 @@ export interface McpDeps {
   status?: StatusStore; experiments?: ExperimentStore; social?: SocialStore; portal?: PortalStore; invoices?: InvoiceStore
   geoLocator?: GeoLocatorStore; consent?: ConsentStore; feedback?: FeedbackStore; smartTables?: SmartTableStore; brandKit?: BrandKitStore
   webhookPortal?: WebhookPortalStore; onboarding?: OnboardingStore; taskRunner?: TaskRunnerStore; loyalty?: LoyaltyStore; importers?: ImporterStore
+  apiMappings?: ApiMappingStore; visualFlows?: VisualFlowStore
 }
 interface JsonRpcRequest {
   jsonrpc: '2.0'

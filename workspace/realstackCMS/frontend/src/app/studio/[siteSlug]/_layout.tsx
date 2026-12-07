@@ -1,7 +1,6 @@
 import { Tabs, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-
 import { useTheme } from '@/hooks/use-theme';
 import { cmsAuth } from '@/cms/api/cms-auth-client';
 import { StudioSiteSlugProvider, useStudioSiteSlugSource } from '@/cms/studio/use-studio-site-slug';
@@ -86,6 +85,8 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="plugins" options={{ title: 'Extensions', href: null }} />
         <Tabs.Screen name="plugin/[name]" options={{ href: null }} />
         <Tabs.Screen name="workflows" options={{ href: null }} />
+        <Tabs.Screen name="api-mapper" options={{ href: null }} />
+        <Tabs.Screen name="flows" options={{ href: null }} />
         <Tabs.Screen name="audit-logs" options={{ href: null }} />
         <Tabs.Screen name="transfer" options={{ href: null }} />
         <Tabs.Screen name="end-users" options={{ href: null }} />

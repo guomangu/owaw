@@ -42,6 +42,8 @@ export function buildPlusGroups(slug: string): MenuGroup[] {
         { label: 'Composants', hint: 'Blocs réutilisables dans vos pages.', route: `/studio/${slug}/components` },
         { label: 'Extensions', hint: 'Ajoutez des fonctionnalités à votre site.', route: `/studio/${slug}/plugins` },
         { label: 'Workflows', hint: 'Validez vos contenus par étapes.', route: `/studio/${slug}/workflows` },
+        { label: 'API Mapper', hint: 'Mappez des sources externes vers vos entités.', route: `/studio/${slug}/api-mapper` },
+        { label: 'Visual flows', hint: 'Assemblez des automatisations visuelles.', route: `/studio/${slug}/flows` },
         { label: 'Journal d’activité', hint: 'Consultez les actions récentes.', route: `/studio/${slug}/audit-logs` },
         { label: 'Statistiques', hint: 'Suivez les visites et événements de votre site.', route: `/studio/${slug}/analytics` },
         { label: 'Commerce', hint: 'Gérez vos produits, coupons et commandes.', route: `/studio/${slug}/commerce` },
