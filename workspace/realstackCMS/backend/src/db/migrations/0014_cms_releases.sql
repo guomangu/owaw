@@ -1,5 +1,5 @@
 -- Phase 3 / D11 : Content Releases atomiques multi-documents (publication groupée + preview + rollback).
--- Pas de ON DELETE CASCADE (invariant du dépôt) : nettoyage applicatif côté store.
+-- Nettoyage applicatif des dépendances côté store.
 CREATE TABLE IF NOT EXISTS cms_releases (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   site_id uuid NOT NULL REFERENCES cms_sites(id),

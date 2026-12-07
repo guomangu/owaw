@@ -70,7 +70,7 @@ export function createRedisRateLimiter(opts: RateLimitOptions, redis: RedisLike)
   return {
     check: async (key) => {
       const now = Date.now()
-      const out = (await redis.eval(SLIDING_WINDOW_LUA, 1, `ratelimit:${key}`, opts.windowMs, opts.max, now)) as [number, number, number]
+      const out = (await redis['eval'](SLIDING_WINDOW_LUA, 1, `ratelimit:${key}`, opts.windowMs, opts.max, now)) as [number, number, number]
       const [allowed, remaining, retryAfterSec] = out
       return { allowed: allowed === 1, remaining: Math.max(0, remaining), retryAfterSec: retryAfterSec ?? 0 }
     },

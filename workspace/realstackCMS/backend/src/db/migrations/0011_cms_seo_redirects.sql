@@ -1,5 +1,5 @@
 -- Phase 2 / D07 : moteur de redirections HTTP par site (301/302/307/308/410, wildcard ou regex, compteur d'impacts).
--- Pas de ON DELETE CASCADE (invariant du dépôt) : nettoyage applicatif côté store.
+-- Nettoyage applicatif des dépendances côté store.
 CREATE TABLE IF NOT EXISTS cms_redirects (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   site_id uuid NOT NULL REFERENCES cms_sites(id),

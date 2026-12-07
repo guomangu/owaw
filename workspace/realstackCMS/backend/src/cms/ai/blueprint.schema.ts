@@ -74,6 +74,7 @@ export const BlueprintSchema = z.object({
   globalRegions: z.array(z.record(z.string(), z.unknown())).optional(),
   taxonomies: z.array(z.record(z.string(), z.unknown())).optional(),
   seedDocuments: z.array(SeedDocumentSchema).max(200).default([]),
+  forms: z.array(z.object({ uid: Slug, name: z.string().min(1), entityUid: Slug.nullable().optional(), fields: z.array(z.record(z.string(), z.unknown())).optional(), honeypot: z.string().optional(), status: z.string().optional(), steps: z.array(z.unknown()).optional(), contentMapping: z.unknown().optional(), accessPolicy: z.unknown().optional(), moderationEnabled: z.boolean().optional() })).optional(),
 })
 
 export const BlueprintRequestSchema = z.object({

@@ -10,6 +10,7 @@ import type { Blueprint } from './blueprint.schema.js'
 import { exportCanvasBlueprint } from './blueprint-canvas.js'
 import type { CanvasStore } from '../canvas/canvas-store.js'
 import type { TaxonomyStore } from '../canvas/taxonomy-store.js'
+import type { FormStore } from '../plugins/builtin/forms/forms-store.js'
 
 export interface ExportDeps {
   sites: SiteStore
@@ -20,6 +21,7 @@ export interface ExportDeps {
   components?: ComponentStore
   canvas?: CanvasStore
   taxonomies?: TaxonomyStore
+  forms?: FormStore
 }
 
 /** Exporte un site complet au format Blueprint canonique (Config-as-Code). */
@@ -51,6 +53,7 @@ export async function exportSite(deps: ExportDeps, siteId: string): Promise<Blue
     views: views.map(viewToBlueprint),
     pages: pages.map(pageToBlueprint),
     seedDocuments: [],
+    forms: deps.forms ? await deps.forms.listForms(siteId) : [],
   }
   return out as unknown as Blueprint
 }

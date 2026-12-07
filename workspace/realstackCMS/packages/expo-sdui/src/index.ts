@@ -6,3 +6,4 @@ export { resolveCanvasHref, extractCardSummary, extractExposedFilterValues, filt
 export { toViewModel, collectSources, visibleFor, type ViewModel } from './view-model.js'
 export { formatRsSource, parseRsSource, RS_SOURCE_ATTR, RS_EDIT_MESSAGE, RS_PREVIEW_INIT_MESSAGE, type RsSource } from './visual-edit.js'
 export { SduiRenderer } from './sdui-renderer.js'
+export { evaluateFormCondition, computeFormFormula, normalizeFormSteps, type FormCondition, type FormStep } from './form-logic.js'

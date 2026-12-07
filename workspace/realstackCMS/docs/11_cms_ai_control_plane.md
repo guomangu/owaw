@@ -14,13 +14,14 @@
 
 | Méthode | Route | Rôle |
 | :--- | :--- | :--- |
-| `GET` | `/api/v1/ai/capabilities?siteSlug=` | Manifeste (protocole, 25 types de champs dont `taxonomy`, `maxVisualCardDepth`, modes d'affichage) |
+| `GET` | `/api/v1/ai/capabilities?siteSlug=` | Manifeste (protocole, 25 types de champs dont `taxonomy`, `transformPresets`, `maxVisualCardDepth`, modes d'affichage) |
 | `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 généré depuis le schéma vivant |
 | `POST` | `/api/v1/ai/blueprint` | Applique un blueprint (`dryRun: true` = plan sans écriture, inclut `pathPattern`, `pages[].tree`, `taxonomies`, `globalRegions`) |
 | `GET` | `/api/v1/ai/export/:siteSlug` | Export blueprint valide complet du site (entités `pathPattern`, arbres Canvas, régions globales, taxonomies) |
 | `GET` | `/api/v1/ai/snapshots?siteSlug=` | Liste des snapshots de configuration |
+| `GET` | `/api/v1/ai/snapshots/:id/diff` | Diff structuré du snapshot contre le blueprint courant du site (`create`/`update`/`delete`) |
 | `POST` | `/api/v1/ai/snapshots/:id/rollback` | Rollback (structure uniquement, jamais de documents utilisateur supprimés) |
-| `POST` | `/api/v1/mcp` | JSON-RPC 2.0 (`tools/list`, `tools/call`) : `cms_capabilities`, `cms_get_schema`, `cms_query_documents`, `cms_create_document`, `cms_apply_blueprint`, `cms_apply_recipe`, `cms_generate_canvas_tree`, `cms_audit_links`, `cms_list_snapshots`, outils Canvas/Taxonomies/Plugins |
+| `POST` | `/api/v1/mcp` | JSON-RPC 2.0 (`tools/list`, `tools/call`) : `cms_capabilities`, `cms_get_schema`, `cms_query_documents`, `cms_create_document`, `cms_apply_blueprint`, `cms_apply_recipe`, `cms_generate_canvas_tree`, `cms_audit_links`, `cms_list_forms`, `cms_upsert_form`, `cms_list_snapshots`, outils Canvas/Taxonomies/Plugins |
 
 ## 3. Blueprints : planification & application idempotente `[IMPL]`
 

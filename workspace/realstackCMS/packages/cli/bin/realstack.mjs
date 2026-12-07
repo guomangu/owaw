@@ -12,12 +12,11 @@ import { canvasGenerateCommand, canvasValidateCommand } from '../src/commands/ca
 import { USAGE } from '../src/usage.mjs'
 import { auditDlqCommand } from '../src/commands/dlq.mjs'
 import { snapshotDiffCommand } from '../src/commands/snapshot.mjs'
-
+import { runFormsCommand } from '../src/commands/forms.mjs'
 function argValue(args, flag) {
   const i = args.indexOf(flag)
   return i >= 0 ? args[i + 1] : undefined
 }
-
 async function main() {
   const [cmd, sub, ...rest] = process.argv.slice(2)
   const args = rest
@@ -54,6 +53,7 @@ async function main() {
     console.log(await snapshotDiffCommand({ client, snapshotId: rest[0], json: args.includes('--json') }))
     return
   }
+  if (cmd === 'forms') return runFormsCommand({ client, config, sub, args, argValue })
   if (cmd === 'init') {
     const r = await initCommand({ cwd, force: args.includes('--force') })
     console.log(`✔ ${r.blueprintPath}\n✔ ${r.configPath}`)
@@ -93,7 +93,6 @@ async function main() {
   console.log(USAGE)
   if (cmd && cmd !== 'help' && cmd !== '--help') process.exitCode = 1
 }
-
 main().catch((err) => {
   console.error(`✖ ${err.message}`)
   process.exitCode = 1

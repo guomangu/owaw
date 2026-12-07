@@ -13,6 +13,7 @@ import type { EventBus } from '../events/event-bus.js'
 import { applyBlueprintDomains } from '../domains/blueprint-domains.js'
 import { applyBlueprintComponents } from './blueprint-components.js'
 import { applyCanvasBlueprint } from './blueprint-canvas.js'
+import type { FormInput } from '../plugins/builtin/forms/forms-types.js'
 export interface ApplierDeps extends StepDeps, ExportDeps {
   snapshots: SnapshotStore
   audit: AuditStore
@@ -30,7 +31,6 @@ export interface BlueprintResult {
   warnings: string[]
   plan?: BlueprintPlan
 }
-
 /** Applique un blueprint en pipeline ordonn\u00e9 (A-H), idempotent, avec snapshot + audit. */
 export async function applyBlueprint(deps: ApplierDeps, req: BlueprintRequest, actor: ActorContext): Promise<BlueprintResult> {
   const bp = req.blueprint
@@ -67,6 +67,7 @@ export async function applyBlueprint(deps: ApplierDeps, req: BlueprintRequest, a
   await applyBlueprintDomains(deps, site.id, bp)
   const summary: StepSummary = { created: 0, updated: 0 }
   await applySchemaSteps(deps, bp, siteId, summary)
+  for (const form of bp.forms ?? []) await deps.forms?.upsertForm({ ...form, siteId } as FormInput)
   await applyCanvasBlueprint(deps, bp, siteId)
   const compSummary = await applyBlueprintComponents(deps, siteId, bp.components ?? [])
   await deps.registry.invalidate(siteId)
@@ -96,5 +97,4 @@ export async function applyBlueprint(deps: ApplierDeps, req: BlueprintRequest, a
     const snap = await deps.snapshots.create({ siteId, label: `blueprint ${site.slug}`, source: 'ai_blueprint', actorId: actor.id, idempotencyKey: req.idempotencyKey, payload: { blueprint: bp, result } })
     result.snapshotId = snap.id
   }
-  return result
-}
+  return result }

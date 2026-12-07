@@ -1,5 +1,5 @@
 -- Phase 2 / D17 : Dead Letter Queue inspectable (webhooks et jobs en échec définitif, rejeu manuel).
--- Pas de ON DELETE CASCADE (invariant du dépôt) : nettoyage applicatif côté store.
+-- Nettoyage applicatif des dépendances côté store.
 CREATE TABLE IF NOT EXISTS cms_dlq (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   site_id uuid REFERENCES cms_sites(id),

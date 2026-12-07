@@ -40,10 +40,12 @@ import { createAdminCanvasRouter } from './routes/cms-admin-canvas.js'
 import { createAdminRecipesRouter } from './routes/cms-admin-recipes.js'
 import { createAuditLinksRouter } from './routes/cms-audit-links.js'
 import { createRenderFeedsRouter } from './routes/cms-render-feeds.js'
+import { createFormsRouter } from './cms/plugins/builtin/forms/forms-routes.js'
 
 /** Monte l'ensemble des routeurs CMS, RBAC et plugins selon les dépendances injectées. */
 export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
+  if (deps.forms && deps.cms) app.route('/', createFormsRouter({ ...deps.forms, sites: deps.cms.sites, authorizer }))
   if (deps.adminSites) app.route('/', createAdminSitesRouter({ authorizer, ...deps.adminSites }))
   if (deps.recipes) app.route('/', createAdminRecipesRouter({ ...deps.recipes, authorizer }))
   if (deps.auditLinks) app.route('/', createAuditLinksRouter({ ...deps.auditLinks, authorizer }))

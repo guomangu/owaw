@@ -20,6 +20,9 @@ Audit complet du dépôt (18 défauts `D01`–`D18`, 7 domaines), score de prior
 | 4 | D14, D03 | **Phase 4** — RAG natif `pgvector` + recherche hybride MCP, CLI `realstack` | 15.0 | ✅ livrée lot 4.2 (RAG pgvector + hybride RRF + MCP sémantique/diff + CLI `realstack`) |
 | 5 | D10, D13 | **Phase 4** — Visual Editing (click-to-edit) + console Expo OTA avancée | 14.3 | ✅ livrée lot 4.1 (visual editing click-to-edit + aperçu live Studio + SDK `@realstack/expo-sdui` ; console Expo OTA en place depuis la Phase 1) |
 | 9 | D15, D12 | **Phase 4** — plugins full-stack (slots Studio + MCP + workers) & plugin Formulaires officiel | 10.3 | ✅ livrée lot 4.3 (API plugin full-stack + plugin forms officiel + exemple legacy-harvester + CI réparée) |
+| 10 | Drupal Canvas × Payload × Puck | **Phases 2–10 (`Vagues #1–#8`)** — AST Canvas récursif, Recipes, Pathauto, Filtres exposés, Code Lab, Fil d'Ariane, AI Generator, RSS/JSON Feed, Visibilité Régions, Audit liens, DLQ `replay-all`, Diff Snapshots & Présets Media (`<= 100L/fichier`) | 29.0 | ✅ livrées (`Vagues #1–#8` vérifiées `ci:local` + PG + DOM-only) |
+| 11 | Drupal Webform + Content Creator | **Phases 11–12 (`Vagues #9–#10`)** — CRUD Formulaires no-code, Wizards multi-étapes, Répétiteurs infinis, Calculs temps réel, Mapping Entités & Modération | 31.0 | 🚧 Phase 11 livrée (Vague #9) · Phase 12 prête (Vague #10) |
+| 12 | Thème Multi-Modes, Variables Site & Apps | **Phases 13–14 (`Vagues #11–#12`)** — Modes Sombre/Mi-sombre/Clair + couleurs, Variables Site (image/vidéo fond), Recettes Réseau Social & Wiki | 32.0 | 🚧 planifié (Vagues #11–#12) |
 
 ## 3. Jalons de validation par phase
 

@@ -1,6 +1,10 @@
 import { ApiError } from '../../../../lib/errors.js'
 import type { EventBus } from '../../../events/event-bus.js'
 import type { FormDef, FormStore, Submission } from './forms-store.js'
+import { computeFormValues, validateSubmissionV2 } from './forms-logic.js'
+import { createMappedContent } from './forms-content-creator.js'
+import { assertSubmitAccess, editToken } from './forms-moderation.js'
+import type { ActorContext } from '../../../auth/authorizer.js'
 
 export const FORMS_NOTIFY_QUEUE = 'forms-notify'
 const RATE_WINDOW_MS = 60_000
@@ -10,6 +14,7 @@ export interface FormsServiceDeps {
   store: FormStore
   events?: EventBus
   enqueue?: (queue: string, name: string, payload: unknown) => Promise<unknown>
+  documents?: Parameters<typeof createMappedContent>[0]
 }
 
 /** Rate-limit mémoire par IP (fenêtre glissante 60 s). */
@@ -47,21 +52,30 @@ export interface SubmitResult {
   status: 'received' | 'spam' | 'invalid'
   submission?: Submission
   errors?: string[]
+  editToken?: string
 }
 
 /** Soumission publique : honeypot anti-spam, rate-limit IP, validation, événement + job notify. */
-export async function submitForm(deps: FormsServiceDeps, input: { siteId: string; formUid: string; data: Record<string, unknown>; ip?: string | null }, limiter = createIpRateLimiter()): Promise<SubmitResult> {
+export async function submitForm(deps: FormsServiceDeps, input: { siteId: string; formUid: string; data: Record<string, unknown>; ip?: string | null; draft?: boolean; actor?: ActorContext | null }, limiter = createIpRateLimiter()): Promise<SubmitResult> {
   const form = await deps.store.findFormByUid(input.siteId, input.formUid)
   if (!form || form.status !== 'published') throw new ApiError(404, 'FORM_NOT_FOUND', 'Formulaire introuvable.')
+  assertSubmitAccess(form, input.actor ?? null)
   if (form.honeypot && input.data[form.honeypot]) {
     const submission = await deps.store.createSubmission({ siteId: input.siteId, formId: form.id, data: {}, ip: input.ip, status: 'spam' })
     return { ok: true, status: 'spam', submission }
   }
   if (!limiter.check(input.ip ?? null)) throw new ApiError(429, 'RATE_LIMITED', 'Trop de soumissions, réessayez plus tard.')
-  const errors = validateSubmission(form, input.data)
+  const computed = computeFormValues(form.fields, input.data)
+  const errors = input.draft ? [] : validateSubmissionV2(form, input.data, computed)
   if (errors.length > 0) return { ok: false, status: 'invalid', errors }
-  const submission = await deps.store.createSubmission({ siteId: input.siteId, formId: form.id, data: input.data, ip: input.ip })
+  const moderationStatus = input.draft ? 'draft' : form.moderationEnabled ? 'pending' : 'published'
+  const token = (form.accessPolicy as { editOwn?: boolean } | undefined)?.editOwn ? editToken() : undefined
+  let submission = await deps.store.createSubmission({ siteId: input.siteId, formId: form.id, data: input.data, ip: input.ip, computed, moderationStatus, ownerUserId: input.actor?.type === 'user' ? input.actor.id : null, editTokenHash: token?.hash })
+  if (form.contentMapping && moderationStatus === 'published' && deps.documents) {
+    const targetDocumentId = await createMappedContent(deps.documents, form, submission)
+    if (targetDocumentId) submission = await deps.store.updateSubmission(submission.id, { targetDocumentId, computed, moderationStatus }) ?? submission
+  }
   await deps.events?.emit({ type: 'form.submitted', siteId: input.siteId, documentId: form.id, entityUid: form.entityUid ?? undefined, payload: { formUid: form.uid, submissionId: submission.id } })
   await deps.enqueue?.(FORMS_NOTIFY_QUEUE, 'notify', { siteId: input.siteId, formUid: form.uid, submissionId: submission.id }).catch(() => undefined)
-  return { ok: true, status: 'received', submission }
+  return { ok: true, status: 'received', submission, editToken: token?.token }
 }

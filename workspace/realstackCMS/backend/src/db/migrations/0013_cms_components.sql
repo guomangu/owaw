@@ -1,5 +1,5 @@
 -- Phase 3 / D08 : composants réutilisables par site (champs `component` et `blocks` polymorphes).
--- Pas de ON DELETE CASCADE (invariant du dépôt) : nettoyage applicatif côté store.
+-- Nettoyage applicatif des dépendances côté store.
 CREATE TABLE IF NOT EXISTS cms_components (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   site_id uuid NOT NULL REFERENCES cms_sites(id),

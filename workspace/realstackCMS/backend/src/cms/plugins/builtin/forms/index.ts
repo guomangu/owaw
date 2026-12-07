@@ -18,7 +18,7 @@ export function formsPlugin(
   store: FormStore = createDrizzleFormStore(),
   enqueue: (queue: string, name: string, payload: unknown) => Promise<unknown> = async (queue, name, payload) => enqueueCmsJob(queue, name, payload as never)
 ): CmsPlugin {
-  const deps = { store, events: ctx.cms?.events, enqueue }
+  const deps = { store, events: ctx.cms?.events, enqueue, documents: ctx.cms ? { documents: (siteId: string, entityUid: string) => ctx.cms!.documents.documents(siteId, entityUid) } : undefined }
   return {
     name: FORMS_PLUGIN_NAME,
     version: '1.0.0',

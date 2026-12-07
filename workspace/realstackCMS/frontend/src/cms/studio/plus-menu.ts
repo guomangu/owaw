@@ -46,6 +46,7 @@ export function buildPlusGroups(slug: string): MenuGroup[] {
         { label: 'Utilisateurs finaux', hint: 'Gérez les comptes publics.', route: `/studio/${slug}/end-users` },
         { label: 'Réglages', hint: 'Profil et configuration email.', route: `/studio/${slug}/settings` },
         { label: 'Canvas visuel', hint: 'Composez vos pages sans code.', route: `/studio/${slug}/canvas` },
+        { label: 'Formulaires (Webform)', hint: 'Créez des formulaires et collectez les réponses.', route: `/studio/${slug}/forms` },
         { label: 'Taxonomies', hint: 'Classez les contenus par vocabulaire.', route: `/studio/${slug}/taxonomies` },
         { label: 'Lab Code Components', hint: 'Créez des composants sandboxés.', route: `/studio/${slug}/code-components` },
         { label: 'Intelligence artificielle', hint: 'Générez du contenu avec l’IA (clés d’accès requises).', route: `/studio/${slug}/ai` },

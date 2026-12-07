@@ -45,10 +45,10 @@ import type { TransferDeps } from './cms/transfer/transfer-service.js'
 import type { CmsContext } from './cms/cms-context.js'
 import type { Authorizer } from './cms/auth/authorizer.js'
 import type { CmsPlugin } from './cms/plugins/plugin.types.js'
+import type { FormStore } from './cms/plugins/builtin/forms/forms-store.js'
 import { createDomainResolverMiddleware, siteOriginOf } from './cms/domains/domain-resolver.js'
 import type { DomainStore } from './cms/domains/domain-store.js'
 import { registerCmsAppRoutes } from './bootstrap-app-routes.js'
-
 export interface AppDeps {
   health?: HealthDeps; corsOrigins?: string[]; cms?: CmsContext; plugins?: CmsPlugin[]
   domainResolver?: { domains: DomainStore }; internalTls?: InternalTlsDeps
@@ -70,6 +70,7 @@ export interface AppDeps {
   taxonomies?: { sites: AdminSitesDeps['sites']; store: TaxonomyStore }
   canvas?: { sites: AdminSitesDeps['sites']; store: CanvasStore; entities?: EntityStore; preview?: (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => Promise<Record<string, unknown>[]> }
   recipes?: { cms: CmsContext; sites: AdminSitesDeps['sites']; taxonomies: TaxonomyStore; authorizer?: Authorizer }
+  forms?: { store: FormStore; documents: NonNullable<import('./cms/plugins/builtin/forms/forms-service.js').FormsServiceDeps['documents']>; enqueue?: NonNullable<import('./cms/plugins/builtin/forms/forms-service.js').FormsServiceDeps['enqueue']> }
   auditLinks?: AuditLinksDeps
 }
 

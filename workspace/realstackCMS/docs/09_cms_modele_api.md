@@ -51,7 +51,9 @@ cms.documents(siteId, uid).publish(id) / .rollback(revisionId)
 | `GET/POST/PATCH/DELETE` | `/api/v1/cms/:site/:entity*`, `POST /query` | API contenu Strapi-like (filtres/populate/publish/révisions/rollback) |
 | `GET` | `/api/v1/render/:siteSlug/resolve?path=…`, `/s/:siteSlug/*`, `/sitemap.xml`, `/feed.xml`, `/feed.json` | Résolution page Canvas/blocs (`exposedFilters`, `sort`), SSR HTML (`<img>`/`<a>`/`<link rel="alternate">`), sitemap & flux RSS 2.0 / JSON Feed 1.1 |
 | `GET` | `/api/v1/render/:siteSlug/sitemap.xml` | Sitemap dynamique |
-| `POST/GET/DELETE` | `/api/v1/admin/sites/:slug/media*`, `GET /api/v1/media/:key` | Upload (MIME whitelist, 10 Mo max, stockage `uuid` anti path-traversal) |
+| `POST/GET/DELETE` | `/api/v1/admin/sites/:slug/media*`, `GET /api/v1/media/:key` | Upload (MIME whitelist, 10 Mo max, stockage `uuid`) & transformations `?preset=thumbnail|hero|webp` |
+| `GET/POST/DELETE` | `/api/v1/admin/sites/:slug/dlq*` | Dead Letter Queue webhooks (`liste`, `:id/replay`, **`replay-all`**, purge) |
+| `* /forms*`, `POST/GET /forms/:site/:uid*` | `/api/v1/admin/sites/:slug/forms*`, `/api/v1/forms/:site/:uid*` | **Webform Engine v2** (CRUD, `duplicate`, conditions `showIf`/`requiredIf`, répétiteurs, formules serveur sans `eval`, Content Creator vers `cms_documents`) |
 | `* ` | `/api/v1/admin/tokens` | Tokens IA scopés (voir [11](./11_cms_ai_control_plane.md)) |
 | `* ` | `/api/v1/ai/*`, `POST /api/v1/mcp`, `/api/v1/openapi.json` | AI Control Plane (voir [11](./11_cms_ai_control_plane.md)) |
 

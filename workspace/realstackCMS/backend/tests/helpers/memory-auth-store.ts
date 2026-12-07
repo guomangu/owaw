@@ -2,24 +2,14 @@ import { randomUUID } from 'node:crypto'
 import type { AuthStore, CreateSessionInput, CreateUserInput, InvitationDef, MemberDef, RotateSessionInput, SessionDef, UserDef } from '../../src/cms/auth/user-store.js'
 import { ApiError } from '../../src/lib/errors.js'
 
-const ROLE_PERMS: Record<string, string[]> = {
-  admin: ['*'],
-  architect: ['site:*', 'schema:*', 'content:*', 'ai:read'],
-  editor: ['content:*'],
-  reviewer: ['content:read', 'content:write'],
-  viewer: ['content:read'],
-}
-
-type UserRow = UserDef & { passwordHash: string | null }
-type InvitationRow = InvitationDef & { tokenHash: string }
-
+const ROLE_PERMS: Record<string, string[]> = { admin: ['*'], architect: ['site:*', 'schema:*', 'content:*', 'ai:read'], editor: ['content:*'], reviewer: ['content:read', 'content:write'], viewer: ['content:read'] }
 /** AuthStore en mémoire pour les tests (aucune DB). */
 export function createMemoryAuthStore(): AuthStore & { users: UserDef[]; sessions: SessionDef[] } {
-  const users: UserRow[] = []
+  const users: (UserDef & { passwordHash: string | null })[] = []
   const sessions: SessionDef[] = []
-  const invitations: InvitationRow[] = []
+  const invitations: (InvitationDef & { tokenHash: string })[] = []
   const members: MemberDef[] = []
-  const pub = (u: UserRow): UserDef => {
+  const pub = (u: UserDef & { passwordHash: string | null }): UserDef => {
     const { passwordHash, ...rest } = u
     void passwordHash
     return rest
@@ -27,7 +17,7 @@ export function createMemoryAuthStore(): AuthStore & { users: UserDef[]; session
   const store: AuthStore = {
     createUser: async (input: CreateUserInput) => {
       if (users.some((u) => u.email === input.email)) throw new ApiError(409, 'USER_CONFLICT', 'Email déjà utilisé.')
-      const user: UserRow = { id: randomUUID(), email: input.email, displayName: input.displayName, roleSlug: input.roleSlug ?? 'viewer', accountStatus: 'ACTIVE', hasPassword: Boolean(input.passwordHash), passwordHash: input.passwordHash ?? null, createdAt: new Date().toISOString() }
+      const user: UserDef & { passwordHash: string | null } = { id: randomUUID(), email: input.email, displayName: input.displayName, roleSlug: input.roleSlug ?? 'viewer', accountStatus: 'ACTIVE', hasPassword: Boolean(input.passwordHash), passwordHash: input.passwordHash ?? null, createdAt: new Date().toISOString() }
       users.push(user)
       return pub(user)
     },
@@ -71,7 +61,7 @@ export function createMemoryAuthStore(): AuthStore & { users: UserDef[]; session
       for (const s of sessions) if (s.userId === userId) s.revokedAt = new Date().toISOString()
     },
     createInvitation: async (input) => {
-      const inv: InvitationRow = { id: randomUUID(), email: input.email, siteId: input.siteId, roleSlug: input.roleSlug, expiresAt: input.expiresAt.toISOString(), acceptedAt: null, tokenHash: input.tokenHash }
+      const inv: InvitationDef & { tokenHash: string } = { id: randomUUID(), email: input.email, siteId: input.siteId, roleSlug: input.roleSlug, expiresAt: input.expiresAt.toISOString(), acceptedAt: null, tokenHash: input.tokenHash }
       invitations.push(inv)
       const { tokenHash, ...rest } = inv
       void tokenHash

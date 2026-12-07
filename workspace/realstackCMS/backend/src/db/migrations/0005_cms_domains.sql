@@ -1,9 +1,9 @@
 -- Domaines personnalisés par site : vérification DNS (TXT _realstack-verify) + statut TLS
 -- (Caddy on-demand TLS interroge GET /internal/tls-ask?domain=...).
--- NB : ON DELETE CASCADE ici uniquement car un domaine est une config jetable attachée au site.
+-- Le nettoyage des domaines liés à un site est géré explicitement par le store.
 CREATE TABLE IF NOT EXISTS cms_site_domains (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  site_id uuid NOT NULL REFERENCES cms_sites(id) ON DELETE CASCADE,
+  site_id uuid NOT NULL REFERENCES cms_sites(id),
   hostname text NOT NULL,
   role text NOT NULL DEFAULT 'alias' CHECK (role IN ('primary', 'alias', 'preview', 'api')),
   redirect_to_primary boolean NOT NULL DEFAULT false,
