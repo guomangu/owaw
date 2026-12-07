@@ -1,5 +1,4 @@
-import { allowAllAuthorizer, type Authorizer } from './auth/authorizer.js'
-import { createSchemaLoader } from './admin/schema-loader.js'
+import { allowAllAuthorizer, type Authorizer } from './auth/authorizer.js'; import { createSchemaLoader } from './admin/schema-loader.js'
 import { createDefaultStores } from './cms-context.defaults.js'
 import { createSchemaService, type SchemaService } from './admin/schema-service.js'
 import type { EntityStore, FieldStore } from './admin/entity-store.types.js'
@@ -29,11 +28,11 @@ import type { WorkflowStore } from './collaboration/workflow-store.js'
 import type { RoleStore } from './auth/role-store.js'
 import type { EndUserStore } from './auth/end-user-store.js'
 import type { CanvasStore } from './canvas/canvas-store.js'
-import type { EmailTemplateStore } from './emails/email-store.js'; import type { EsignStore } from './esign/esign-store.js'; import type { RedirectStore } from './redirects/redirect-store.js'; import type { LicenseStore } from './licenses/license-store.js'; import type { PodcastStore } from './podcasts/podcast-store.js'
-import type { StatusStore } from './status-page/status-store.js'; import type { ExperimentStore } from './experiments/experiment-store.js'; import type { SocialStore } from './social/social-store.js'; import type { PortalStore } from './portal/portal-store.js'; import type { InvoiceStore } from './invoices/invoice-store.js'
-import type { GeoLocatorStore } from './geo-locator/geo-locator-store.js'; import type { ConsentStore } from './consent/consent-store.js'; import type { FeedbackStore } from './feedback/feedback-store.js'; import type { SmartTableStore } from './smart-tables/smart-table-store.js'; import type { BrandKitStore } from './brand-kit/brand-kit-store.js'
-import type { WebhookPortalStore } from './webhook-portal/webhook-portal-store.js'; import type { OnboardingStore } from './onboarding/onboarding-store.js'; import type { TaskRunnerStore } from './task-runner/task-runner-store.js'; import type { LoyaltyStore } from './loyalty/loyalty-store.js'; import type { ImporterStore } from './importers/importer-store.js'
-import type { ApiMappingStore } from './api-mappings/api-mapping-store.js'; import type { VisualFlowStore } from './visual-flows/visual-flow-store.js'
+import type { EmailTemplateStore } from './emails/email-store.js'; import type { EsignStore } from './esign/esign-store.js'; import type { RedirectStore } from './redirects/redirect-store.js'; import type { LicenseStore } from './licenses/license-store.js'; import type { PodcastStore } from './podcasts/podcast-store.js'; import type { PlatformStore } from './admin/content-platform-stores.js'
+import type { StatusStore } from './status-page/status-store.js'; import type { ExperimentStore } from './experiments/experiment-store.js'; import type { SocialStore } from './social/social-store.js'; import type { PortalStore } from './portal/portal-store.js'; import type { InvoiceStore } from './invoices/invoice-store.js'; import type { GeoLocatorStore } from './geo-locator/geo-locator-store.js'; import type { ConsentStore } from './consent/consent-store.js'
+import type { FeedbackStore } from './feedback/feedback-store.js'; import type { SmartTableStore } from './smart-tables/smart-table-store.js'; import type { BrandKitStore } from './brand-kit/brand-kit-store.js'
+import type { WebhookPortalStore } from './webhook-portal/webhook-portal-store.js'; import type { OnboardingStore } from './onboarding/onboarding-store.js'; import type { TaskRunnerStore } from './task-runner/task-runner-store.js'; import type { LoyaltyStore } from './loyalty/loyalty-store.js'; import type { ImporterStore } from './importers/importer-store.js'; import type { ApiMappingStore } from './api-mappings/api-mapping-store.js'; import type { VisualFlowStore } from './visual-flows/visual-flow-store.js'
+import type { CraftStore } from './admin/craft-store-types.js'
 export interface CmsContext {
   sites: SiteStore; entities: EntityStore
   fields: FieldStore; registry: SchemaRegistry
@@ -58,6 +57,8 @@ export interface CmsContext {
   geoLocator: GeoLocatorStore; consent: ConsentStore; feedback: FeedbackStore; smartTables: SmartTableStore; brandKit: BrandKitStore
   webhookPortal: WebhookPortalStore; onboarding: OnboardingStore; taskRunner: TaskRunnerStore; loyalty: LoyaltyStore; importers: ImporterStore
   apiMappings: ApiMappingStore; visualFlows: VisualFlowStore
+  craft: CraftStore
+  platform: PlatformStore
 }
 /** Construit le contexte CMS par d\u00e9faut (Drizzle/Postgres) avec surcharges de test possibles. */
 export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContext {
@@ -93,5 +94,7 @@ export function createCmsContext(overrides: Partial<CmsContext> = {}): CmsContex
     geoLocator: overrides.geoLocator ?? d.geoLocator, consent: overrides.consent ?? d.consent, feedback: overrides.feedback ?? d.feedback, smartTables: overrides.smartTables ?? d.smartTables, brandKit: overrides.brandKit ?? d.brandKit,
     webhookPortal: overrides.webhookPortal ?? d.webhookPortal, onboarding: overrides.onboarding ?? d.onboarding, taskRunner: overrides.taskRunner ?? d.taskRunner, loyalty: overrides.loyalty ?? d.loyalty, importers: overrides.importers ?? d.importers,
     apiMappings: overrides.apiMappings ?? d.apiMappings, visualFlows: overrides.visualFlows ?? d.visualFlows,
+    craft: overrides.craft ?? d.craft,
+    platform: overrides.platform ?? d.platform,
   }
 }

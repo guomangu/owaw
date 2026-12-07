@@ -41,6 +41,8 @@ export const FieldInputSchema = z.object({
   position: z.number().int().min(0).default(0),
   private: z.boolean().default(false),
   configurable: z.boolean().default(true),
+  tabName: z.string().max(120).nullable().optional(), widthPct: z.union([z.literal(25), z.literal(50), z.literal(75), z.literal(100)]).default(100),
+  conditionJson: z.unknown().optional(), helpText: z.string().max(2000).nullable().optional(), reusableFieldId: z.string().uuid().nullable().optional(),
 })
 
 export const FieldPatchSchema = FieldInputSchema.partial().omit({ name: true, fieldType: true })

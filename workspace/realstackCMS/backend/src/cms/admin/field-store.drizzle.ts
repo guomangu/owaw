@@ -3,6 +3,7 @@ import { getDb } from '../../db/client.js'
 import { cmsFields } from '../../db/schema.js'
 import { ApiError } from '../../lib/errors.js'
 import { fieldRowToDef } from './mappers.js'
+import { fieldToStorage } from './mappers.js'
 import type { FieldDef } from '../registry/registry.types.js'
 import type { FieldInput, FieldPatch, FieldStore } from './entity-store.types.js'
 
@@ -28,13 +29,13 @@ export function createDrizzleFieldStore(): FieldStore {
       return row ? fieldRowToDef(row) : null
     },
     add: async (entityTypeId, input) => {
-      const [row] = await db().insert(cmsFields).values({ ...input, entityTypeId }).returning()
+      const [row] = await db().insert(cmsFields).values({ ...fieldToStorage(input as any), entityTypeId } as any).returning()
       return fieldRowToDef(row)
     },
     update: async (entityTypeId, name, patch) => {
       const [row] = await db()
         .update(cmsFields)
-        .set({ ...patch, updatedAt: new Date() })
+        .set({ ...fieldToStorage(patch as any), updatedAt: new Date() } as any)
         .where(and(eq(cmsFields.entityTypeId, entityTypeId), eq(cmsFields.name, name)))
         .returning()
       if (!row) notFound('FIELD_NOT_FOUND', `Champ "${name}" introuvable.`)

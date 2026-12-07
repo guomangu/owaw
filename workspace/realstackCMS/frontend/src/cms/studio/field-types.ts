@@ -18,6 +18,7 @@ export const FIELD_TYPE_CATEGORIES: FieldTypeCategory[] = [
   { category: 'Relations & Blocs', fields: [
     field('relation', 'Relation', 'Lien vers une fiche'), field('media', 'Image ou fichier', 'Médiathèque'),
     field('component', 'Composant', 'Bloc réutilisable'), field('blocks', 'Blocs', 'Blocs dynamiques'),
+    field('matrix', 'Matrice de blocs', 'Blocs édités en cartes ou index'),
     field('computed', 'Calculé', 'Valeur dérivée'),
   ] },
 ];

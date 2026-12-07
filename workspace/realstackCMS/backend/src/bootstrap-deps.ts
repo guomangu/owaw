@@ -92,7 +92,7 @@ export async function buildAppDeps(cms: CmsContext): Promise<{ appDeps: AppDeps;
       audit: cms.audit, tagCache: cms.tagCache, domains: cms.domains, expo: cms.expo, events: cms.events,
       embeddings: createDrizzleEmbeddingStore(), embedder: createEmbedder(), plugins, canvas: cms.canvas,
       taxonomies: createDrizzleTaxonomyStore(), schemaService: cms.schemaService, documents: cms.documents,
-      status: cms.status, experiments: cms.experiments, social: cms.social, portal: cms.portal, invoices: cms.invoices, geoLocator: cms.geoLocator, consent: cms.consent, feedback: cms.feedback, smartTables: cms.smartTables, brandKit: cms.brandKit, webhookPortal: cms.webhookPortal, onboarding: cms.onboarding, taskRunner: cms.taskRunner, loyalty: cms.loyalty, importers: cms.importers, apiMappings: cms.apiMappings, visualFlows: cms.visualFlows,
+      status: cms.status, experiments: cms.experiments, social: cms.social, portal: cms.portal, invoices: cms.invoices, geoLocator: cms.geoLocator, consent: cms.consent, feedback: cms.feedback, smartTables: cms.smartTables, brandKit: cms.brandKit, webhookPortal: cms.webhookPortal, onboarding: cms.onboarding, taskRunner: cms.taskRunner, loyalty: cms.loyalty, importers: cms.importers, apiMappings: cms.apiMappings, visualFlows: cms.visualFlows, platform: cms.platform,
       redirects,
       forms: formStore, emailStudio: cms.emailTemplates, esign: cms.esign, redirectStore: cms.redirects, licenses: cms.licenses, podcasts: cms.podcasts,
     },

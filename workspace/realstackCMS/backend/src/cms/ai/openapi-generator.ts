@@ -5,6 +5,7 @@ import { OPENAPI_FEATURE_PATHS } from './openapi-feature-paths.js'
 import { OPENAPI_FEATURE_PATHS_V2 } from './openapi-feature-paths-v2.js'
 import { OPENAPI_FEATURE_PATHS_V3 } from './openapi-feature-paths-v3.js'
 import { OPENAPI_FEATURE_PATHS_V4 } from './openapi-feature-paths-v4.js'
+import { OPENAPI_FEATURE_PATHS_V6 } from './openapi-feature-paths-v6.js'
 
 const JSON_TYPE: Record<string, Record<string, unknown>> = {
   string: { type: 'string' },
@@ -46,7 +47,7 @@ export function generateOpenApi(siteSlug: string | undefined, entityTypes: Entit
   return {
     openapi: '3.1.0',
     info: { title: siteSlug ? `RealStack CMS — ${siteSlug}` : 'RealStack CMS', version: '1.0.0' },
-    paths: { ...OPENAPI_SYSTEM_PATHS, ...OPENAPI_FEATURE_PATHS, ...OPENAPI_FEATURE_PATHS_V2, ...OPENAPI_FEATURE_PATHS_V3, ...OPENAPI_FEATURE_PATHS_V4 },
+    paths: { ...OPENAPI_SYSTEM_PATHS, ...OPENAPI_FEATURE_PATHS, ...OPENAPI_FEATURE_PATHS_V2, ...OPENAPI_FEATURE_PATHS_V3, ...OPENAPI_FEATURE_PATHS_V4, ...OPENAPI_FEATURE_PATHS_V6 },
     components: { schemas },
   }
 }

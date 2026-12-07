@@ -27,8 +27,7 @@ import { PgEmailTemplateStore } from './emails/email-pg-store.js'; import { InMe
 import { PgEsignStore } from './esign/esign-pg-store.js'; import { InMemoryEsignStore } from './esign/esign-store.js'
 import { PgRedirectStore } from './redirects/redirect-pg-store.js'; import { InMemoryRedirectStore } from './redirects/redirect-store.js'
 import { PgLicenseStore } from './licenses/license-pg-store.js'; import { InMemoryLicenseStore } from './licenses/license-store.js'
-import { PgPodcastStore } from './podcasts/podcast-pg-store.js'; import { InMemoryPodcastStore } from './podcasts/podcast-store.js'
-import { getDb } from '../db/client.js'
+import { PgPodcastStore } from './podcasts/podcast-pg-store.js'; import { InMemoryPodcastStore } from './podcasts/podcast-store.js'; import { getDb } from '../db/client.js'
 import { InMemoryStatusStore } from './status-page/status-store.js'; import { PgStatusStore } from './status-page/status-pg-store.js'
 import { InMemoryExperimentStore } from './experiments/experiment-store.js'; import { PgExperimentStore } from './experiments/experiment-pg-store.js'
 import { InMemorySocialStore } from './social/social-store.js'; import { PgSocialStore } from './social/social-pg-store.js'
@@ -45,8 +44,7 @@ import { TaskRunnerStore } from './task-runner/task-runner-store.js'; import { T
 import { LoyaltyStore } from './loyalty/loyalty-store.js'; import { LoyaltyPgStore } from './loyalty/loyalty-pg-store.js'
 import { ImporterStore } from './importers/importer-store.js'; import { ImporterPgStore } from './importers/importer-pg-store.js'
 import { ApiMappingStore } from './api-mappings/api-mapping-store.js'; import { ApiMappingPgStore } from './api-mappings/api-mapping-pg-store.js'
-import { VisualFlowStore } from './visual-flows/visual-flow-store.js'; import { VisualFlowPgStore } from './visual-flows/visual-flow-pg-store.js'
-/** Stores Drizzle/Postgres par défaut du contexte CMS (une seule source de vérité). */
+import { VisualFlowStore } from './visual-flows/visual-flow-store.js'; import { VisualFlowPgStore } from './visual-flows/visual-flow-pg-store.js'; import { InMemoryCraftStore, PgCraftStore } from './admin/craft-stores.js'; import { InMemoryContentPlatformStore, PgContentPlatformStore } from './admin/content-platform-stores.js'
 export function createDefaultStores() {
   const hasDb = Boolean(process.env.DATABASE_URL)
   return {
@@ -96,5 +94,7 @@ export function createDefaultStores() {
     importers: hasDb ? new ImporterPgStore(getDb()) : new ImporterStore(),
     apiMappings: hasDb ? new ApiMappingPgStore(getDb()) : new ApiMappingStore(),
     visualFlows: hasDb ? new VisualFlowPgStore(getDb()) : new VisualFlowStore(),
+    craft: hasDb ? new PgCraftStore(getDb()) : new InMemoryCraftStore(),
+    platform: hasDb ? new PgContentPlatformStore(getDb()) : new InMemoryContentPlatformStore(),
   }
 }

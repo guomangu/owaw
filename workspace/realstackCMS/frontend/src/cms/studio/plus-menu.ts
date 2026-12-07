@@ -10,7 +10,6 @@ export interface MenuGroup {
   items: MenuItem[];
 }
 
-/** Groupes « grouper les groupes » (docs/14 §2) : chaque groupe a une intention en 1 ligne. */
 export function buildPlusGroups(slug: string): MenuGroup[] {
   return [
     {
@@ -44,6 +43,7 @@ export function buildPlusGroups(slug: string): MenuGroup[] {
         { label: 'Workflows', hint: 'Validez vos contenus par étapes.', route: `/studio/${slug}/workflows` },
         { label: 'API Mapper', hint: 'Mappez des sources externes vers vos entités.', route: `/studio/${slug}/api-mapper` },
         { label: 'Visual flows', hint: 'Assemblez des automatisations visuelles.', route: `/studio/${slug}/flows` },
+        { label: 'GraphQL Playground', hint: 'Exécutez et sauvegardez des requêtes GraphQL.', route: `/studio/${slug}/graphql` }, { label: 'Content Staging', hint: 'Comparez et promouvez vos environnements.', route: `/studio/${slug}/staging` },
         { label: 'Journal d’activité', hint: 'Consultez les actions récentes.', route: `/studio/${slug}/audit-logs` },
         { label: 'Statistiques', hint: 'Suivez les visites et événements de votre site.', route: `/studio/${slug}/analytics` },
         { label: 'Commerce', hint: 'Gérez vos produits, coupons et commandes.', route: `/studio/${slug}/commerce` },

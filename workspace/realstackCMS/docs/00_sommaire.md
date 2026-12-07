@@ -13,7 +13,7 @@
 | 3 | [03_backend_db_modele.md](./03_backend_db_modele.md) | API Hono, Drizzle/PostGIS, migrations `[IMPL]` + EAV/États/Auth `[SPEC]` | Backend, SQL, schéma, endpoints |
 | 4 | [04_api_cache_harvester.md](./04_api_cache_harvester.md) | Souveraineté, Cache/SWR/ETag/Bloom, Harvester BullMQ/Zod, adaptateurs | API externes, queues Redis, ingestion |
 | 5 | [05_frontend_spa_offline.md](./05_frontend_spa_offline.md) | Expo Router, composants `[IMPL]` + SPA ancrée/ScrollSpy, Zero CLS, Offline/SEO `[SPEC]` | Frontend, écrans, navigation, hors-ligne |
-| 6 | [06_charte_ux_ui.md](./06_charte_ux_ui.md) | Jakob/Hick/Fitts, tokens `theme.ts`, verre empilé (≤3 cartes), tags/micro-labels, AA/senior | Tout composant/style UI |
+| 6 | [06_charte_ux_ui.md](./06_charte_ux_ui.md) | Jakob/Hick/Fitts, tokens `theme.ts`/`craft-tokens.ts`, Craft CMS 5 Control Panel, CraftSidebar, éditeur 2 colonnes, Matrix/SlideOutDrawer, verre empilé, AA | UI publique & Studio Craft |
 | 7 | [07_avancement_tests.md](./07_avancement_tests.md) | État réel, commandes de tests, validations, pièges ops, roadmap | Planification, QA, fin de session |
 | 8 | [08_protocoles_templates.md](./08_protocoles_templates.md) | Protocole "Copier et Faire Mieux" + Template Feature Doc + cycle sync | Audit concurrentiel, nouvelle doc |
 | 9 | [09_cms_modele_api.md](./09_cms_modele_api.md) | CMS multi-sites : schéma modulaire, Document Service Engine, API REST, workers | Backend CMS, schémas vivants, documents |

@@ -38,6 +38,7 @@ export interface FieldInput {
   position?: number
   private?: boolean
   configurable?: boolean
+  tabName?: string | null; widthPct?: 25 | 50 | 75 | 100; conditionJson?: unknown; helpText?: string | null; reusableFieldId?: string | null
 }
 
 export type FieldPatch = Partial<Omit<FieldInput, 'name' | 'fieldType'>>

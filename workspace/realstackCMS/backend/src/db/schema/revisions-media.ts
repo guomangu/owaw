@@ -39,6 +39,8 @@ export const cmsMedia = pgTable(
     height: integer('height'),
     focalX: doublePrecision('focal_x').notNull().default(0.5),
     focalY: doublePrecision('focal_y').notNull().default(0.5),
+    cropJson: jsonb('crop_json'),
+    rotateDeg: integer('rotate_deg').default(0),
     blurhash: text('blurhash'),
     altText: text('alt_text').notNull().default(''),
     folderId: uuid('folder_id'),

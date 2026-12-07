@@ -14,13 +14,12 @@ import type { CanvasStore } from '../cms/canvas/canvas-store.js'
 import type { TaxonomyStore } from '../cms/canvas/taxonomy-store.js'
 import type { SchemaService } from '../cms/admin/schema-service.js'
 import type { createDocumentService } from '../cms/documents/document-service.js'
-import type { RedirectStore } from '../cms/seo/redirect-store.js'; import type { FormStore } from '../cms/plugins/builtin/forms/forms-store.js'; import type { EmailTemplateStore } from '../cms/emails/email-store.js'; import type { EsignStore } from '../cms/esign/esign-store.js'; import type { RedirectStore as CmsRedirectStore } from '../cms/redirects/redirect-store.js'; import type { LicenseStore } from '../cms/licenses/license-store.js'; import type { PodcastStore } from '../cms/podcasts/podcast-store.js'
+import type { PlatformStore } from '../cms/admin/content-platform-stores.js'; import type { RedirectStore } from '../cms/seo/redirect-store.js'; import type { FormStore } from '../cms/plugins/builtin/forms/forms-store.js'; import type { EmailTemplateStore } from '../cms/emails/email-store.js'; import type { EsignStore } from '../cms/esign/esign-store.js'; import type { RedirectStore as CmsRedirectStore } from '../cms/redirects/redirect-store.js'; import type { LicenseStore } from '../cms/licenses/license-store.js'; import type { PodcastStore } from '../cms/podcasts/podcast-store.js'
 import type { StatusStore } from '../cms/status-page/status-store.js'; import type { ExperimentStore } from '../cms/experiments/experiment-store.js'; import type { SocialStore } from '../cms/social/social-store.js'; import type { PortalStore } from '../cms/portal/portal-store.js'; import type { InvoiceStore } from '../cms/invoices/invoice-store.js'
 import type { GeoLocatorStore } from '../cms/geo-locator/geo-locator-store.js'; import type { ConsentStore } from '../cms/consent/consent-store.js'; import type { FeedbackStore } from '../cms/feedback/feedback-store.js'; import type { SmartTableStore } from '../cms/smart-tables/smart-table-store.js'; import type { BrandKitStore } from '../cms/brand-kit/brand-kit-store.js'
 import type { WebhookPortalStore } from '../cms/webhook-portal/webhook-portal-store.js'; import type { OnboardingStore } from '../cms/onboarding/onboarding-store.js'; import type { TaskRunnerStore } from '../cms/task-runner/task-runner-store.js'; import type { LoyaltyStore } from '../cms/loyalty/loyalty-store.js'; import type { ImporterStore } from '../cms/importers/importer-store.js'
 import type { ApiMappingStore } from '../cms/api-mappings/api-mapping-store.js'; import type { VisualFlowStore } from '../cms/visual-flows/visual-flow-store.js'
-import { collectPluginMcpTools } from '../cms/plugins/plugin-registry.js'
-import { ApiError } from '../lib/errors.js'
+import { collectPluginMcpTools } from '../cms/plugins/plugin-registry.js'; import { ApiError } from '../lib/errors.js'
 export interface McpDeps {
   sites: SiteStore
   registry: SchemaRegistry
@@ -50,6 +49,7 @@ export interface McpDeps {
   geoLocator?: GeoLocatorStore; consent?: ConsentStore; feedback?: FeedbackStore; smartTables?: SmartTableStore; brandKit?: BrandKitStore
   webhookPortal?: WebhookPortalStore; onboarding?: OnboardingStore; taskRunner?: TaskRunnerStore; loyalty?: LoyaltyStore; importers?: ImporterStore
   apiMappings?: ApiMappingStore; visualFlows?: VisualFlowStore
+  platform?: PlatformStore
 }
 interface JsonRpcRequest {
   jsonrpc: '2.0'

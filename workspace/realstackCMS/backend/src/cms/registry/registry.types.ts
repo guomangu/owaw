@@ -6,6 +6,7 @@ export const FIELD_TYPES = [
   'media', 'geo_point', 'relation', 'json', 'computed', 'component', 'blocks',
   'decimal', 'biginteger', 'time', 'password', 'color',
   'taxonomy',
+  'matrix',
 ] as const
 export type FieldType = (typeof FIELD_TYPES)[number]
 
@@ -37,6 +38,11 @@ export interface FieldDef {
   position: number
   private?: boolean
   configurable?: boolean
+  tabName?: string | null
+  widthPct?: 25 | 50 | 75 | 100
+  conditionJson?: unknown
+  helpText?: string | null
+  reusableFieldId?: string | null
 }
 
 export interface EntityTypeDef {

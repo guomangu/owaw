@@ -61,7 +61,15 @@ Une **unique couche de verre dépoli translucide** (faible opacité teintée + l
 - **Contraste & Clarté :** WCAG AA (`≥ 4.5:1` texte, `≥ 3:1` titres), jamais d'information uniquement par couleur ; vocabulaire simple, libellés explicites (`Enregistrer mes informations` > `OK`), icônes + texte, retour visible.
 - **Focus & Zoom :** cibles ≥ `48 × 48 px`, focus clavier contrasté, utilisable à **200 % de zoom** sans chevauchement, aucune action chronométrée.
 
-## 6. Checklist UI avant Mise en Production
+## 6. Craft CMS 5 Control Panel — Système éditorial `[IMPL]`
+
+- **Tokens Craft (`craft-tokens.ts`) :** centraliser couleurs de surfaces, typographie, espacements, rayons, ombres, focus et états sémantiques. Les tokens Craft priment dans le Control Panel éditorial, sans casser les tokens de marque du site public ; contraste AA et focus clavier restent obligatoires.
+- **CraftSidebar :** navigation persistante à gauche, largeur stable et mode réduit accessible. Employer le vocabulaire métier Craft (`Entrées`, `Catégories`, `Assets`, `Modélisation`, `Paramètres`) et conserver le lanceur rapide `Cmd/Ctrl+K` avec recherche filtrante.
+- **Two-Column Entry Editor :** colonne principale dédiée au contenu, `DetailsPane` secondaire pour état, dates, slug et métadonnées. Sur écrans étroits, le panneau passe en tiroir sans perte de contexte ni déplacement des actions principales.
+- **Matrix :** offrir les modes `Blocs`, `Cartes` et `Index` sur le même contenu ; réordonner, réduire et éditer les blocs sans perdre leurs valeurs. `SlideOutDrawer` porte les éditions imbriquées et revient à l'éditeur parent à la fermeture.
+- **Element Index :** vues `Tableau` et `Cartes` conservent filtres, sélection et personnalisation des colonnes. Les bascules d'affichage doivent être explicites, persistantes et accessibles au clavier.
+
+## 7. Checklist UI avant Mise en Production
 
 - [ ] **Jakob / SPA :** conventions canoniques respectées, zéro rechargement de page.
 - [ ] **Chromie douce :** zéro `#FFFFFF` en fond clair, zéro `#000000` atteint en sombre.

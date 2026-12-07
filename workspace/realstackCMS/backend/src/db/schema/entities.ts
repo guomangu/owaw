@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { boolean, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
+import { boolean, check, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 import { cmsSites } from './sites.js'
 
 /** Types d'entit\u00e9s d'un site (collection ou single type). */
@@ -46,6 +46,11 @@ export const cmsFields = pgTable(
     name: text('name').notNull(),
     label: text('label').notNull(),
     fieldType: text('field_type').notNull(),
+    tabName: text('tab_name').default('Contenu'),
+    widthPct: integer('width_pct').notNull().default(100),
+    conditionJson: jsonb('condition_json'),
+    helpText: text('help_text'),
+    reusableFieldId: uuid('reusable_field_id'),
     required: boolean('required').notNull().default(false),
     uniqueValue: boolean('unique_value').notNull().default(false),
     indexed: boolean('indexed').notNull().default(false),
@@ -62,6 +67,7 @@ export const cmsFields = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    check('cms_fields_width_pct_check', sql`${table.widthPct} IN (25, 50, 75, 100)`),
     uniqueIndex('cms_fields_entity_name_idx').on(table.entityTypeId, table.name),
     index('cms_fields_entity_pos_idx').on(table.entityTypeId, table.position),
   ]

@@ -34,6 +34,8 @@ export const entityToBlueprint = (e: EntityTypeDef): BP['entityTypes'][number] =
     validationRules: f.validationRules,
     relationConfig: f.relationConfig as never,
     uiHints: f.uiHints,
+    tabName: f.tabName, widthPct: f.widthPct ?? 100, conditionJson: f.conditionJson,
+    helpText: f.helpText, reusableFieldId: f.reusableFieldId,
     position: f.position,
   })),
 })

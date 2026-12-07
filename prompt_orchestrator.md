@@ -123,7 +123,7 @@ VERIFY:
 ### Phase 4 — Contrôle Visuel Navigateur & Validation Zero-to-Production
 Dès qu'une interface web/UI est modifiée :
 1. Build et démarre l'application localement sur un port vérifié.
-2. Inspecte le rendu réel **en priorité par balises DOM & arbre d'accessibilité (accessibility snapshots)** — **JAMAIS en mode image ni capture d'écran** par défaut (consommation massive de tokens incompatible avec l'autonomie longue durée) :
+2. Inspecte le rendu réel **en priorité par balises DOM & arbre d'accessibilité (accessibility snapshots)** — **JAMAIS en mode image ni capture d'écran** par défaut (consommation massive de tokens incompatible avec l'autonomie longue durée) — et **réutilise impérativement l'onglet BrowserOS neo déjà ouvert** (via `tabs` puis `navigate` sur le `tabId` existant, sans jamais ouvrir de nouveaux onglets à chaque test pour éviter de saturer la RAM) :
    - **BrowserOS neo** en priorité si connecté (`http://127.0.0.1:9010/mcp`),
    - sinon le sous-agent `browser` Antigravity (en lui interdisant explicitement `take_screenshot` / captures visuelles, en privilégiant uniquement snapshot DOM / arbre d'accessibilité / rôles sémantiques `button`/`link`/`heading`/`data-agent-*` / texte structuré) ou `a2a-gateway` (`take_snapshot`, jamais `take_screenshot` sauf demande explicite utilisateur).
 3. Vérifie : `<title>` réel, hiérarchie `<h1>`, `<label>` accessibles, absence de boutons imbriqués, 0 erreur console/hydratation/réseau, parcours critiques fonctionnels de bout en bout via l'arbre d'accessibilité et le DOM structuré.

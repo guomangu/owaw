@@ -22,6 +22,7 @@ export function siteRowToDef(row: Row): SiteDef {
 
 /** Convertit une ligne Drizzle cms_fields en FieldDef. */
 export function fieldRowToDef(row: Row): FieldDef {
+  const hints = (row.uiHints ?? {}) as Record<string, any>, craft = hints.__craft ?? {}
   return {
     id: String(row.id),
     entityTypeId: String(row.entityTypeId),
@@ -36,11 +37,18 @@ export function fieldRowToDef(row: Row): FieldDef {
     defaultValue: row.defaultValue ?? null,
     validationRules: (row.validationRules ?? {}) as Record<string, unknown>,
     relationConfig: (row.relationConfig ?? null) as RelationConfig | null,
-    uiHints: (row.uiHints ?? {}) as Record<string, unknown>,
+    uiHints: Object.fromEntries(Object.entries(hints).filter(([key]) => key !== '__craft')) as Record<string, unknown>,
+    tabName: craft.tabName ?? null, widthPct: craft.widthPct ?? 100, conditionJson: craft.conditionJson,
+    helpText: craft.helpText ?? null, reusableFieldId: craft.reusableFieldId ?? null,
     position: Number(row.position ?? 0),
     private: Boolean(row.private),
     configurable: row.configurable !== false,
   }
+}
+
+export function fieldToStorage<T extends Record<string, any>>(input: T): Record<string, any> {
+  const { tabName, widthPct, conditionJson, helpText, reusableFieldId, ...field } = input
+  return { ...field, uiHints: { ...(field.uiHints ?? {}), __craft: { tabName, widthPct, conditionJson, helpText, reusableFieldId } } }
 }
 
 /** Convertit une ligne Drizzle cms_entity_types en EntityTypeDef (fields remplis par l'appelant). */

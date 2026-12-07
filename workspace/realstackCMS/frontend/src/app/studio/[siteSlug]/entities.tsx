@@ -8,6 +8,7 @@ import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { confirmAction } from '@/cms/studio/confirm-action';
 import { EntityCardEditor } from '@/cms/studio/entity-card-editor';
 import { EntityCreateBubble } from '@/cms/studio/entity-create-bubble';
+import { FieldLayoutTab } from '@/cms/studio/field-layout-tab';import { cmsCraft } from '@/cms/api/cms-craft-client';
 import { FieldAddBubble } from '@/cms/studio/field-add-bubble';
 import { FieldConfigPanel } from '@/cms/studio/field-config-panel';
 import { EntitySettingsBubble } from '@/cms/studio/entity-settings-bubble';
@@ -57,6 +58,7 @@ export default function EntitiesScreen() {
       </View>)}
     </AsyncSection>
     <EntityCreateBubble siteSlug={slug} onCreated={reload} />
+    {data?.items[0] ? <FieldLayoutTab fields={data.items[0].fields.map(field=>({name:field.name,tabName:'Contenu',widthPct:100 as const}))} onChange={fields=>void cmsCraft.layout(slug,data.items[0].uid,{fields}).catch(()=>undefined)}/> : null}
   </ScreenShell>;
 }
 

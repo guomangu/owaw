@@ -1,26 +1,29 @@
 import { Tabs, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '@/hooks/use-theme';
 import { cmsAuth } from '@/cms/api/cms-auth-client';
 import { StudioSiteSlugProvider, useStudioSiteSlugSource } from '@/cms/studio/use-studio-site-slug';
 import { StudioTabIcon } from '@/cms/studio/tab-icons';
+import { CraftSidebar } from '@/cms/studio/craft-sidebar';
 
-/**
- * Menu du bas du Studio, ordonné selon la ligne temporelle du projet (docs/14 §4) :
- * 1. Entités (structure) → 2. Vues (logique) → 3. Cartes → 4. Pages (forme)
- * → 5. Médias (données) → 6. Plus (réglages groupés : diffusion, équipe, outils).
- * Max 6 entrées visibles (loi de Hick) ; les ateliers avancés restent atteignables
- * via router.push depuis l'écran « Plus » (href: null).
- * Tant que le routeur n'a pas fourni `siteSlug`, aucun écran enfant n'est monté :
- * les pages fetcheraient `/api/v1/admin/sites/undefined/...` (404). Si le paramètre
- * reste absent (URL invalide), retour au hub /studio.
+/** Six primary tabs stay visible; secondary tools remain reachable from the Studio sidebar.
+ * Wait for siteSlug before mounting screens to prevent requests to an undefined site.
  */
 export default function StudioSiteLayout() {
   const theme = useTheme();
   const router = useRouter();
   const siteSlug = useStudioSiteSlugSource();
   const [sessionSlug, setSessionSlug] = useState<string | null>(null);
+  const { width } = useWindowDimensions();
+  const [sidebarWidth, setSidebarWidth] = useState(240);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onWidth = (event: Event) => setSidebarWidth((event as CustomEvent<number>).detail);
+    window.addEventListener('craft-sidebar-width', onWidth);
+    return () => window.removeEventListener('craft-sidebar-width', onWidth);
+  }, []);
 
   useEffect(() => {
     if (!siteSlug) return;
@@ -42,32 +45,20 @@ export default function StudioSiteLayout() {
   if (!siteSlug || sessionSlug !== siteSlug) return <View style={{ flex: 1, backgroundColor: theme.background }} />;
   return (
     <StudioSiteSlugProvider slug={siteSlug}>
+      <View style={{ flex: 1 }}>
+      <CraftSidebar slug={siteSlug} />
+      <View style={{ flex: 1, paddingLeft: Platform.OS === 'web' && width >= 760 ? sidebarWidth : 0 }}>
       <Tabs
         screenOptions={{
           tabBarActiveTintColor: theme.accent,
           tabBarInactiveTintColor: theme.textSecondary,
           tabBarActiveBackgroundColor: theme.backgroundSelected,
           tabBarLabelStyle: { fontWeight: '600' },
-          tabBarStyle: { backgroundColor: theme.surface, borderTopColor: theme.border },
+          tabBarStyle: Platform.OS === 'web' ? { display: 'none' } : { backgroundColor: theme.surface, borderTopColor: theme.border },
           headerShown: false,
         }}>
-        <Tabs.Screen name="entities" options={{ title: 'Entités', tabBarIcon: ({ color }) => <StudioTabIcon name="entities" color={color} /> }} />
-        <Tabs.Screen name="views" options={{ title: 'Vues', tabBarIcon: ({ color }) => <StudioTabIcon name="views" color={color} /> }} />
-        <Tabs.Screen name="cards" options={{ title: 'Cartes', tabBarIcon: ({ color }) => <StudioTabIcon name="cards" color={color} /> }} />
-        <Tabs.Screen name="pages" options={{ title: 'Pages', tabBarIcon: ({ color }) => <StudioTabIcon name="pages" color={color} /> }} />
-        <Tabs.Screen name="media" options={{ title: 'Médias', tabBarIcon: ({ color }) => <StudioTabIcon name="media" color={color} /> }} />
-        <Tabs.Screen name="plus" options={{ title: 'Plus', tabBarIcon: ({ color }) => <StudioTabIcon name="plus" color={color} /> }} />
-        <Tabs.Screen name="analytics" options={{ title: 'Statistiques', href: null }} />
-        <Tabs.Screen name="commerce" options={{ title: 'Commerce', href: null }} />
-        <Tabs.Screen name="crm" options={{ title: 'CRM & Newsletters', href: null }} />
-        <Tabs.Screen name="bookings" options={{ title: 'Réservations', href: null }} />
-        <Tabs.Screen name="connectors" options={{ title: 'Connecteurs', href: null }} />
-        <Tabs.Screen name="automations" options={{ title: 'Automatisations', href: null }} />
-        <Tabs.Screen name="subscriptions" options={{ title: 'Abonnements', href: null }} />
-        <Tabs.Screen name="courses" options={{ title: 'Cours', href: null }} />
-        <Tabs.Screen name="tickets" options={{ title: 'Support', href: null }} />
-        <Tabs.Screen name="events" options={{ title: 'Événements', href: null }} />
-        <Tabs.Screen name="flags" options={{ title: 'Flags & GDPR', href: null }} />
+        <Tabs.Screen name="entities" options={{ title: 'Entités', tabBarIcon: ({ color }) => <StudioTabIcon name="entities" color={color} /> }} /><Tabs.Screen name="views" options={{ title: 'Vues', tabBarIcon: ({ color }) => <StudioTabIcon name="views" color={color} /> }} /><Tabs.Screen name="cards" options={{ title: 'Cartes', tabBarIcon: ({ color }) => <StudioTabIcon name="cards" color={color} /> }} /><Tabs.Screen name="pages" options={{ title: 'Pages', tabBarIcon: ({ color }) => <StudioTabIcon name="pages" color={color} /> }} /><Tabs.Screen name="media" options={{ title: 'Médias', tabBarIcon: ({ color }) => <StudioTabIcon name="media" color={color} /> }} /><Tabs.Screen name="plus" options={{ title: 'Plus', tabBarIcon: ({ color }) => <StudioTabIcon name="plus" color={color} /> }} />
+        <Tabs.Screen name="analytics" options={{ title: 'Statistiques', href: null }} /><Tabs.Screen name="commerce" options={{ title: 'Commerce', href: null }} /><Tabs.Screen name="crm" options={{ title: 'CRM & Newsletters', href: null }} /><Tabs.Screen name="bookings" options={{ title: 'Réservations', href: null }} /><Tabs.Screen name="connectors" options={{ title: 'Connecteurs', href: null }} /><Tabs.Screen name="automations" options={{ title: 'Automatisations', href: null }} /><Tabs.Screen name="subscriptions" options={{ title: 'Abonnements', href: null }} /><Tabs.Screen name="courses" options={{ title: 'Cours', href: null }} /><Tabs.Screen name="tickets" options={{ title: 'Support', href: null }} /><Tabs.Screen name="events" options={{ title: 'Événements', href: null }} /><Tabs.Screen name="flags" options={{ title: 'Flags & GDPR', href: null }} />
         <Tabs.Screen name="affiliates" options={{ title: 'Affiliés', href: null }} /><Tabs.Screen name="roadmap" options={{ title: 'Roadmap', href: null }} />
         <Tabs.Screen name="jobs" options={{ title: 'Emplois', href: null }} /><Tabs.Screen name="galleries" options={{ title: 'Galeries', href: null }} /><Tabs.Screen name="api-keys" options={{ title: 'Clés API', href: null }} />
         <Tabs.Screen name="quotes" options={{ title: 'Devis', href: null }} /><Tabs.Screen name="surveys" options={{ title: 'Sondages NPS', href: null }} /><Tabs.Screen name="vault" options={{ title: 'Coffre sécurisé', href: null }} /><Tabs.Screen name="classifieds" options={{ title: 'Annonces', href: null }} /><Tabs.Screen name="certificates" options={{ title: 'Certificats', href: null }} /><Tabs.Screen name="emails" options={{ title: 'Email Studio', href: null }} /><Tabs.Screen name="esign" options={{ title: 'E-Signatures', href: null }} /><Tabs.Screen name="redirects" options={{ title: 'Redirections', href: null }} /><Tabs.Screen name="licenses" options={{ title: 'Licences', href: null }} /><Tabs.Screen name="podcasts" options={{ title: 'Podcasts', href: null }} /><Tabs.Screen name="status-page" options={{ title: 'Status Page', href: null }} /><Tabs.Screen name="experiments" options={{ title: 'A/B Tests', href: null }} /><Tabs.Screen name="social" options={{ title: 'Social', href: null }} /><Tabs.Screen name="portal" options={{ title: 'Portail client', href: null }} /><Tabs.Screen name="invoices" options={{ title: 'Factures', href: null }} /><Tabs.Screen name="geo-locator" options={{ title: 'Geo Locator', href: null }} /><Tabs.Screen name="consent" options={{ title: 'Consent CMP', href: null }} /><Tabs.Screen name="feedback" options={{ title: 'Feedback', href: null }} /><Tabs.Screen name="smart-tables" options={{ title: 'Smart Tables', href: null }} /><Tabs.Screen name="brand-kit" options={{ title: 'Brand Kit', href: null }} /><Tabs.Screen name="webhook-portal" options={{ title: 'Webhook Portal', href: null }} /><Tabs.Screen name="onboarding" options={{ title: 'Onboarding', href: null }} /><Tabs.Screen name="task-runner" options={{ title: 'Task Runner', href: null }} /><Tabs.Screen name="loyalty" options={{ title: 'Loyalty', href: null }} /><Tabs.Screen name="importers" options={{ title: 'Importers', href: null }} />
@@ -87,6 +78,7 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="workflows" options={{ href: null }} />
         <Tabs.Screen name="api-mapper" options={{ href: null }} />
         <Tabs.Screen name="flows" options={{ href: null }} />
+        <Tabs.Screen name="graphql" options={{ href: null }} /><Tabs.Screen name="staging" options={{ href: null }} />
         <Tabs.Screen name="audit-logs" options={{ href: null }} />
         <Tabs.Screen name="transfer" options={{ href: null }} />
         <Tabs.Screen name="end-users" options={{ href: null }} />
@@ -95,6 +87,8 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="taxonomies" options={{ title: 'Taxonomies', href: null }} />
         <Tabs.Screen name="code-components" options={{ title: 'Code Components', href: null }} />
       </Tabs>
+      </View>
+      </View>
     </StudioSiteSlugProvider>
   );
 }

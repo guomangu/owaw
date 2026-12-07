@@ -2,7 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm'
 import { getDb } from '../../db/client.js'
 import { cmsEntityTypes, cmsFields } from '../../db/schema.js'
 import { ApiError } from '../../lib/errors.js'
-import { entityRowToDef, fieldRowToDef } from './mappers.js'
+import { entityRowToDef, fieldRowToDef, fieldToStorage } from './mappers.js'
 import type { EntityStore } from './entity-store.types.js'
 import type { FieldDef } from '../registry/registry.types.js'
 
@@ -69,7 +69,7 @@ export function createDrizzleEntityStore(): EntityStore {
         })
         .returning()
       for (const [index, field] of fields.entries()) {
-        await db().insert(cmsFields).values({ ...field, entityTypeId: row.id, position: field.position ?? index })
+        await db().insert(cmsFields).values({ ...fieldToStorage(field as any), entityTypeId: row.id, position: field.position ?? index } as any)
       }
       return entityRowToDef(row, await fieldsOf(row.id))
     },
