@@ -30,6 +30,13 @@ describe('generateOpenApi (OpenAPI 3.1 complet)', () => {
     assert.ok('/api/v1/cms/{siteSlug}/{entityUid}/semantic' in spec.paths)
     assert.ok('/api/v1/plugins' in spec.paths)
     assert.ok('/health/ready' in spec.paths)
+    for (const path of [
+      '/api/v1/render/{siteSlug}/surveys/{slug}/respond',
+      '/api/v1/admin/sites/{siteSlug}/surveys/{id}/stats',
+      '/api/v1/render/{siteSlug}/vault/{token}/access',
+      '/api/v1/admin/sites/{siteSlug}/classifieds/inquiries',
+      '/api/v1/admin/sites/{siteSlug}/certificates/{id}/revoke',
+    ]) assert.ok(path in spec.paths, `missing OpenAPI path ${path}`)
 
     const schema = spec.components.schemas.Data_article as { required: string[]; properties: Record<string, { type?: string }> }
     assert.deepEqual(schema.required, ['title'])

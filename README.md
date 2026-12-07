@@ -37,7 +37,7 @@ Toutes les variables clés sont centralisées dans [`.env`](./.env) (modèle [`.
 ```dotenv
 NEON_DEV_HOURS=12                 # Budget temps total en autonomie complète (ex. 5, 12, 24, 72)
 NEON_WORKER_TIMEOUT_SEC=3600      # Timeout max d'un worker Codex / plafond d'attente neon-wait-jobs (60 min)
-NEON_MEGAWAVE_MIN_MINUTES=10      # Durée minimum recommandée par méga-vague (Workers + Testeur avant réveil Concepteur)
+NEON_MEGAWAVE_MIN_MINUTES=30      # Durée minimum recommandée par méga-vague (Workers + Testeur avant réveil Concepteur)
 
 CODEX_DEFAULT_MODEL=gpt-6-luna
 CODEX_DEFAULT_REASONING_EFFORT=medium
