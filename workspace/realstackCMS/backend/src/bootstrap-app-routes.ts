@@ -38,15 +38,18 @@ import { createPluginsRouter } from './routes/cms-plugins.js'
 import { createAdminTaxonomiesRouter } from './routes/cms-admin-taxonomies.js'
 import { createAdminCanvasRouter } from './routes/cms-admin-canvas.js'
 import { createAdminRecipesRouter } from './routes/cms-admin-recipes.js'
+import { createAuditLinksRouter } from './routes/cms-audit-links.js'
+import { createRenderFeedsRouter } from './routes/cms-render-feeds.js'
 
 /** Monte l'ensemble des routeurs CMS, RBAC et plugins selon les dépendances injectées. */
 export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   const authorizer = deps.authorizer ?? deps.cms?.authorizer
   if (deps.adminSites) app.route('/', createAdminSitesRouter({ authorizer, ...deps.adminSites }))
   if (deps.recipes) app.route('/', createAdminRecipesRouter({ ...deps.recipes, authorizer }))
+  if (deps.auditLinks) app.route('/', createAuditLinksRouter({ ...deps.auditLinks, authorizer }))
   if (deps.adminSites && deps.cms) app.route('/', createAdminAuditRouter({ sites: deps.adminSites.sites, audit: deps.cms.audit, authorizer }))
   if (deps.taxonomies) app.route('/', createAdminTaxonomiesRouter({ sites: deps.taxonomies.sites, taxonomies: deps.taxonomies.store, authorizer }))
-  if (deps.canvas) app.route('/', createAdminCanvasRouter({ sites: deps.canvas.sites, canvas: deps.canvas.store, authorizer, preview: deps.canvas.preview }))
+  if (deps.canvas) app.route('/', createAdminCanvasRouter({ sites: deps.canvas.sites, canvas: deps.canvas.store, entities: deps.canvas.entities, authorizer, preview: deps.canvas.preview }))
   if (deps.adminSchema) app.route('/', createAdminSchemaRouter({ authorizer, ...deps.adminSchema }))
   if (deps.adminSchema) app.route('/', createAdminSchemaExtraRouter({ authorizer, ...deps.adminSchema }))
   if (deps.entityGroups) app.route('/', createAdminSchemaGroupsRouter({ authorizer, ...deps.entityGroups }))
@@ -64,6 +67,7 @@ export function registerCmsAppRoutes(app: Hono, deps: AppDeps): void {
   if (deps.documents) app.route('/', createCmsDocumentsRouter({ authorizer, ...deps.documents }))
   if (deps.presentation) app.route('/', createAdminPresentationRouter({ authorizer, ...deps.presentation }))
   if (deps.render) app.route('/', createRenderRouter({ authorizer, ...deps.render }))
+  if (deps.render) app.route('/', createRenderFeedsRouter({ sites: deps.render.sites, registry: deps.render.registry, service: deps.render.service }))
   if (deps.ssr) app.route('/', createSsrRouter(deps.ssr))
   if (deps.ai) app.route('/', createCmsAiRouter({ authorizer, ...deps.ai }))
   if (deps.tokens) app.route('/', createAdminTokensRouter({ authorizer, ...deps.tokens }))

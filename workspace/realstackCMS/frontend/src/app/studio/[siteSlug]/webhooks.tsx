@@ -11,6 +11,7 @@ import { cmsWebhooks, type Webhook } from '@/cms/api/cms-webhooks-client';
 import { ScreenShell } from '@/cms/studio/screen-shell';
 import { FormField } from '@/cms/studio/form-field';
 import { styles } from '@/cms/studio/styles/webhooks-styles';
+import { DlqPanel } from '@/cms/studio/dlq-panel';
 
 const ALL_EVENTS = ['document.*', 'schema.updated', 'domain.verified', 'expo.release.published', 'presence.changed', 'form.submitted'];
 
@@ -75,6 +76,7 @@ export default function WebhooksScreen() {
         onRetry={hooks.reload}>
         {(hooks.data?.items ?? []).map(item)}
       </AsyncSection>
+      <DlqPanel siteSlug={slug} />
       {selected ? (
         <GlassSurface depth={2} style={styles.panel}>
           <ThemedText type="smallBold">Livraisons ({deliveries.length})</ThemedText>

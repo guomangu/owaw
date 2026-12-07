@@ -20,7 +20,7 @@
 | `GET` | `/api/v1/ai/export/:siteSlug` | Export blueprint valide complet du site (entités `pathPattern`, arbres Canvas, régions globales, taxonomies) |
 | `GET` | `/api/v1/ai/snapshots?siteSlug=` | Liste des snapshots de configuration |
 | `POST` | `/api/v1/ai/snapshots/:id/rollback` | Rollback (structure uniquement, jamais de documents utilisateur supprimés) |
-| `POST` | `/api/v1/mcp` | JSON-RPC 2.0 (`tools/list`, `tools/call`) : `cms_capabilities`, `cms_get_schema`, `cms_query_documents`, `cms_create_document`, `cms_apply_blueprint`, `cms_apply_recipe`, `cms_list_snapshots`, outils Canvas/Taxonomies/Plugins |
+| `POST` | `/api/v1/mcp` | JSON-RPC 2.0 (`tools/list`, `tools/call`) : `cms_capabilities`, `cms_get_schema`, `cms_query_documents`, `cms_create_document`, `cms_apply_blueprint`, `cms_apply_recipe`, `cms_generate_canvas_tree`, `cms_audit_links`, `cms_list_snapshots`, outils Canvas/Taxonomies/Plugins |
 
 ## 3. Blueprints : planification & application idempotente `[IMPL]`
 

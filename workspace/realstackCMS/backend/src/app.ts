@@ -13,6 +13,8 @@ import type { CmsDocumentsDeps } from './routes/cms-documents.js'
 import type { PresentationDeps } from './routes/cms-admin-presentation.js'
 import type { TaxonomyStore } from './cms/canvas/taxonomy-store.js'
 import type { CanvasStore } from './cms/canvas/canvas-store.js'
+import type { EntityStore } from './cms/admin/entity-store.types.js'
+import type { AuditLinksDeps } from './routes/cms-audit-links.js'
 import type { RenderRouterDeps } from './routes/cms-render.js'
 import type { SsrRouterDeps } from './routes/cms-ssr.js'
 import type { CmsAiDeps } from './routes/cms-ai.js'
@@ -66,8 +68,9 @@ export interface AppDeps {
   email?: EmailService
   transfer?: TransferDeps & { sites: AdminSitesDeps['sites'] }
   taxonomies?: { sites: AdminSitesDeps['sites']; store: TaxonomyStore }
-  canvas?: { sites: AdminSitesDeps['sites']; store: CanvasStore; preview?: (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => Promise<Record<string, unknown>[]> }
+  canvas?: { sites: AdminSitesDeps['sites']; store: CanvasStore; entities?: EntityStore; preview?: (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => Promise<Record<string, unknown>[]> }
   recipes?: { cms: CmsContext; sites: AdminSitesDeps['sites']; taxonomies: TaxonomyStore; authorizer?: Authorizer }
+  auditLinks?: AuditLinksDeps
 }
 
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */

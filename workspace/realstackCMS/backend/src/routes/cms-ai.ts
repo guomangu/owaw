@@ -14,6 +14,7 @@ import { generateOpenApi } from '../cms/ai/openapi-generator.js'
 import { generateSdk } from '../cms/ai/sdk-generator.js'
 import { handleMcpRequest, type McpDeps } from '../mcp/cms-mcp-handler.js'
 import { ApiError } from '../lib/errors.js'
+import { registerSnapshotDiff } from './cms-ai-snapshot-diff.js'
 
 export type CmsAiDeps = Partial<ApplierDeps> & Partial<SnapshotServiceDeps> & McpDeps & {
   sites: SiteStore
@@ -28,6 +29,7 @@ export type CmsAiDeps = Partial<ApplierDeps> & Partial<SnapshotServiceDeps> & Mc
 export function createCmsAiRouter(deps: CmsAiDeps): Hono {
   const router = new Hono()
   const auth = deps.authorizer ?? allowAllAuthorizer
+  registerSnapshotDiff(router, deps as SnapshotServiceDeps, auth)
 
   router.get('/api/v1/ai/capabilities', async (c) => {
     const actor = await auth.authorize(c, 'ai:read')

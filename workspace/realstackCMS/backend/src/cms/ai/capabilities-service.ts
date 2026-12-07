@@ -7,6 +7,7 @@ import type { SchemaRegistry } from '../registry/schema-registry.js'
 import type { CardStore } from '../cards/card-repo.js'
 import type { ViewStore } from '../views/view-repo.js'
 import type { PageStore } from '../pages/page-repo.js'
+import { TRANSFORM_PRESETS } from '../media/media-transformer.js'
 
 export interface CapabilitiesDeps {
   sites: SiteStore
@@ -27,6 +28,7 @@ export async function buildCapabilities(deps: CapabilitiesDeps, siteSlug?: strin
     cardSlots: CARD_SLOTS,
     displayModes: DISPLAY_MODES,
     maxVisualCardDepth: 3,
+    transformPresets: TRANSFORM_PRESETS,
     sites: sites.map((s) => ({ slug: s.slug, name: s.name, status: s.status })),
   }
   if (siteSlug && deps.registry && deps.cards && deps.views && deps.pages) {

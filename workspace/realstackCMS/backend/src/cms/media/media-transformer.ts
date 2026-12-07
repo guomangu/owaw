@@ -26,11 +26,19 @@ export interface TransformParams {
 /** Presets nommés (évite la génération infinie de variantes arbitraires). */
 export const MEDIA_PRESETS: Record<string, Partial<TransformParams>> = {
   thumb: { w: 160, h: 160, fit: 'cover', format: 'webp', q: 70 },
+  thumbnail: { w: 320, h: 320, fit: 'cover', format: 'webp', q: 75 },
+  hero: { w: 1920, h: 800, fit: 'cover', format: 'webp', q: 82 },
+  webp: { w: 1200, fit: 'contain', format: 'webp', q: 80 },
   placeholder: { w: 32, h: 32, fit: 'cover', format: 'webp', q: 30, blur: 8 },
   web_hero: { w: 1920, fit: 'cover', format: 'webp', q: 80 },
   expo_card_2x: { w: 750, h: 500, fit: 'cover', format: 'webp', q: 80 },
   expo_card_3x: { w: 1125, h: 750, fit: 'cover', format: 'webp', q: 80 },
 }
+export const TRANSFORM_PRESETS = [
+  { id: 'thumbnail', label: 'Thumbnail', width: 320, height: 320, format: 'webp', fit: 'cover' },
+  { id: 'hero', label: 'Hero', width: 1920, height: 800, format: 'webp', fit: 'cover' },
+  { id: 'webp', label: 'WebP', width: 1200, format: 'webp', fit: 'contain' },
+]
 
 /** Fusion preset + query (query prioritaire) ; exige au moins une dimension. */
 export function resolveTransform(query: Record<string, unknown>): TransformParams {

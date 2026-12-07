@@ -4,12 +4,14 @@ import { initCommand } from '../src/commands/init.mjs'
 import { blueprintApplyCommand, blueprintDiffCommand, blueprintPlanCommand } from '../src/commands/blueprint.mjs'
 import { sdkGenerateCommand } from '../src/commands/sdk.mjs'
 import { mcpConfigureCommand } from '../src/commands/mcp.mjs'
-import { auditCommand } from '../src/commands/audit.mjs'
+import { auditCommand, auditLinksCommand } from '../src/commands/audit.mjs'
 import { typesGenerateCommand } from '../src/commands/types.mjs'
 import { exportCommand, importCommand, parseTransferArgs, transferCommand } from '../src/commands/transfer.mjs'
 import { recipeApplyCommand, recipeCheckCommand, recipeListCommand } from '../src/commands/recipes.mjs'
-import { canvasValidateCommand } from '../src/commands/canvas.mjs'
+import { canvasGenerateCommand, canvasValidateCommand } from '../src/commands/canvas.mjs'
 import { USAGE } from '../src/usage.mjs'
+import { auditDlqCommand } from '../src/commands/dlq.mjs'
+import { snapshotDiffCommand } from '../src/commands/snapshot.mjs'
 
 function argValue(args, flag) {
   const i = args.indexOf(flag)
@@ -34,8 +36,22 @@ async function main() {
     return
   }
   if (cmd === 'audit') {
+    if (sub === 'dlq') {
+      const result = await auditDlqCommand({ client, config, site: argValue(args, '--site'), status: argValue(args, '--status'), replayAll: args.includes('--replay-all') })
+      console.log(JSON.stringify(result, null, 2))
+      return
+    }
+    if (sub === 'links') {
+      const result = await auditLinksCommand({ client, config, site: argValue(args, '--site') })
+      console.log(JSON.stringify(result, null, 2))
+      return
+    }
     const result = await auditCommand({ client, site: argValue(args, '--site') ?? config.siteSlug, limit: argValue(args, '--limit'), action: argValue(args, '--action'), format: argValue(args, '--format') })
     console.log(result)
+    return
+  }
+  if (cmd === 'snapshot' && sub === 'diff') {
+    console.log(await snapshotDiffCommand({ client, snapshotId: rest[0], json: args.includes('--json') }))
     return
   }
   if (cmd === 'init') {
@@ -45,6 +61,11 @@ async function main() {
   }
   if (cmd === 'recipe') {
     const result = sub === 'list' ? await recipeListCommand({ client }) : sub === 'check' ? await recipeCheckCommand({ client, config, site: argValue(args, '--site') }) : sub === 'apply' ? await recipeApplyCommand({ client, config, site: argValue(args, '--site'), recipeId: rest[0] }) : (() => { throw new Error(`Sous-commande inconnue: recipe ${sub ?? ''}\n${USAGE}`) })()
+    console.log(JSON.stringify(result, null, 2))
+    return
+  }
+  if (cmd === 'canvas' && sub === 'generate') {
+    const result = await canvasGenerateCommand({ client, config, site: argValue(args, '--site'), prompt: rest.find((arg) => !arg.startsWith('--')), entityUid: argValue(args, '--entity') })
     console.log(JSON.stringify(result, null, 2))
     return
   }

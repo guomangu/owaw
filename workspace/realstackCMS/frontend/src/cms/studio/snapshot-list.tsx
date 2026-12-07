@@ -7,6 +7,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { cmsAi } from '../api/cms-ai-client';
 import { useCmsQuery } from '../hooks/use-cms-query';
+import { SnapshotDiffPreview } from './snapshot-diff-preview';
 
 type SnapshotRow = { id: string; label: string; source: string; createdAt: string };
 
@@ -46,6 +47,7 @@ export function SnapshotList({ siteSlug, onMessage }: { siteSlug: string; onMess
             <ThemedText style={{ color: theme.textSecondary }}>
               {s.source} — {new Date(s.createdAt).toLocaleString('fr-FR')}
             </ThemedText>
+            <SnapshotDiffPreview snapshotId={s.id} />
             <View style={styles.row}>
               <Pressable
                 accessibilityRole="button"

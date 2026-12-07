@@ -61,6 +61,8 @@ export function renderPageHtml(input: SsrInput): string {
     `<title>${escapeHtml(meta.title)}</title>`,
     `<meta name="description" content="${escapeHtml(meta.description)}"/>`,
     `<link rel="canonical" href="${escapeHtml(meta.canonical)}"/>`,
+    `<link rel="alternate" type="application/rss+xml" href="/api/v1/render/${escapeHtml(site.slug)}/feed.xml"/>`,
+    `<link rel="alternate" type="application/feed+json" href="/api/v1/render/${escapeHtml(site.slug)}/feed.json"/>`,
     ...Object.entries(meta.og).map(([k, v]) => `<meta property="${k}" content="${escapeHtml(v)}"/>`),
     ...Object.entries(meta.twitter).map(([k, v]) => `<meta name="${k}" content="${escapeHtml(v)}"/>`),
     ...meta.hreflang.map((l) => `<link rel="alternate" hreflang="${escapeHtml(l.locale)}" href="${escapeHtml(l.href)}"/>`),

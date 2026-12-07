@@ -19,6 +19,7 @@ import type { CanvasStore } from '../cms/canvas/canvas-store.js'
 import type { TaxonomyStore } from '../cms/canvas/taxonomy-store.js'
 import type { SchemaService } from '../cms/admin/schema-service.js'
 import type { createDocumentService } from '../cms/documents/document-service.js'
+import type { RedirectStore } from '../cms/seo/redirect-store.js'
 import { collectPluginMcpTools } from '../cms/plugins/plugin-registry.js'
 import { ApiError } from '../lib/errors.js'
 
@@ -44,6 +45,7 @@ export interface McpDeps {
   taxonomies: TaxonomyStore
   schemaService: SchemaService
   documents: ReturnType<typeof createDocumentService>
+  redirects?: RedirectStore
 }
 
 interface JsonRpcRequest {

@@ -3,6 +3,8 @@ import { cmsGet, cmsSend } from './client-base';
 
 /** Client AI Control Plane : capabilities, blueprint, snapshots, export, MCP. */
 export const cmsAi = {
+  diffSnapshot: (snapshotId: string) => cmsGet<Record<string, unknown>>(`/api/v1/ai/snapshots/${encodeURIComponent(snapshotId)}/diff`),
+  auditLinks: (siteSlug: string) => cmsGet<{ brokenCount: number; checkedCount: number; issues: { target: string; reason: string }[] }>(`/api/v1/admin/sites/${siteSlug}/audit/links`),
   capabilities(siteSlug?: string, signal?: AbortSignal): Promise<CmsCapabilities> {
     const params = siteSlug ? `?siteSlug=${encodeURIComponent(siteSlug)}` : '';
     return cmsGet(`/api/v1/ai/capabilities${params}`, signal);
