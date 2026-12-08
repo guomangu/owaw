@@ -1,4 +1,4 @@
-import { Hono } from 'hono'; import { createAnalyticsAdminRouter } from './routes/cms-analytics-admin.js'; import { createApiCollectionsRouter } from './routes/cms-api-collections.js'
+import { Hono } from 'hono'; import { createAnalyticsAdminRouter } from './routes/cms-analytics-admin.js'; import { createApiCollectionsRouter } from './routes/cms-api-collections.js'; import { createPublicRateLimiter } from './routes/cms-public-rate-limit.js'
 import type { AnalyticsFunnelStore } from './cms/analytics/analytics-funnel-store.js'
 import type { CampaignDispatchStore } from './cms/crm/audience-segment-service.js'
 import { cors } from 'hono/cors'
@@ -87,7 +87,7 @@ export interface AppDeps {
   const app = new Hono()
   const configuredOrigins = deps.corsOrigins ?? parseCorsOrigins(process.env.CORS_ORIGINS)
   const allowedOrigins = process.env.NODE_ENV === 'development' ? [...new Set([...configuredOrigins, 'http://localhost:8083', 'http://127.0.0.1:8083'])] : configuredOrigins
-  app.use('*', securityHeaders(), requestIdMiddleware())
+  app.use('*', securityHeaders(), requestIdMiddleware()); app.use('*',async(c,next)=>{await next();c.header('Content-Security-Policy',c.res.headers.get('content-security-policy')??"default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");c.header('X-Content-Type-Options','nosniff');c.header('X-Frame-Options','DENY')}); app.use('/api/v1/*',createPublicRateLimiter())
   if (deps.domainResolver) app.use('*', createDomainResolverMiddleware(deps.domainResolver))
   app.use('*', cors({
     origin: (origin, c) => (!origin ? null : allowedOrigins.includes('*') || allowedOrigins.includes(origin) || origin === siteOriginOf(c) ? origin : null),
@@ -95,8 +95,6 @@ export interface AppDeps {
     allowHeaders: ['Content-Type', 'Authorization', 'X-Site-Slug', 'Idempotency-Key'],
     credentials: !allowedOrigins.includes('*'),
   }))
-  if (deps.apiKeys) app.use('*', createApiKeyQuotaMiddleware(deps.apiKeys))
-  app.get('/', (c) => c.json({ name: 'universal-stack-api', status: 'running', health: '/health', studio: '/studio', ...(deps.plugins?.length ? { plugins: deps.plugins.map((p) => p.name) } : {}) }))
-  app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
+  if (deps.apiKeys) app.use('*', createApiKeyQuotaMiddleware(deps.apiKeys)); app.get('/', (c) => c.json({ name: 'universal-stack-api', status: 'running', health: '/health', studio: '/studio', ...(deps.plugins?.length ? { plugins: deps.plugins.map((p) => p.name) } : {}) })); app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
   if(deps.analytics&&deps.analyticsFunnels&&deps.cms) app.route('/',createAnalyticsAdminRouter({analytics:deps.analytics,analyticsFunnels:deps.analyticsFunnels,sites:deps.cms.sites,authorizer:deps.authorizer})); if(deps.apiCollections) app.route('/',createApiCollectionsRouter(deps.apiCollections)); if (deps.documents && deps.mediaDam) app.route('/', createCmsCraftProOpsRouter({ ...deps.documents, mediaDam: deps.mediaDam, authorizer: deps.documents.authorizer ?? deps.authorizer })); if (deps.documents) app.route('/', createCmsAuthoringProRouter({ ...deps.documents, notifications: deps.documents.notifications, shareSecret: resolveCmsShareSecret(process.env.CMS_SHARE_TOKEN_SECRET, process.env.AUTH_SECRET), authorizer: deps.documents.authorizer ?? deps.authorizer })); if (deps.craft && deps.cms) app.route('/', createCmsCpSummaryRouter({ craft: deps.craft, sites: deps.cms.sites, authorizer: deps.authorizer })); if (deps.projectConfig) app.route('/', createProjectConfigRouter(deps.projectConfig)); if (deps.adminAudit) app.route('/', createAdminAuditRouter(deps.adminAudit)); if (deps.releases && deps.pageReleases) deps.releases.pageReleases = deps.pageReleases; registerCmsAppRoutes(app, deps); registerErrorHandlers(app); return app
 }

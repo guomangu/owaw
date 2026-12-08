@@ -53,7 +53,7 @@ export default function ContentScreen() {
         <View style={local.header}><Pressable onPress={()=>setSelector(true)}><ThemedText>Choisir un élément</ThemedText></Pressable><ElementSelectorModal visible={selector} elements={(docs.data?.items??[]).map(doc=>({id:doc.id,label:doc.slug??doc.id}))} onClose={()=>setSelector(false)} onSelect={id=>{const doc=docs.data?.items.find(d=>d.id===id);if(doc)docEditor.open(doc,'')}} />
           
           {entity && entity.kind !== 'single' ? (
-            <Pressable accessibilityRole="button" onPress={() => setCreating((v) => !v)} {...agentProps('toggle-create-doc', entityUid)} style={[local.addBtn, { backgroundColor: theme.accent }]}>
+            <Pressable accessibilityRole="button" onPress={() => setCreating((v) => !v)} {...agentProps('toggle-create-doc', entityUid)} style={StyleSheet.flatten([local.addBtn, { backgroundColor: theme.accent }])}>
               <ThemedText style={local.addTxt}>{creating ? 'Fermer' : '+ Nouvelle fiche'}</ThemedText>
             </Pressable>
           ) : null}

@@ -19,16 +19,16 @@ export default function PlusScreen() {
       {buildPlusGroups(slug).map((group) => (
         <GlassSurface key={group.title} depth={2} style={styles.group}>
           <ThemedText type="smallBold" style={styles.groupTitle}>{group.title}</ThemedText>
-          <ThemedText style={[styles.intent, { color: theme.textSecondary }]}>{group.intent}</ThemedText>
+          <ThemedText style={StyleSheet.flatten([styles.intent, { color: theme.textSecondary }])}>{group.intent}</ThemedText>
           {group.items.map((item) => (
             <Pressable
               key={item.route}
               accessibilityRole="button"
               onPress={() => router.push(item.route as never)}
-              style={[styles.item, { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder }]}>
+              style={StyleSheet.flatten([styles.item, { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder }])}>
               <View style={styles.itemText}>
                 <ThemedText type="smallBold">{item.label}</ThemedText>
-                <ThemedText style={[styles.hint, { color: theme.textSecondary }]}>{item.hint}</ThemedText>
+                <ThemedText style={StyleSheet.flatten([styles.hint, { color: theme.textSecondary }])}>{item.hint}</ThemedText>
               </View>
               <ThemedText style={{ color: theme.accent }}>›</ThemedText>
             </Pressable>

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View, StyleSheet } from 'react-native';
 
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -44,13 +44,13 @@ export default function MobileScreen() {
   const appList = (apps.data?.items ?? []) as ExpoApp[];
 
   return (
-    <ScreenShell title={`Mobile Expo de /${slug}`}>
+    <ScreenShell title={`Application mobile Expo de /${slug}`}>
       <GlassSurface depth={2} style={styles.panel}>
         <ThemedText type="smallBold">Nouvelle app</ThemedText>
         <View style={styles.row}>
-          <TextInput style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]} value={newSlug} onChangeText={setNewSlug} placeholder="mon-app" placeholderTextColor={theme.textSecondary} autoCapitalize="none" />
-          <TextInput style={[styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }]} value={newName} onChangeText={setNewName} placeholder="Nom" placeholderTextColor={theme.textSecondary} />
-          <Pressable accessibilityRole="button" disabled={!newSlug.trim()} onPress={() => void createApp()} style={[styles.button, { backgroundColor: theme.accent }]}>
+          <TextInput style={StyleSheet.flatten([styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }])} value={newSlug} onChangeText={setNewSlug} placeholder="mon-app" placeholderTextColor={theme.textSecondary} autoCapitalize="none" />
+          <TextInput style={StyleSheet.flatten([styles.input, { backgroundColor: theme.glass, color: theme.text, borderColor: theme.glassBorder }])} value={newName} onChangeText={setNewName} placeholder="Nom" placeholderTextColor={theme.textSecondary} />
+          <Pressable accessibilityRole="button" disabled={!newSlug.trim()} onPress={() => void createApp()} style={StyleSheet.flatten([styles.button, { backgroundColor: theme.accent }])}>
             <ThemedText style={styles.buttonText}>Créer</ThemedText>
           </Pressable>
         </View>

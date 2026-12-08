@@ -11,18 +11,18 @@
 
 ## 2. Chromie Douce & Glassmorphisme Empilé (Style Apple / « Clouds »)
 
-**Règle absolue :** jamais de blanc pur (`#FFFFFF`) en fond global ni de noir absolu (`#000000`) même au dernier niveau d'empilement (évite éblouissement et *halation*).
+**Règle :** ne pas utiliser de blanc pur comme fond global ni de noir absolu comme surface ou texte. Les surfaces claires peuvent employer du blanc, le texte sombre doit rester lisible.
 
 ### Design Tokens réels `[IMPL]` (`frontend/src/constants/theme.ts`)
 | Token | Clair (`Colors.light`) | Sombre (`Colors.dark`) | Rôle |
 | :--- | :--- | :--- | :--- |
-| `background` / `Element` / `Selected` | `#f3f9ff` / `#e3f2ff` / `#cfe8ff` | `#0f172a` / `#1e293b` / `#334155` | Fond nuancé / sections / survols |
-| `text` / `textSecondary` | `#1f3a56` / `#476582` | `#e8f3ff` / `#9fb8d4` | Texte principal (AA ≥ 4,5:1) & secondaire |
-| `accent` / `accentSoft` | `#3b82c4` / `#5aa9e6` | `#5aa9e6` / `#3b82c4` | CTA, focus, liens |
-| `glass` / `glassBorder` | `rgba(255,255,255,0.72)` / `rgba(148,197,240,0.55)` | `rgba(30,41,59,0.82)` / `rgba(90,169,230,0.28)` | Surface translucide & filet `1px` |
-| `danger` / `success` (+ `*Soft`) | `#b91c1c` (`#fee2e2`) / `#15803d` (`#dcfce7`) | `#fca5a5` / `#86efac` (`rgba(...,0.25)`) | Erreurs & confirmations |
+| `background` / `backgroundElement` / `backgroundSelected` | `#F4F5F7` / `#FFFFFF` / `#e9e8ff` | `#212134` / `#32324d` / `#4a4a6a` | Fond nuancé / sections / sélection |
+| `text` / `textSecondary` | `#242936` / `#687081` | `#ffffff` / `#a5a5ba` | Texte principal & secondaire |
+| `accent` / `accentSoft` / `accentHover` | `#4945ff` / `#7b79ff` / `#271fe0` | `#7b79ff` / `#9b98ff` / `#a5a3ff` | CTA, focus, liens |
+| `glass` / `glassBorder` | `#FFFFFF` / `#E2E5EB` | `#32324d` / `#4a4a6a` | Surface & bordure |
+| `danger` / `success` / `warning` | `#d02b20` / `#328048` / `#d9822f` | `#ff9d94` / `#8fd6a9` / `#f0b26b` | Erreurs, confirmations & avertissements |
 
-- **Spacing :** `half: 2`, `one: 4`, `two: 8`, `three: 16`, `four: 24`, `five: 32`, `six: 64`. `MaxContentWidth: 800`.
+- **Spacing :** `half: 2`, `one: 4`, `two: 8`, `three: 16`, `four: 24`, `five: 32`, `six: 64`. `MaxContentWidth: 1080`.
 
 ### Translucidité Empilée (Assombrissement Optique Naturel) `[SPEC]`
 Une **unique couche de verre dépoli translucide** (faible opacité teintée + léger dégradé vertical + filet spéculaire `1px`) est réutilisée à chaque niveau ; leur superposition physique assombrit progressivement chaque niveau imbriqué selon $\alpha_{\text{cumulée}}(n) = 1 - (1 - \alpha)^n$ :
@@ -81,6 +81,11 @@ Une **unique couche de verre dépoli translucide** (faible opacité teintée + l
 - **Flows, quotas & DLQ :** un dry-run distingue clairement simulation et exécution réelle ; les quotas de clés API exposent utilisé/restant ; le rejeu DLQ indique le nombre d’éléments et conserve une action de reprise explicite.
 - **Analytics & collections :** les funnels distinguent étapes et conversions ; l’attribution UTM reste lisible par source, support et campagne ; les collections sauvegardées ont un nom clair et un résultat de réouverture vérifiable.
 - **Email & audiences :** construire les campagnes par blocs ordonnés accessibles, avec aperçu cohérent ; les segments indiquent leurs critères (tags/statut) avant envoi et le nombre ciblé reste explicite.
+- **Formulaires, panier & cartes cadeaux :** les embranchements expliquent les champs conditionnels et leurs validations ; le panier confirme les quantités et le total avant paiement ; une carte cadeau affiche solde avant/après utilisation.
+- **Audit Craft CMS 5.x :** chaque route Studio conserve `CraftSidebar`, `ScreenShell`, titre `h1` et fil d’Ariane ; l’audit de toutes les routes authentifiées doit rester sans erreur console, runtime ou API 4xx/5xx.
+- **Smart Tables & palette :** les tables exposent tri/requête et export CSV lisible ; le lanceur `Cmd/Ctrl+K` s’ouvre au clavier, filtre les destinations et conserve le focus dans une boîte de dialogue accessible.
+- **Qualité des écrans Studio :** boutons contrastés AA et visibles, termes/breadcrumbs réellement cliquables, cartes imbriquées bornées, formulaires utilisables au clavier ; la recherche `⌘K` et l’Inbox Notifications doivent s’ouvrir sans erreur réseau ou runtime.
+- **Audit Web V2 :** pages publiques conservent leurs métadonnées SEO ; routes Studio restent `noindex` ; absences retournent 404 ; vérifier le reflow à 375/768/1280 px et les quatre états chargement/succès/vide/erreur, sans erreur console/API.
 
 ## 7. Checklist UI avant Mise en Production
 

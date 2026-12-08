@@ -85,7 +85,7 @@ export function createCmsDocumentsRouter(deps: CmsDocumentsDeps): Hono {
   router.get(`${base}/:id/revisions`, async (c) => {
     await auth.authorize(c, 'content:read')
     const sid = await siteId(c)
-    const limit = c.req.query('limit') ? Number(c.req.query('limit')) : undefined
+    const requested = c.req.query('limit') ? Number(c.req.query('limit')) : undefined, limit = requested === undefined ? undefined : Math.max(1, Math.min(200, Math.trunc(Number.isFinite(requested) ? requested : 50)))
     return c.json({ items: await deps.service.documents(sid, c.req.param('entityUid')).listRevisions(c.req.param('id'), limit) })
   })
   router.post(`${base}/:id/revisions/:version/rollback`, async (c) => {

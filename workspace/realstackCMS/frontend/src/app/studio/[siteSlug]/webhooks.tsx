@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -61,7 +61,7 @@ export default function WebhooksScreen() {
         <ThemedText type="smallBold">Nouveau webhook</ThemedText>
         <FormField label="URL de destination" value={url} onChangeText={setUrl} placeholder="https://…" autoCapitalize="none" />
         <FormField label="Événements (séparés par des virgules)" value={events} onChangeText={setEvents} placeholder={ALL_EVENTS.join(',')} />
-        <Pressable accessibilityRole="button" disabled={!url.trim()} onPress={() => void create()} style={[styles.button, { backgroundColor: theme.accent }]}>
+        <Pressable accessibilityRole="button" disabled={!url.trim()} onPress={() => void create()} style={StyleSheet.flatten([styles.button, { backgroundColor: theme.accent }])}>
           <ThemedText style={styles.buttonText}>Créer</ThemedText>
         </Pressable>
         {msg ? <ThemedText style={styles.msg}>{msg}</ThemedText> : null}

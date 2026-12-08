@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { View } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { StudioBtn } from '@/cms/studio/studio-btn';
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -64,7 +64,7 @@ export default function ViewsScreen() {
   return (
     <ScreenShell title={`Listes intelligentes de /${slug}`}>
       <ThemedText type="smallBold">1. Quoi afficher ?</ThemedText>
-      <ThemedText style={[styles.msg, { color: theme.textSecondary }]}>Choisissez le type de fiche à lister (ex. vos produits, articles…).</ThemedText>
+      <ThemedText style={StyleSheet.flatten([styles.msg, { color: theme.textSecondary }])}>Choisissez le type de fiche à lister (ex. vos produits, articles…).</ThemedText>
       <ChoiceRow options={entityList.length ? entityList.map((e) => e.displayName) : ['(créez d’abord un type de fiche dans Entités)']} selected={selected?.displayName ?? ''} onSelect={(label) => setEntityUid(entityList.find((e) => e.displayName === label)?.uid ?? '')} />
       {selected ? <ViewBuilder key={editingUid ?? 'new'} entity={selected} initial={editingState} onPreview={(c) => void runPreview(c)} onSave={(c) => void save(c)} /> : null}
       {editingUid ? (

@@ -28,12 +28,14 @@ Table `cms_card_templates` → JSON : `{ uid, name, entityUid, defaultDepth: 1|2
 | Chemin (`frontend/src/`) | Rôle |
 | :--- | :--- |
 | `app/s/[siteSlug]/index.tsx` & `[...path].tsx` | Site public SPA (`PageRenderer` : `navigation` avec `StyleSheet.flatten`, `CanvasRenderer` + `renderCanvasWidget`, `ETag`/`304`) |
-| `app/studio.tsx` + `app/studio/[siteSlug]/_layout.tsx` | Hub Studio (guide « Par où commencer ? » + `TemplatePicker` Modèles & Recettes Drupal 1-clic) + onglets temporels **Entités → Vues → Cartes → Pages → Médias → Plus** + ateliers Canvas / Taxonomies / Code Components |
+| `app/studio.tsx` + `app/studio/[siteSlug]/_layout.tsx` | Hub Studio et Control Panel Craft CMS 5.x : `CraftSidebar` persistante, navigation métier et routes site-scoped ; `ScreenShell` partage titre, fil d’Ariane et zone principale. Les ateliers Entités/Vues/Cartes/Pages/Médias/Canvas/Taxonomies/Code Components restent accessibles sans chrome concurrent. |
 | `cms/renderer/*` | `RecursiveCard` (avec fallback scalaire si `slots` vides), `CardSlotRenderer`, `FieldWidget`, `MediaGeoWidget`, `RelationChip`, `ViewRenderer`, `ViewFiltersBar`, `CanvasRenderer`, `canvas-widgets.tsx` (`renderCanvasWidget`, `ContentCard`/`CtaButton` cliquables `/s/:site/...`, `BadgeChip`), `PageBreadcrumbs`, `BreadcrumbScrollSpy` (`scroll-margin-top: 84px`) |
 | `cms/api/*` + `cms/hooks/*` | Clients typés (`cmsAdmin`, `cmsContent`, `cmsRender`, `cmsAi`), `useCmsQuery` (cache SWR + `AbortController` + reset `loading` en `finally`), `useOfflineQueue` (mutations idempotentes `Idempotency-Key` + backoff) |
 | `services/local-cache.ts`, `services/storage-adapter.ts` | Cache persistant (localStorage web / mémoire natif), sans secret |
 
 ## 5. Studio visuel ludique — ateliers guidés `[IMPL]`
+
+L’architecture administrative unifiée suit le Control Panel Craft 5.x (`CraftSidebar` + `ScreenShell`) pour tous les modules, y compris Forms, Commerce, CRM, Analytics, Emails, Gift Cards et API Mapper. Le parcours de conformité est `e2e/specs/139-studio-all-pages-craft-audit.spec.ts` : routes de sidebar authentifiées, `h1`, navigation/fil d’Ariane et erreurs runtime/API.
 
 Zéro formulaire monolithique : bulles progressives de **1–2 champs** (piège #9). Référentiel UX TDAH-friendly appliqué : [14_ux_tdah_zero_friction.md](./14_ux_tdah_zero_friction.md) (groupement fractal, navigation temporelle, vulgarisation, zéro code).
 

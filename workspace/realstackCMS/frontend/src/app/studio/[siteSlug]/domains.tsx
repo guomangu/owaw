@@ -53,16 +53,16 @@ export default function DomainsScreen() {
         <FormField label="Nom de domaine" hint="Sans https:// ni barre finale." value={hostname} onChangeText={setHostname} placeholder="Ex. blog.monsite.fr" />
         <ThemedText type="smallBold" style={styles.subLabel}>Rôle du domaine</ThemedText>
         <ChoiceRow options={[ROLE_LABELS.alias, ROLE_LABELS.primary]} selected={ROLE_LABELS[role]} onSelect={(lbl) => setRole(lbl === ROLE_LABELS.primary ? 'primary' : 'alias')} />
-        <Pressable accessibilityRole="button" disabled={!hostname.trim()} onPress={() => void create()} {...agentProps('create-domain', slug)} style={[styles.button, { backgroundColor: theme.accent, opacity: hostname.trim() ? 1 : 0.5 }]}>
+        <Pressable accessibilityRole="button" disabled={!hostname.trim()} onPress={() => void create()} {...agentProps('create-domain', slug)} style={StyleSheet.flatten([styles.button, { backgroundColor: theme.accent, opacity: hostname.trim() ? 1 : 0.5 }])}>
           <ThemedText style={styles.buttonText}>Ajouter le domaine</ThemedText>
         </Pressable>
-        {msg ? <ThemedText style={[styles.msg, { color: theme.textSecondary }]}>{msg}</ThemedText> : null}
+        {msg ? <ThemedText style={StyleSheet.flatten([styles.msg, { color: theme.textSecondary }])}>{msg}</ThemedText> : null}
       </GlassSurface>
       <AsyncSection loading={domains.loading} error={domains.error} isEmpty={!domains.data || domains.data.items.length === 0} loadingLabel="Chargement des domaines…" emptyTitle="Aucun domaine" emptyDescription="Le domaine par défaut du site reste utilisé." onRetry={domains.reload}>
         {(domains.data?.items ?? []).map((d: SiteDomain) => (
           <GlassSurface key={d.id} depth={2} style={styles.rowCard}>
             <ThemedText type="smallBold">{d.hostname} {d.role === 'primary' ? '★ Principal' : ''}</ThemedText>
-            <ThemedText style={[styles.msg, { color: theme.textSecondary }]}>DNS : {d.dnsStatus} {d.verifiedAt ? `• vérifié ${d.verifiedAt.slice(0, 10)}` : ''} • Certificat HTTPS automatique</ThemedText>
+            <ThemedText style={StyleSheet.flatten([styles.msg, { color: theme.textSecondary }])}>DNS : {d.dnsStatus} {d.verifiedAt ? `• vérifié ${d.verifiedAt.slice(0, 10)}` : ''} • Certificat HTTPS automatique</ThemedText>
             <View style={styles.row}>
               <Pressable accessibilityRole="button" onPress={() => void cmsDomains.verify(slug, d.id).then(domains.reload)} style={styles.touchAction}><ThemedText style={{ color: theme.accent, fontWeight: '600' }}>Vérifier le DNS</ThemedText></Pressable>
               {d.role !== 'primary' ? (

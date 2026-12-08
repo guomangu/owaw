@@ -64,7 +64,8 @@ export function createExpoAdminRouter(deps: ExpoAdminDeps): Hono {
   router.get('/api/v1/admin/expo/apps/:appSlug/releases', async (c) => {
     await auth.authorize(c, 'site:read')
     const app = await findAppGlobal(deps, c.req.param('appSlug'))
-    return c.json({ items: await deps.expo.listReleases(app.id, Number(c.req.query('limit') ?? 50)) })
+    const requested=Number(c.req.query('limit')??50),limit=Math.max(1,Math.min(200,Math.trunc(Number.isFinite(requested)?requested:50)))
+    return c.json({ items: await deps.expo.listReleases(app.id, limit) })
   })
   router.post('/api/v1/admin/expo/apps/:appSlug/releases', async (c) => {
     const actor = await auth.authorize(c, 'site:write')

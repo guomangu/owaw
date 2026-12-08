@@ -9,14 +9,13 @@ import { RecursiveCard } from './recursive-card';
 import { ViewRenderer } from './view-renderer';
 import { CanvasRenderer } from './canvas-renderer';
 import { PageBreadcrumbs } from './page-breadcrumbs';
-import { SiteBackdrop } from './site-backdrop';
 import type { SiteThemeConfig } from '../types-base';
+import { SiteBackdrop } from './site-backdrop';
 import { ThemeOverrideContext } from '@/hooks/theme-override-context';
 import { readStoredVisitorMode, resolveEffectiveThemeColors, syncDocumentThemeVars, ThemeModeContext, ThemeModeSwitcher, writeStoredVisitorMode, type ThemeMode } from './theme-mode-switcher';
 import { SiteVarsContext } from './site-vars-context';
 const pickRegions = (regions: RenderedPage['globalRegions'], keys: ('header' | 'announcement' | 'sidebar' | 'footer')[]): CanvasNode[][] => !regions ? [] : Array.isArray(regions) ? regions.filter((r) => keys.some((k) => r.name.toLowerCase() === k)).map((r) => r.tree) : keys.flatMap((k) => (regions as GlobalRegionsMap)[k] ?? []);
 
-/** Assemble les blocs L1 d'une page publique + fil d'Ariane ScrollSpy + SEO (titre). */
 export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
   const { site, page, entity, views, viewsData, cardTemplates } = rendered;
   const siteTheme = (rendered.siteTheme ?? site.themeTokens) as unknown as Partial<SiteThemeConfig>;
@@ -31,9 +30,14 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
     .filter((v): v is { label: string; path: string } => typeof v === 'object' && v !== null && 'label' in v && 'path' in v)
     .map((v) => ({ label: String(v.label), path: String(v.path) }));
   useEffect(() => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined') {
-      document.title = String(rendered.seo?.title ?? page?.title ?? site.name);
-    }
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    document.title = String(rendered.seo?.title ?? page?.title ?? site.name);
+    const description = typeof rendered.seo?.description === 'string' ? rendered.seo.description : '';
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) { meta ??= document.head.appendChild(document.createElement('meta')); meta.name = 'description'; meta.content = description; }
+    const canonical = typeof rendered.seo?.canonical === 'string' ? rendered.seo.canonical : '';
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical) { link ??= document.head.appendChild(document.createElement('link')); link.rel = 'canonical'; link.href = canonical; }
   }, [rendered.seo, page?.title, site.name]);
   useEffect(() => { writeStoredVisitorMode(site.slug, mode); }, [site.slug, mode]);
   useEffect(() => { syncDocumentThemeVars(colors); }, [colors]);
@@ -91,9 +95,6 @@ export function PageRenderer({ rendered }: { rendered: RenderedPage }) {
   );
 }
 const styles = StyleSheet.create({
-  screen: { flex: 1 }, container: { alignItems: 'center', paddingHorizontal: Spacing.three, paddingVertical: Spacing.four },
-  inner: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.four }, hero: { paddingTop: Spacing.two },
-  heroTitle: { fontSize: 30, lineHeight: 38 }, body: { fontSize: 17, lineHeight: 25 }, section: { gap: Spacing.two },
-  nav: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, paddingVertical: Spacing.two, borderBottomWidth: 1 },
-  navItem: { minHeight: 40, paddingHorizontal: Spacing.three, borderRadius: 9999, justifyContent: 'center' },
+  screen: { flex: 1 }, container: { alignItems: 'center', paddingHorizontal: Spacing.three, paddingVertical: Spacing.four }, inner: { width: '100%', maxWidth: MaxContentWidth, gap: Spacing.four }, hero: { paddingTop: Spacing.two },
+  heroTitle: { fontSize: 30, lineHeight: 38 }, body: { fontSize: 17, lineHeight: 25 }, section: { gap: Spacing.two }, nav: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, paddingVertical: Spacing.two, borderBottomWidth: 1 }, navItem: { minHeight: 40, paddingHorizontal: Spacing.three, borderRadius: 9999, justifyContent: 'center' },
 });

@@ -38,7 +38,7 @@ export default function MediaScreen() {
           accessibilityRole="button"
           onPress={() => setFocalMode((v) => !v)}
           {...agentProps('toggle-focal-mode', slug, focalMode)}
-          style={[styles.button, styles.toggle, { borderColor: theme.glassBorder, backgroundColor: focalMode ? theme.backgroundSelected : 'transparent' }]}>
+          style={StyleSheet.flatten([styles.button, styles.toggle, { borderColor: theme.glassBorder, backgroundColor: focalMode ? theme.backgroundSelected : 'transparent' }])}>
           <ThemedText style={{ color: theme.text }}>{focalMode ? '🎯 Point focal : actif' : 'Définir le point focal'}</ThemedText>
         </Pressable>
       </View>
@@ -49,7 +49,7 @@ export default function MediaScreen() {
           <ThemedText type="smallBold">Accès rapide aux fiches de contenu</ThemedText>
           <View style={styles.chips}>
             {entityList.map((e) => (
-              <Pressable key={e.uid} accessibilityRole="link" onPress={() => router.push(`/studio/${slug}/content/${e.uid}`)} {...agentProps('open-entity-content', e.uid)} style={[styles.chip, { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder }]}>
+              <Pressable key={e.uid} accessibilityRole="link" onPress={() => router.push(`/studio/${slug}/content/${e.uid}`)} {...agentProps('open-entity-content', e.uid)} style={StyleSheet.flatten([styles.chip, { backgroundColor: theme.backgroundElement, borderColor: theme.glassBorder }])}>
                 <ThemedText style={{ color: theme.accent, fontWeight: '600' }}>Gérer « {e.displayName} » ›</ThemedText>
               </Pressable>
             ))}

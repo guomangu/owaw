@@ -74,7 +74,7 @@ export function createAdminWebhooksRouter(deps: AdminWebhooksDeps): Hono {
     await auth.authorize(c, 'site:read')
     const site = await siteOr404(c.req.param('siteSlug'))
     if (!(await deps.webhooks.listBySite(site.id)).some((item) => item.id === c.req.param('id'))) throw new ApiError(404, 'WEBHOOK_NOT_FOUND', 'Webhook introuvable.')
-    const limit = Number(c.req.query('limit') ?? 50)
+    const requested = Number(c.req.query('limit') ?? 50), limit = Math.max(1, Math.min(200, Math.trunc(Number.isFinite(requested) ? requested : 50)))
     return c.json({ items: await deps.webhooks.listDeliveries(c.req.param('id'), limit) })
   })
 

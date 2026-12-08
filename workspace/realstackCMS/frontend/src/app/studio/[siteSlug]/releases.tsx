@@ -17,8 +17,8 @@ import type { CmsRelease, CmsReleaseItem } from '@/cms/types';
 
 const STATUS_LABEL: Record<string, string> = { draft: 'Brouillon', scheduled: 'Planifiée', published: 'Publiée', rolled_back: 'Annulée' };
 
-/** Atelier Releases (D11) : publication atomique groupée multi-documents + preview + rollback. */
-export default function ReleasesScreen() {
+/** Atelier Versions (D11) : publication atomique groupée multi-documents + preview + rollback. */
+export default function VersionsScreen() {
   const theme = useTheme();
   const slug = useStudioSiteSlug();
   const releases = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.listReleases(slug, s), [slug]), `releases:${slug}`);
@@ -41,7 +41,7 @@ export default function ReleasesScreen() {
   };
 
   return (
-    <ScreenShell title={`Releases — ${slug}`}>
+    <ScreenShell title={`Versions — ${slug}`}>
       <GlassSurface depth={2}>
         <View style={styles.row}>
           <FormField label="Nom de la release" value={name} onChangeText={setName} />

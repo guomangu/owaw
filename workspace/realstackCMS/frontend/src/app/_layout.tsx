@@ -1,4 +1,4 @@
-import { DarkTheme, DefaultTheme, ThemeProvider, useRouter } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider, usePathname, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import Head from 'expo-router/head';
@@ -20,6 +20,7 @@ SplashScreen.preventAutoHideAsync();
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const router = useRouter();
+  const pathname = usePathname();
 
   // Session expirée (refresh impossible) : retour global à l'écran de connexion,
   // même depuis un sous-écran du Studio (évite les 401 persistants en console).
@@ -34,7 +35,7 @@ export default function TabLayout() {
 
   return (
     <>
-    <Head><title>Studio — RealStackCMS</title></Head>
+    <Head><title>Studio — RealStackCMS</title>{pathname.startsWith('/studio') ? <meta name="robots" content="noindex, nofollow" /> : null}</Head>
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
       <AnimatedSplashOverlay />
       <AppTabs />

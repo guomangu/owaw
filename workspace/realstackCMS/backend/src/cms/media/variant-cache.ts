@@ -12,7 +12,9 @@ export function hashParams(params: TransformParams): string {
 /** Chemin de cache disque d'une variante (sous CMS_MEDIA_DIR/variants, clé assainie). */
 export function variantPathFor(storageKey: string, hash: string, ext: string): string {
   const safe = storageKey.replace(/[^a-zA-Z0-9._-]/g, '_')
-  return path.join(path.resolve(mediaDir(), 'variants'), `${safe}.${hash}${ext}`)
+  const suffix = /^\.(?:webp|avif|jpeg|png)$/.test(ext) ? ext : '.webp'
+  const digest = /^[a-f0-9]{24,64}$/i.test(hash) ? hash : createHash('sha256').update(hash).digest('hex').slice(0, 24)
+  return path.join(path.resolve(mediaDir(), 'variants'), `${safe}.${digest}${suffix}`)
 }
 
 export async function readVariant(filePath: string): Promise<Buffer | null> {

@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useStudioSiteSlug } from '@/cms/studio/use-studio-site-slug';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, StyleSheet } from 'react-native';
 
 import { AsyncSection } from '@/components/async-section';
 import { GlassSurface } from '@/components/glass-surface';
@@ -62,7 +62,7 @@ export default function TeamScreen() {
           </GlassSurface>
         ))}
       </AsyncSection>
-      <Pressable accessibilityRole="button" onPress={() => setFormFor('new')} style={[styles.button, { backgroundColor: theme.accent }]}>
+      <Pressable accessibilityRole="button" onPress={() => setFormFor('new')} style={StyleSheet.flatten([styles.button, { backgroundColor: theme.accent }])}>
         <ThemedText style={styles.buttonText}>+ Ajouter un membre</ThemedText>
       </Pressable>
       {formFor !== null ? (
@@ -72,7 +72,7 @@ export default function TeamScreen() {
         <ThemedText type="smallBold">Invitation</ThemedText>
         <FormField label="Adresse e-mail" value={inviteEmail} onChangeText={setInviteEmail} placeholder="email@exemple.com" keyboardType="email-address" />
         <ChoiceRow options={[...ROLE_SLUGS]} selected={inviteRole} onSelect={setInviteRole} />
-        <Pressable accessibilityRole="button" disabled={!inviteEmail.trim()} onPress={() => void invite()} style={[styles.button, { backgroundColor: theme.accent }]}>
+        <Pressable accessibilityRole="button" disabled={!inviteEmail.trim()} onPress={() => void invite()} style={StyleSheet.flatten([styles.button, { backgroundColor: theme.accent }])}>
           <ThemedText style={styles.buttonText}>Envoyer l’invitation</ThemedText>
         </Pressable>
         {msg ? <ThemedText style={styles.msg}>{msg}</ThemedText> : null}
