@@ -1,4 +1,5 @@
 import { signWebhookPayload } from './webhook-signer.js'
+import { assertPublicHttpUrl } from '../security/public-http-url.js'
 import type { WebhookDef } from './webhook.types.js'
 
 export interface DeliverResult {
@@ -34,8 +35,10 @@ export async function deliverToWebhook(
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   const started = now()
   try {
+    await assertPublicHttpUrl(webhook.url, { resolveDns: deps.fetchImpl === undefined })
     const res = await fetchImpl(webhook.url, {
       method: 'POST',
+      redirect: 'error',
       headers: {
         'content-type': 'application/json',
         'x-realstack-signature': signature,

@@ -49,6 +49,7 @@ export function createDrizzleSiteStore(): SiteStore {
             siteVariables: input.siteVariables ?? {},
             navigation: input.navigation ?? [],
             seoDefaults: input.seoDefaults ?? {},
+            preferences: input.preferences ?? {},
             status: input.status ?? 'draft',
           })
           .returning()

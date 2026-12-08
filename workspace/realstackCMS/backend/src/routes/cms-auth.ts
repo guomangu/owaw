@@ -25,7 +25,7 @@ export interface AuthDeps extends AuthAdminDeps, AuthOidcDeps {
 /** Routes d'authentification Studio : sessions + admin + OIDC. */
 export function createAuthRouter(deps: AuthDeps): Hono {
   const router = new Hono()
-  const secure = false // cookies Secure si l'API est servie en https (derrière Caddy TLS en prod)
+  const secure = process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production'
   const helpers = createSessionHelpers(deps.rateLimiter, secure)
   const userAuth = createUserAuthorizer({ users: deps.users, sites: deps.sites })
   router.route('/', createAuthStatusRouter(deps))

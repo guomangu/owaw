@@ -59,7 +59,7 @@ describe('Phase 5 — médias (stockage + service + routes)', () => {
     const app = createApp({ media: { sites: stores.sites, media } })
 
     const form = new FormData()
-    form.append('file', new File([new Uint8Array([1, 2, 3])], 'x.png', { type: 'image/png' }))
+    form.append('file', new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3])], 'x.png', { type: 'image/png' }))
     const up = await app.request('/api/v1/cms/demo/media', { method: 'POST', body: form })
     assert.equal(up.status, 201)
     const record = (await up.json()) as MediaRecord

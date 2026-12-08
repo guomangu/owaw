@@ -51,6 +51,9 @@ export function createAdminWebhooksRouter(deps: AdminWebhooksDeps): Hono {
 
   router.patch('/api/v1/admin/sites/:siteSlug/webhooks/:id', async (c) => {
     await auth.authorize(c, 'site:write')
+    const site = await siteOr404(c.req.param('siteSlug'))
+    const existing = (await deps.webhooks.listBySite(site.id)).find((item) => item.id === c.req.param('id'))
+    if (!existing) throw new ApiError(404, 'WEBHOOK_NOT_FOUND', 'Webhook introuvable.')
     const patch = WebhookPatchSchema.parse(await c.req.json().catch(() => ({})))
     if (patch.url) await assertPublicHttpUrl(patch.url, { resolver: deps.ipResolver })
     return c.json(await deps.webhooks.update(c.req.param('id'), patch))
@@ -58,12 +61,16 @@ export function createAdminWebhooksRouter(deps: AdminWebhooksDeps): Hono {
 
   router.delete('/api/v1/admin/sites/:siteSlug/webhooks/:id', async (c) => {
     await auth.authorize(c, 'site:write')
+    const site = await siteOr404(c.req.param('siteSlug'))
+    if (!(await deps.webhooks.listBySite(site.id)).some((item) => item.id === c.req.param('id'))) throw new ApiError(404, 'WEBHOOK_NOT_FOUND', 'Webhook introuvable.')
     await deps.webhooks.delete(c.req.param('id'))
     return c.json({ deleted: true })
   })
 
   router.get('/api/v1/admin/sites/:siteSlug/webhooks/:id/deliveries', async (c) => {
     await auth.authorize(c, 'site:read')
+    const site = await siteOr404(c.req.param('siteSlug'))
+    if (!(await deps.webhooks.listBySite(site.id)).some((item) => item.id === c.req.param('id'))) throw new ApiError(404, 'WEBHOOK_NOT_FOUND', 'Webhook introuvable.')
     const limit = Number(c.req.query('limit') ?? 50)
     return c.json({ items: await deps.webhooks.listDeliveries(c.req.param('id'), limit) })
   })

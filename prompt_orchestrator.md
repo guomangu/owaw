@@ -66,7 +66,8 @@ Tu pilotes **Codex CLI (`gpt-6-luna`)** pour les **Développeurs-Workers** et le
 
 1. **Ne jamais réécrire un `.env` ou modifier `~/.gemini/config/config.json` à la main :**
    - La durée totale autonome (`NEON_DEV_HOURS`, ex. `12` heures ou plusieurs jours) et le timeout worker (`NEON_WORKER_TIMEOUT_SEC`, défaut `1800`) ainsi que les réglages `gpt-6-luna` sont centralisés dans `~/neon-codex-portable/.env` (`NEON_CHECK_INTERVAL_MINUTES` n'est plus utile en mode piloté par objectifs).
-   - Si `.env` ou `plugins/codex-executor/server/` change pendant une session, le processus MCP déjà démarré garde l'ancienne config en mémoire jusqu'au rechargement du plugin `codex-executor`.
+   - **Rechargement autonome par l'Architecte :** si `.env` ou `plugins/codex-executor/server/` change pendant une session, le processus MCP déjà démarré garde l'ancienne config en mémoire ; l'Architecte (Gemini Neon) peut le recharger lui-même en autonomie via `agy plugin disable codex-executor && agy plugin enable codex-executor` (puis vérifier `codex_health`).
+   - **Accès BrowserOS Neo du Testeur & économie de tokens de l'Architecte :** `codex-runner.mjs` désactive les serveurs MCP pour les Workers `workspace-write` (`leanMode`), mais conserve automatiquement `browseros-neo` actif pour le `Testeur-Contrôleur` (`sandbox: "danger-full-access"`). L'Architecte évite au maximum les captures visuelles pour préserver ses tokens et délègue l'analyse BrowserOS Neo (DOM par défaut, `screenshot` uniquement si autorisé dans `acceptanceCriteria`) au `Testeur-Contrôleur`.
 2. **Ne jamais passer des chemins `allowed_paths` qui se chevauchent dans `codex_batch_exec` :**
    - Chaque tâche d'écriture parallèle partageant le même `cwd` doit avoir une `lane` unique et des `allowed_paths` strictement disjoints + `forbidden_paths` explicites (`.env`, dossiers des autres lanes).
 3. **Conserver `model` et `reasoning_effort` stables par `lane` :**

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StudioBtn } from './studio-btn';
 import { GlassSurface } from '@/components/glass-surface';
@@ -35,9 +35,9 @@ export function TemplatePicker({ onCreated }: { onCreated: () => void }) {
   return <GlassSurface depth={2} style={styles.card}>
     <ThemedText type="smallBold">Ou partez d’un modèle prêt à l’emploi</ThemedText>
     <ThemedText style={{ fontSize: 14, color: theme.textSecondary }}>Un site complet créé en 1 clic : structure, apparence, pages et exemples.</ThemedText>
-    {recipes.map(recipe => <StudioBtn key={recipe.id} variant="primary" disabled={busyId !== null} onPress={() => void startRecipe(recipe)}><ThemedText style={{ color: '#fff' }}>{recipe.name}</ThemedText></StudioBtn>)}
+    <View style={styles.recipes}>{recipes.map(recipe => <StudioBtn key={recipe.id} variant="primary" disabled={busyId !== null} onPress={() => void startRecipe(recipe)}><ThemedText style={{ color: '#fff' }}>{recipe.name}</ThemedText></StudioBtn>)}</View>
     <TemplateOptions templates={SITE_TEMPLATES} disabled={busyId !== null} busyId={busyId} onSelect={id => { const tpl = SITE_TEMPLATES.find(x => x.id === id); if (tpl) void start(tpl); }} />
     {error ? <ThemedText style={{ color: theme.danger }}>{error}</ThemedText> : null}
   </GlassSurface>;
 }
-const styles = StyleSheet.create({ card: { padding: Spacing.three, gap: Spacing.two } });
+const styles = StyleSheet.create({ card: { padding: Spacing.three, gap: Spacing.two }, recipes:{flexDirection:'row',flexWrap:'wrap',gap:10} });

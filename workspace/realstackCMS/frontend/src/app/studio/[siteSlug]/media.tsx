@@ -13,9 +13,10 @@ import { cmsAdmin } from '@/cms/api/cms-admin-client';
 import { cmsMedia, type CmsMediaItem } from '@/cms/api/cms-media-client';
 import { MediaCard } from '@/cms/studio/media-card';
 import { MediaDetailModal } from '@/cms/studio/media-detail-modal';
+import { MediaDropzone } from '@/cms/studio/media-dropzone';
 import { MediaLibraryToolbar } from '@/cms/studio/media-library-toolbar';
 import { ScreenShell } from '@/cms/studio/screen-shell';
-import { agentProps, emitAgentEvent } from '@/lib/agent-props';
+import { agentProps } from '@/lib/agent-props';
 import type { CmsEntityType } from '@/cms/types';
 
 /** Atelier Médias (DAM) : upload, point focal et passerelle claire vers l'atelier Contenus. */
@@ -30,29 +31,9 @@ export default function MediaScreen() {
   const [filters, setFilters] = useState({ query: '', kind: 'Tous', folder: '', sort: 'Nom' });
   const entityList = (entities.data?.items ?? []) as CmsEntityType[];
 
-  const pick = () => {
-    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-    emitAgentEvent('upload-media', 'pending', slug);
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*,application/pdf';
-    input.onchange = () => {
-      const file = input.files?.[0];
-      if (!file) return;
-      void cmsMedia.upload(slug, file, file.name).then(() => {
-        emitAgentEvent('upload-media', 'success', slug);
-        media.reload();
-      });
-    };
-    input.click();
-  };
-
   return (
     <ScreenShell title={`Médias de /${slug}`}>
       <View style={styles.toolbar}>
-        <Pressable accessibilityRole="button" onPress={pick} {...agentProps('upload-media', slug)} style={[styles.button, { backgroundColor: theme.accent }]}>
-          <ThemedText style={styles.buttonText}>Importer un fichier</ThemedText>
-        </Pressable>
         <Pressable
           accessibilityRole="button"
           onPress={() => setFocalMode((v) => !v)}
@@ -61,6 +42,7 @@ export default function MediaScreen() {
           <ThemedText style={{ color: theme.text }}>{focalMode ? '🎯 Point focal : actif' : 'Définir le point focal'}</ThemedText>
         </Pressable>
       </View>
+      <MediaDropzone siteSlug={slug} onUploaded={media.reload} />
       <MediaLibraryToolbar siteSlug={slug} selected={selected} onFilter={(query, kind, folder, sort) => setFilters({ query, kind, folder, sort })} onBulkDone={() => { setSelected([]); media.reload(); }} />
       {entityList.length > 0 ? (
         <GlassSurface depth={2} style={styles.bridge}>

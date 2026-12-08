@@ -50,7 +50,7 @@ export function createAuthSessionsRouter(deps: AuthDeps, h: SessionsHelpers): Ho
       await deps.users.upsertMember({ userId: user.id, siteId: inviteSiteId, roleSlug, rowRules: {}, fieldRules: {} })
     }
     const tokens = await createSession(deps.users, user.id, { userAgent: c.req.header('user-agent'), ip: c.req.header('x-forwarded-for') ?? undefined })
-    h.setSessionCookies(c, tokens, h.secure)
+    h.setSessionCookies(c, tokens, h.secure || c.req.header('x-forwarded-proto') === 'https')
     return c.json({ user, tokens: { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken } }, 201)
   })
 
@@ -64,7 +64,7 @@ export function createAuthSessionsRouter(deps: AuthDeps, h: SessionsHelpers): Ho
       throw new ApiError(401, 'INVALID_CREDENTIALS', 'Identifiants invalides.')
     }
     const tokens = await createSession(deps.users, record.id, { userAgent: c.req.header('user-agent'), ip: c.req.header('x-forwarded-for') ?? undefined })
-    h.setSessionCookies(c, tokens, h.secure)
+    h.setSessionCookies(c, tokens, h.secure || c.req.header('x-forwarded-proto') === 'https')
     return c.json({ user: await deps.users.findUserById(record.id), accessToken: tokens.accessToken, refreshToken: tokens.refreshToken })
   })
 
@@ -73,7 +73,7 @@ export function createAuthSessionsRouter(deps: AuthDeps, h: SessionsHelpers): Ho
     const refreshToken = body.refreshToken ?? getCookie(c, 'rsk_refresh') ?? ''
     const tokens = await refreshSession(deps.users, refreshToken, { userAgent: c.req.header('user-agent') })
     if (!tokens) throw new ApiError(401, 'REFRESH_INVALID', 'Refresh token invalide ou révoqué.')
-    h.setSessionCookies(c, tokens, h.secure)
+    h.setSessionCookies(c, tokens, h.secure || c.req.header('x-forwarded-proto') === 'https')
     return c.json({ accessToken: tokens.accessToken, refreshToken: tokens.refreshToken })
   })
 

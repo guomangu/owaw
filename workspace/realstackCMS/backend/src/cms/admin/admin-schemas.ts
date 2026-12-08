@@ -13,6 +13,7 @@ export const SiteInputSchema = z.object({
   siteVariables: z.record(z.string(), z.unknown()).default({}),
   navigation: z.array(z.unknown()).default([]),
   seoDefaults: z.record(z.string(), z.unknown()).default({}),
+  preferences: z.record(z.string(), z.unknown()).default({}),
   status: z.enum(['draft', 'published', 'archived']).default('draft'),
 })
 

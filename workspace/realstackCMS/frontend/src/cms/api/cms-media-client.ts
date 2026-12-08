@@ -30,6 +30,10 @@ export interface TransformParams {
   preset?: string;
 }
 
+export function resolveMediaUrl(url: string): string {
+  return /^https?:\/\//i.test(url) ? url : `${API_BASE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
 /** Client DAM : liste/upload/suppression médias, URL de transformation, point focal. */
 export const cmsMedia = {
   list: (siteSlug: string, signal?: AbortSignal, limit = 100) =>

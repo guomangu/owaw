@@ -16,30 +16,35 @@ export function EntityCreateBubble({ siteSlug, onCreated }: { siteSlug: string; 
   const [newName, setNewName] = useState('');
   const [kind, setKind] = useState<'collection' | 'single'>('collection');
   const [error, setError] = useState<string | null>(null);
+  const [notice,setNotice]=useState('');const [saving,setSaving]=useState(false);
 
   const createEntity = async () => {
-    setError(null);
+    setError(null);setNotice('');setSaving(true);
     try {
       await cmsAdmin.createEntityType(siteSlug, {
         uid: newUid.trim(),
         displayName: newName.trim(),
-        singularName: newUid.trim(),
+        singularName: newName.trim(),
         pluralName: `${newUid.trim()}s`,
         kind,
+        icon: 'file-text',
+        hasGeo: false,
+        fields: [],
       });
       setNewUid('');
       setNewName('');
+      setNotice('Type de fiche créé.');
       onCreated();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Création impossible.');
-    }
+    } finally { setSaving(false); }
   };
 
   return (
     <GlassSurface depth={2}>
       <ThemedText type="smallBold">+ Type de fiche</ThemedText>
       <ThemedText style={{ color: theme.textSecondary, fontSize: 13 }}>Définit les informations à collecter (ex. un produit, un article).</ThemedText>
-      <FormField label="Identifiant" placeholder="Identifiant (ex. article)" value={newUid} onChangeText={setNewUid} autoCapitalize="none" />
+      <FormField label="Identifiant" placeholder="Identifiant (ex. article)" value={newUid} onChangeText={value=>setNewUid(value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,''))} autoCapitalize="none" />
       <FormField label="Nom affiché" placeholder="Nom affiché (ex. Article)" value={newName} onChangeText={setNewName} />
       <ChoiceRow
         options={ENTITY_KINDS.map((k) => k.label)}
@@ -47,13 +52,13 @@ export function EntityCreateBubble({ siteSlug, onCreated }: { siteSlug: string; 
         onSelect={(label) => setKind(ENTITY_KINDS.find((k) => k.label === label)?.kind ?? 'collection')}
       />
       <ThemedText style={{ color: theme.textSecondary, fontSize: 13 }}>{ENTITY_KINDS.find((k) => k.kind === kind)?.hint}</ThemedText>
-      {error ? <ThemedText style={{ color: theme.danger }}>{error}</ThemedText> : null}
+      {error ? <ThemedText accessibilityRole="alert" style={{ color: theme.danger }}>{error}</ThemedText> : null}{notice?<ThemedText accessibilityLiveRegion="polite">{notice}</ThemedText>:null}
       <Pressable
         accessibilityRole="button"
         onPress={() => void createEntity()}
-        disabled={!newUid.trim() || !newName.trim()}
-        style={[styles.tagButton, { backgroundColor: theme.accent, opacity: newUid.trim() && newName.trim() ? 1 : 0.5 }]}>
-        <ThemedText style={styles.tagText}>Créer le type de fiche</ThemedText>
+        disabled={saving || !newUid.trim() || !newName.trim()}
+        style={[styles.tagButton, { backgroundColor: theme.accent, opacity: !saving && newUid.trim() && newName.trim() ? 1 : 0.5 }]}>
+        <ThemedText style={styles.tagText}>{saving?'Création…':'Créer le type de fiche'}</ThemedText>
       </Pressable>
     </GlassSurface>
   );

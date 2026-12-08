@@ -82,6 +82,6 @@ const styles = StyleSheet.create({
   heading: { fontSize: 26, lineHeight: 34 },
   tagButton: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center', alignItems: 'center' },
   tagText: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
-  row: { flexDirection: 'row', gap: Spacing.two },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   miniTag: { minHeight: 48, paddingHorizontal: Spacing.three, borderRadius: Radius.pill, justifyContent: 'center' },
 });

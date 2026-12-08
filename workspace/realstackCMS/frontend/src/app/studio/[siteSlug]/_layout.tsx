@@ -5,6 +5,11 @@ import { useTheme } from '@/hooks/use-theme';
 import { cmsAuth } from '@/cms/api/cms-auth-client';
 import { StudioSiteSlugProvider, useStudioSiteSlugSource } from '@/cms/studio/use-studio-site-slug';
 import { StudioTabIcon } from '@/cms/studio/tab-icons';
+import { ErrorBoundaryView } from '@/components/ErrorBoundaryView';
+
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => void }) {
+  return <ErrorBoundaryView error={error} retry={retry} />;
+}
 import { CraftSidebar } from '@/cms/studio/craft-sidebar';
 
 /** Six primary tabs stay visible; secondary tools remain reachable from the Studio sidebar.
@@ -86,6 +91,7 @@ export default function StudioSiteLayout() {
         <Tabs.Screen name="canvas" options={{ title: 'Canvas', href: null }} />
         <Tabs.Screen name="taxonomies" options={{ title: 'Taxonomies', href: null }} />
         <Tabs.Screen name="code-components" options={{ title: 'Code Components', href: null }} />
+        <Tabs.Screen name="index" options={{ href: null }} /><Tabs.Screen name="dashboard" options={{ href: null }} /><Tabs.Screen name="utilities" options={{ href: null }} />
       </Tabs>
       </View>
       </View>

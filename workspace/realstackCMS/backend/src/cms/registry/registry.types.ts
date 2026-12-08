@@ -82,9 +82,9 @@ export interface SiteDef {
   siteVariables?: Record<string, unknown>
   navigation: unknown[]
   seoDefaults: Record<string, unknown>
+  preferences?: Record<string, unknown>
   status: 'draft' | 'published' | 'archived'
 }
-
 export interface SiteSchema {
   site: SiteDef
   entityTypes: EntityTypeDef[]

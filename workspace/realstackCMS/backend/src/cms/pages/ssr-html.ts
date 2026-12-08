@@ -72,7 +72,7 @@ export function renderPageHtml(input: SsrInput): string {
     ...Object.entries(meta.og).map(([k, v]) => `<meta property="${k}" content="${escapeHtml(v)}"/>`),
     ...Object.entries(meta.twitter).map(([k, v]) => `<meta name="${k}" content="${escapeHtml(v)}"/>`),
     ...meta.hreflang.map((l) => `<link rel="alternate" hreflang="${escapeHtml(l.locale)}" href="${escapeHtml(l.href)}"/>`),
-    `<script type="application/ld+json">${JSON.stringify(meta.jsonLd)}</script>`,
+    `<script type="application/ld+json">${JSON.stringify(meta.jsonLd).replace(/</g, '\\u003c')}</script>`,
     `<style>${buildSiteThemeCss(theme)}</style>`,
   ].join('\n')
   const scripts = [

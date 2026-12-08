@@ -16,6 +16,7 @@ export const cmsSites = pgTable(
     siteVariables: jsonb('site_variables').notNull().default({}),
     navigation: jsonb('navigation').notNull().default([]),
     seoDefaults: jsonb('seo_defaults').notNull().default({}),
+    preferences: jsonb('preferences').notNull().default({}),
     status: text('status').notNull().default('draft'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

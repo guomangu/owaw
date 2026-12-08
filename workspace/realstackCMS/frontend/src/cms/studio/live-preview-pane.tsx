@@ -6,8 +6,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { RS_EDIT_MESSAGE, RS_PREVIEW_INIT_MESSAGE, type RsSource } from '@/cms/renderer/visual-edit';
 
 type PreviewDevice = 'desktop' | 'tablet' | 'mobile';
-type Target='page'|'card'|'social';
-const WIDTHS: Record<PreviewDevice, string> = { desktop: '100%', tablet: '768px', mobile: '390px' };
+const WIDTHS: Record<PreviewDevice, number | `${number}%`> = { desktop: '100%', tablet: 768, mobile: 390 };
 const DEVICES: PreviewDevice[] = ['desktop', 'tablet', 'mobile'];
 
 /**
@@ -18,7 +17,6 @@ export function LivePreviewPane({ siteSlug, path = '/', onEdit, draft, activeFie
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const [device, setDevice] = useState<PreviewDevice>('desktop');
-  const [target,setTarget]=useState<Target>('page');
   const frameRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {
@@ -51,16 +49,15 @@ export function LivePreviewPane({ siteSlug, path = '/', onEdit, draft, activeFie
                 <ThemedText style={styles.chipText}>{d}</ThemedText>
               </Pressable>
             ))}
-            {(['page','card','social'] as Target[]).map(t=><Pressable key={t} accessibilityRole="button" accessibilityState={{ selected: target === t }} onPress={()=>setTarget(t)}><ThemedText>{target===t?'● ':''}{t==='page'?'Page complète':t==='card'?'Carte miniature':'Aperçu Social OG'}</ThemedText></Pressable>)}
           </View>
-          <View style={[styles.split]}><View style={styles.editorColumn}><ThemedText>Entrée · édition</ThemedText></View><View style={[styles.frameWrap, { width: WIDTHS[device] } as never]}>
+          <View style={styles.split}><View style={styles.editorColumn}><ThemedText>Entrée · édition</ThemedText></View><View style={[styles.frameWrap, { width: WIDTHS[device] }]}>
             {createElement('iframe', {
               ref: frameRef,
               src: `/s/${siteSlug}${path === '/' ? '' : path}`,
               onLoad: sendInit,
               title: 'aperçu live',
               'data-testid': 'live-preview',
-              style: styles.frame,
+              style: { width: '100%', height: 560, border: `1px solid ${theme.glassBorder}`, borderRadius: 12, backgroundColor: theme.backgroundElement },
             })}
           </View></View>
         </View>
@@ -77,7 +74,6 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', gap: Spacing.two },
   chip: { minHeight: 32, paddingHorizontal: Spacing.two, justifyContent: 'center', borderRadius: Radius.tag, borderWidth: 1 },
   chipText: { fontSize: 13, textTransform: 'capitalize' },
-  frameWrap: { alignSelf: 'center', maxWidth: '100%' },
-  split:{flexDirection:'row',width:'100%',gap:8},editorColumn:{width:'48%'},
-  frame: { width: '100%', height: 560, border: '1px solid rgba(128,128,128,0.35)', borderRadius: 12, backgroundColor: '#fff' } as never,
+  frameWrap: { flexGrow: 1, flexShrink: 1, minWidth: 280, maxWidth: '100%' },
+  split:{flexDirection:'row',flexWrap:'wrap',width:'100%',gap:8},editorColumn:{flexGrow:1,flexBasis:300,minWidth:280},
 });

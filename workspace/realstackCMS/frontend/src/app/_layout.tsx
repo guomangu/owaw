@@ -9,6 +9,11 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppTabs from '@/components/app-tabs';
 import { SESSION_EXPIRED_EVENT } from '@/cms/api/client-base';
+import { ErrorBoundaryView } from '@/components/ErrorBoundaryView';
+
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => void }) {
+  return <ErrorBoundaryView error={error} retry={retry} />;
+}
 
 SplashScreen.preventAutoHideAsync();
 

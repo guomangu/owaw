@@ -50,7 +50,12 @@ export function createTokenAuthorizer(deps: TokenAuthorizerDeps): Authorizer {
       if (!hasScope(actor, scope)) {
         throw new ApiError(403, 'INSUFFICIENT_SCOPE', `Scope requis : ${scope}.`)
       }
-      const siteSlug = c.req.header('x-site-slug') ?? c.req.param('siteSlug')
+      const routeSite = c.req.param('siteSlug')
+      const headerSite = c.req.header('x-site-slug')
+      if (routeSite && headerSite && routeSite !== headerSite) {
+        throw new ApiError(403, 'SITE_MISMATCH', 'The site header does not match the route site.')
+      }
+      const siteSlug = routeSite ?? headerSite
       if (record.allowedSiteIds && siteSlug && !record.allowedSiteIds.includes(siteSlug)) {
         throw new ApiError(403, 'SITE_NOT_ALLOWED', `Ce token n'est pas autoris\u00e9 sur le site ${siteSlug}.`)
       }

@@ -46,7 +46,7 @@ export function createCmsDocumentsRouter(deps: CmsDocumentsDeps): Hono {
     const query = QueryBodySchema.parse(await c.req.json().catch(() => ({})))
     const actor = query.status === 'all' ? await auth.authorize(c, 'content:read') : await tryAuthorize(auth, c, 'content:read')
     const page = await deps.service.documents(sid, c.req.param('entityUid')).findMany(query as DocumentQuery)
-    return c.json(await redact(sid, c.req.param('entityUid'), actor, page))
+    return c.json(applyActorRules(await redact(sid, c.req.param('entityUid'), actor, page), actor))
   })
   router.get(`${base}/:idOrSlug`, async (c) => {
     const sid = await siteId(c)

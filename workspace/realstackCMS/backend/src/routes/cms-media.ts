@@ -54,8 +54,10 @@ export function createCmsMediaRouter(deps: CmsMediaDeps): Hono {
   })
 
   router.get('/api/v1/cms/:siteSlug/media/:mediaId', async (c) => {
+    await auth.authorize(c, 'media:read')
+    const sid = await siteId(c)
     const found = await deps.media.findById(c.req.param('mediaId'))
-    if (!found) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'M\u00e9dia introuvable.')
+    if (!found || found.siteId !== sid) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'M\u00e9dia introuvable.')
     return c.json(found)
   })
 
@@ -63,6 +65,7 @@ export function createCmsMediaRouter(deps: CmsMediaDeps): Hono {
     await auth.authorize(c, 'media:write')
     const found = await deps.media.findById(c.req.param('mediaId'))
     if (!found) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'M\u00e9dia introuvable.')
+    if (found.siteId !== await siteId(c)) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'M\u00e9dia introuvable.')
     await deps.media.softDelete(found.id)
     await storage.delete(found.storageKey)
     return c.json({ id: found.id, deleted: true })
@@ -72,8 +75,11 @@ export function createCmsMediaRouter(deps: CmsMediaDeps): Hono {
     const record = await deps.media.findByStorageKey(c.req.param('key'))
     if (!record) throw new ApiError(404, 'MEDIA_NOT_FOUND', 'Fichier introuvable.')
     const buffer = await storage.get(record.storageKey), query=c.req.query()
-    if(query.preset||query.w||query.h){if(!record.mimeType.startsWith('image/')||record.mimeType==='image/svg+xml')throw new ApiError(400,'NOT_AN_IMAGE','Transformation réservée aux images raster.');const params=resolveTransform(query),out=await transformBuffer(buffer,params,{x:record.focalX,y:record.focalY},deps.sharpImpl);return c.body(out.buffer as never,200,{'content-type':out.mimeType,'cache-control':'public, max-age=31536000, immutable'})}
-    return c.body(buffer as never, 200, { 'content-type': record.mimeType, 'cache-control': 'public, max-age=31536000, immutable' })
+    if(query.preset||query.w||query.h){if(!record.mimeType.startsWith('image/')||record.mimeType==='image/svg+xml')throw new ApiError(400,'NOT_AN_IMAGE','Transformation réservée aux images raster.');const params=resolveTransform(query),out=await transformBuffer(buffer,params,{x:record.focalX,y:record.focalY},deps.sharpImpl);return c.body(out.buffer as never,200,{'content-type':out.mimeType,'cache-control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff',
+      'Content-Security-Policy': "sandbox; default-src 'none'"})}
+    const headers: Record<string, string> = { "content-type": record.mimeType, "cache-control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox; default-src 'none'" }
+    if (record.mimeType === 'image/svg+xml') headers['Content-Disposition'] = 'attachment'
+    return c.body(buffer as never, 200, headers)
   })
 
   router.route('/', createMediaTransformRouter({ sites: deps.sites, media: deps.media, storage, sharpImpl: deps.sharpImpl, authorizer: deps.authorizer }))
