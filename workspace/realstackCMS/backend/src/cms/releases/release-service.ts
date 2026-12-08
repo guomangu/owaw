@@ -88,7 +88,9 @@ export async function rollbackRelease(deps: ReleaseServiceDeps, releaseId: strin
 }
 
 /** Override de preview : contenu d'un document dans la perspective d'une release. */
-export async function releaseOverride(releases: ReleaseStore, releaseId: string, docRowId: string): Promise<ReleaseItem | null> {
+export async function releaseOverride(releases: ReleaseStore, releaseId: string, docRowId?: string): Promise<ReleaseItem | null> {
   const items = await releases.listItems(releaseId)
-  return items.find((i) => i.docRowId === docRowId) ?? null
+  return items.find((i) => !docRowId || i.docRowId === docRowId) ?? null
 }
+
+export { createReleasePublisher, publishReleaseBundle } from './release-publish-service.js'

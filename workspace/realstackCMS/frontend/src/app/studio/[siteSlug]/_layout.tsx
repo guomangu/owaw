@@ -6,12 +6,11 @@ import { cmsAuth } from '@/cms/api/cms-auth-client';
 import { StudioSiteSlugProvider, useStudioSiteSlugSource } from '@/cms/studio/use-studio-site-slug';
 import { StudioTabIcon } from '@/cms/studio/tab-icons';
 import { ErrorBoundaryView } from '@/components/ErrorBoundaryView';
+import { CraftSidebar } from '@/cms/studio/craft-sidebar';
 
 export function ErrorBoundary({ error, retry }: { error: Error; retry: () => void }) {
   return <ErrorBoundaryView error={error} retry={retry} />;
 }
-import { CraftSidebar } from '@/cms/studio/craft-sidebar';
-
 /** Six primary tabs stay visible; secondary tools remain reachable from the Studio sidebar.
  * Wait for siteSlug before mounting screens to prevent requests to an undefined site.
  */
@@ -62,7 +61,7 @@ export default function StudioSiteLayout() {
           tabBarStyle: Platform.OS === 'web' ? { display: 'none' } : { backgroundColor: theme.surface, borderTopColor: theme.border },
           headerShown: false,
         }}>
-        <Tabs.Screen name="entities" options={{ title: 'Entités', tabBarIcon: ({ color }) => <StudioTabIcon name="entities" color={color} /> }} /><Tabs.Screen name="views" options={{ title: 'Vues', tabBarIcon: ({ color }) => <StudioTabIcon name="views" color={color} /> }} /><Tabs.Screen name="cards" options={{ title: 'Cartes', tabBarIcon: ({ color }) => <StudioTabIcon name="cards" color={color} /> }} /><Tabs.Screen name="pages" options={{ title: 'Pages', tabBarIcon: ({ color }) => <StudioTabIcon name="pages" color={color} /> }} /><Tabs.Screen name="media" options={{ title: 'Médias', tabBarIcon: ({ color }) => <StudioTabIcon name="media" color={color} /> }} /><Tabs.Screen name="plus" options={{ title: 'Plus', tabBarIcon: ({ color }) => <StudioTabIcon name="plus" color={color} /> }} />
+        <Tabs.Screen name="entries" options={{ title: 'Entrées', href: null }} /><Tabs.Screen name="entities" options={{ title: 'Entités', tabBarIcon: ({ color }) => <StudioTabIcon name="entities" color={color} /> }} /><Tabs.Screen name="views" options={{ title: 'Vues', tabBarIcon: ({ color }) => <StudioTabIcon name="views" color={color} /> }} /><Tabs.Screen name="cards" options={{ title: 'Cartes', tabBarIcon: ({ color }) => <StudioTabIcon name="cards" color={color} /> }} /><Tabs.Screen name="pages" options={{ title: 'Pages', tabBarIcon: ({ color }) => <StudioTabIcon name="pages" color={color} /> }} /><Tabs.Screen name="media" options={{ title: 'Médias', tabBarIcon: ({ color }) => <StudioTabIcon name="media" color={color} /> }} /><Tabs.Screen name="plus" options={{ title: 'Plus', tabBarIcon: ({ color }) => <StudioTabIcon name="plus" color={color} /> }} />
         <Tabs.Screen name="analytics" options={{ title: 'Statistiques', href: null }} /><Tabs.Screen name="commerce" options={{ title: 'Commerce', href: null }} /><Tabs.Screen name="crm" options={{ title: 'CRM & Newsletters', href: null }} /><Tabs.Screen name="bookings" options={{ title: 'Réservations', href: null }} /><Tabs.Screen name="connectors" options={{ title: 'Connecteurs', href: null }} /><Tabs.Screen name="automations" options={{ title: 'Automatisations', href: null }} /><Tabs.Screen name="subscriptions" options={{ title: 'Abonnements', href: null }} /><Tabs.Screen name="courses" options={{ title: 'Cours', href: null }} /><Tabs.Screen name="tickets" options={{ title: 'Support', href: null }} /><Tabs.Screen name="events" options={{ title: 'Événements', href: null }} /><Tabs.Screen name="flags" options={{ title: 'Flags & GDPR', href: null }} />
         <Tabs.Screen name="affiliates" options={{ title: 'Affiliés', href: null }} /><Tabs.Screen name="roadmap" options={{ title: 'Roadmap', href: null }} />
         <Tabs.Screen name="jobs" options={{ title: 'Emplois', href: null }} /><Tabs.Screen name="galleries" options={{ title: 'Galeries', href: null }} /><Tabs.Screen name="api-keys" options={{ title: 'Clés API', href: null }} />

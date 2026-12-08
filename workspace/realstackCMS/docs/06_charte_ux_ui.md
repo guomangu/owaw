@@ -74,6 +74,13 @@ Une **unique couche de verre dépoli translucide** (faible opacité teintée + l
 - **Parité Control Panel 5.x :** vérifier sidebar réduite/étendue, sous-navigation, fil d'Ariane, Sources, actions d'index, tiroirs latéraux et thème sombre au clavier ; aucun écran de contrôle ne doit générer d'erreur console ou d'hydratation.
 - **Validation navigateur :** utiliser le compte administrateur E2E provisionné (`NEON_TESTER_ADMIN_EMAIL` / `NEON_TESTER_ADMIN_PASSWORD`) pour les parcours authentifiés ; journaliser et faire échouer le contrôle sur erreurs runtime, console ou réseau inattendues.
 - **Modules unifiés :** Commerce, CRM, Flows, Social, Utilities, Settings et GraphQL conservent `ScreenShell` et `CraftSidebar` comme chrome partagé ; chaque route doit afficher son contenu et rester sans erreur console, réseau ni hydratation.
+- **Édition visuelle & livraison :** les marqueurs click-to-edit ouvrent un overlay sans perdre le contexte de prévisualisation ; Releases Pro expose comparaison, publication/rollback ; le diff/sync de configuration projet doit rendre les écarts lisibles et confirmer les changements sans erreurs runtime/réseau.
+- **Commerce & intégrations :** paiement checkout, coupon appliqué et confirmation du total doivent rester explicites ; les Edge Hooks affichent leurs livraisons, et les clés API présentent leurs scopes avant création, usage et révocation.
+- **Notifications, connaissances & réservation :** signaler clairement le nombre non lu et l’accusé de lecture ; représenter les connaissances en arborescence parent/enfant navigable ; proposer des créneaux réservables avec date, heure et confirmation explicites.
+- **Pipelines, temps réel & sauvegardes :** afficher chaque étape de pipeline avec statut et résultat explicites ; les flux SSE doivent signaler la connexion et se fermer au démontage ; les snapshots de sauvegarde doivent permettre prévisualisation du diff et restauration contrôlée.
+- **Flows, quotas & DLQ :** un dry-run distingue clairement simulation et exécution réelle ; les quotas de clés API exposent utilisé/restant ; le rejeu DLQ indique le nombre d’éléments et conserve une action de reprise explicite.
+- **Analytics & collections :** les funnels distinguent étapes et conversions ; l’attribution UTM reste lisible par source, support et campagne ; les collections sauvegardées ont un nom clair et un résultat de réouverture vérifiable.
+- **Email & audiences :** construire les campagnes par blocs ordonnés accessibles, avec aperçu cohérent ; les segments indiquent leurs critères (tags/statut) avant envoi et le nombre ciblé reste explicite.
 
 ## 7. Checklist UI avant Mise en Production
 

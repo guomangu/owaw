@@ -13,7 +13,7 @@ import { ScreenShell } from '@/cms/studio/screen-shell';
 import { FormField } from '@/cms/studio/form-field';
 import { ReleaseContentPicker } from '@/cms/studio/release-content-picker';
 import { styles } from '@/cms/studio/styles/releases-styles';
-import type { CmsRelease } from '@/cms/types';
+import type { CmsRelease, CmsReleaseItem } from '@/cms/types';
 
 const STATUS_LABEL: Record<string, string> = { draft: 'Brouillon', scheduled: 'Planifiée', published: 'Publiée', rolled_back: 'Annulée' };
 
@@ -29,6 +29,7 @@ export default function ReleasesScreen() {
     `release:${slug}:${selected ?? 'none'}`
   );
   const [msg, setMsg] = useState<string | null>(null);
+  const releaseItems=detail.data?.items??[],seen=new Set<string>(),conflicts=releaseItems.filter(item=>{const row=item as CmsReleaseItem&{pageId?:string};const key=row.pageId?`page:${row.pageId}`:`${row.entityUid}:${row.docRowId}`;if(seen.has(key))return true;seen.add(key);return false;});
 
   const create = async () => {
     if (!name.trim()) return;
@@ -62,9 +63,10 @@ export default function ReleasesScreen() {
                 <View style={{ gap: Spacing.two, marginTop: Spacing.two }}>
                   <ReleaseContentPicker siteSlug={slug} releaseId={r.id} onAdd={(body) => void act(() => cmsAdmin.addReleaseItem(slug, r.id, body), 'Ajout')} />
                   <ThemedText style={{ color: theme.textSecondary }}>{(detail.data?.items ?? []).length} document(s) dans la release</ThemedText>
+                  {conflicts.length?<ThemedText accessibilityRole="alert">Conflit : {conflicts.length} élément(s) sont ajoutés plusieurs fois.</ThemedText>:null}
                   <View style={styles.row}>
-                    <StudioBtn variant="primary" onPress={() => void act(() => cmsAdmin.publishRelease(slug, r.id), 'Publication')}>
-                      <ThemedText style={{ color: '#fff' }}>Publier</ThemedText>
+                    <StudioBtn variant="primary" disabled={detail.loading||releaseItems.length===0||conflicts.length>0} onPress={() => void act(() => cmsAdmin.publishRelease(slug, r.id), 'Publication')}>
+                      <ThemedText style={{ color: '#fff' }}>Publier la release</ThemedText>
                     </StudioBtn>
                     <StudioBtn onPress={() => void act(() => cmsAdmin.rollbackRelease(slug, r.id), 'Rollback')}>
                       <ThemedText style={{ color: theme.text }}>Rollback</ThemedText>

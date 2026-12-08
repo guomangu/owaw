@@ -17,6 +17,7 @@ export function LivePreviewPane({ siteSlug, path = '/', onEdit, draft, activeFie
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const [device, setDevice] = useState<PreviewDevice>('desktop');
+  const [overlays, setOverlays] = useState(false);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
 
   useEffect(() => {
@@ -29,8 +30,9 @@ export function LivePreviewPane({ siteSlug, path = '/', onEdit, draft, activeFie
   }, [onEdit]);
 
   const sendInit = useCallback(() => {
-    frameRef.current?.contentWindow?.postMessage({ type: RS_PREVIEW_INIT_MESSAGE }, '*');
-  }, []);
+    frameRef.current?.contentWindow?.postMessage({ type: RS_PREVIEW_INIT_MESSAGE, visualEditing: overlays }, '*');
+  }, [overlays]);
+  const toggleOverlays=()=>{const enabled=!overlays;setOverlays(enabled);frameRef.current?.contentWindow?.postMessage({type:'rs:visual-edit-toggle',enabled},'*')};
   useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='p'){e.preventDefault();setOpen(v=>!v)}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
   useEffect(()=>{if(open)frameRef.current?.contentWindow?.postMessage({type:'rs:live-draft-patch',draft},'*')},[open,draft]);
   useEffect(()=>{if(open&&activeField)frameRef.current?.contentWindow?.postMessage({type:'rs:scroll-to-field',field:activeField},'*')},[open,activeField]);
@@ -44,6 +46,7 @@ export function LivePreviewPane({ siteSlug, path = '/', onEdit, draft, activeFie
       {open ? (
         <View style={styles.pane}>
           <View style={styles.bar}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Visual Edit Overlays" accessibilityState={{selected:overlays}} onPress={toggleOverlays} style={[styles.chip,overlays&&{backgroundColor:theme.accent}]}><ThemedText style={styles.chipText}>{overlays?'Surlignages actifs':'Visual Edit Overlays'}</ThemedText></Pressable>
             {DEVICES.map((d) => (
               <Pressable key={d} accessibilityRole="button" accessibilityState={{ selected: device === d }} onPress={() => setDevice(d)} style={[styles.chip, { borderColor: theme.glassBorder }, device === d && { backgroundColor: theme.accent }]}>
                 <ThemedText style={styles.chipText}>{d}</ThemedText>

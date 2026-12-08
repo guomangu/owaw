@@ -11,10 +11,12 @@ export function useVisualEditing() {
     if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof document === 'undefined') return;
     let active = false;
     const style = document.createElement('style');
-    style.textContent = `[${RS_SOURCE_ATTR}]{cursor:pointer}[${RS_SOURCE_ATTR}]:hover{outline:2px dashed #4945ff;outline-offset:2px}`;
+    const renderHighlight=()=>{style.textContent=active?`[${RS_SOURCE_ATTR}],[data-craft-field]{cursor:pointer}[${RS_SOURCE_ATTR}]:hover,[data-craft-field]:hover{outline:2px dashed #4945ff;outline-offset:2px}`:''};
+    renderHighlight();
     document.head.appendChild(style);
     const onMessage = (event: MessageEvent) => {
-      if (event.data?.type === RS_PREVIEW_INIT_MESSAGE) active = true;
+      if(event.data?.type===RS_PREVIEW_INIT_MESSAGE){active=Boolean(event.data.visualEditing);renderHighlight()}
+      if(event.data?.type==='rs:visual-edit-toggle'){active=Boolean(event.data.enabled);renderHighlight()}
     };
     const onClick = (event: MouseEvent) => {
       if (!active) return;

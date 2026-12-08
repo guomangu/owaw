@@ -12,7 +12,7 @@ import { resolvePluginComponent } from '@/cms/studio/plugin-slots';
 /** Rend une valeur scalaire selon son widget de carte (texte, tag, m\u00e9trique, date, image). */
 export function FieldWidget({ binding, value, rsSource }: { binding: FieldSlotBinding; value: unknown; rsSource?: string }) {
   const content = <FieldWidgetView binding={binding} value={value} />;
-  if (Platform.OS === 'web' && rsSource) return <View {...({ [RS_SOURCE_ATTR]: rsSource } as Record<string, string>)}>{content}</View>;
+  if (Platform.OS === 'web' && rsSource) return <View {...({ [RS_SOURCE_ATTR]: rsSource, 'data-craft-field': rsSource.split(':')[2] ?? '' } as Record<string, string>)}>{content}</View>;
   return content;
 }
 

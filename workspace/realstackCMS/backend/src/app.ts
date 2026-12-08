@@ -1,4 +1,6 @@
-import { Hono } from 'hono'
+import { Hono } from 'hono'; import { createAnalyticsAdminRouter } from './routes/cms-analytics-admin.js'; import { createApiCollectionsRouter } from './routes/cms-api-collections.js'
+import type { AnalyticsFunnelStore } from './cms/analytics/analytics-funnel-store.js'
+import type { CampaignDispatchStore } from './cms/crm/audience-segment-service.js'
 import { cors } from 'hono/cors'
 import { securityHeaders } from './cms/security/security-headers.js'
 import { checkDatabaseHealth } from './db/client.js'
@@ -49,7 +51,7 @@ import type { CmsPlugin } from './cms/plugins/plugin.types.js'
 import type { FormStore } from './cms/plugins/builtin/forms/forms-store.js'
 import { createDomainResolverMiddleware, siteOriginOf } from './cms/domains/domain-resolver.js'
 import type { DomainStore } from './cms/domains/domain-store.js'
-import { registerCmsAppRoutes } from './bootstrap-app-routes.js'; import { createCmsCpSummaryRouter } from './routes/cms-cp-summary.js'; import { createCmsAuthoringProRouter, resolveCmsShareSecret } from './routes/cms-authoring-pro.js'; import { createCmsCraftProOpsRouter } from './routes/cms-craft-pro-ops.js'
+import { registerCmsAppRoutes } from './bootstrap-app-routes.js'; import { createCmsCpSummaryRouter } from './routes/cms-cp-summary.js'; import { createCmsAuthoringProRouter, resolveCmsShareSecret } from './routes/cms-authoring-pro.js'; import { createCmsCraftProOpsRouter } from './routes/cms-craft-pro-ops.js'; import { createProjectConfigRouter, type ProjectConfigDeps } from './routes/cms-project-config.js'; import { createAdminAuditRouter } from './routes/cms-admin-audit.js'; import type { AuditStore } from './cms/auth/audit-service.js'; import { createApiKeyQuotaMiddleware } from './routes/cms-apikeys-routes.js'
 export interface AppDeps {
   health?: HealthDeps; corsOrigins?: string[]; cms?: CmsContext; plugins?: CmsPlugin[]
   domainResolver?: { domains: DomainStore }; internalTls?: InternalTlsDeps
@@ -67,18 +69,19 @@ export interface AppDeps {
   roles?: RoleStore
   endUsers?: { sites: AdminSitesDeps['sites']; users: EndUserStore; hasher: PasswordHasher; secret: string }
   email?: EmailService
-  transfer?: TransferDeps & { sites: AdminSitesDeps['sites'] }
+  transfer?: TransferDeps & { sites: AdminSitesDeps['sites']; snapshots?: import('./cms/ai/snapshot-store.js').SnapshotStore }
   taxonomies?: { sites: AdminSitesDeps['sites']; store: TaxonomyStore }
   canvas?: { sites: AdminSitesDeps['sites']; store: CanvasStore; entities?: EntityStore; preview?: (siteId: string, props: Record<string, unknown>, context: Record<string, unknown>) => Promise<Record<string, unknown>[]> }
   recipes?: { cms: CmsContext; sites: AdminSitesDeps['sites']; taxonomies: TaxonomyStore; forms?: FormStore; authorizer?: Authorizer }
   forms?: { store: FormStore; documents: NonNullable<import('./cms/plugins/builtin/forms/forms-service.js').FormsServiceDeps['documents']>; enqueue?: NonNullable<import('./cms/plugins/builtin/forms/forms-service.js').FormsServiceDeps['enqueue']>; endUserSecret?: string; endUsers?: EndUserStore }
-  auditLinks?: AuditLinksDeps; analytics?: AnalyticsStore; commerce?: CommerceStore; crm?: CrmStore; crmEmail?: CrmMail; bookings?: BookingStore; connectors?: ConnectorStore; automations?: AutomationStore; subscriptions?: SubscriptionStore; courses?: CourseStore; tickets?: TicketStore; events?: EventStore; flags?: FlagStore; affiliates?: AffiliateStore; roadmap?: RoadmapStore; jobs?: JobStore; galleries?: GalleryStore; apiKeys?: ApiKeyStore; quotes?: QuoteStore; knowledge?: KnowledgeStore; directory?: DirectoryStore; shortlinks?: ShortlinkStore; alerts?: AlertStore; seoAudit?: SeoAuditStore; gamification?: GamificationStore; qa?: QaStore; fundraisers?: FundraiserStore; chat?: ChatStore; scheduler?: SchedulerStore; surveys?: SurveyStore; vault?: VaultStore; classifieds?: ClassifiedStore; certificates?: CertificateStore; emailStudio?: EmailTemplateStore; esign?: EsignStore; redirectStore?: RedirectStore; licenses?: LicenseStore; podcasts?: PodcastStore
+  auditLinks?: AuditLinksDeps; analytics?: AnalyticsStore; analyticsFunnels?: AnalyticsFunnelStore; commerce?: CommerceStore; crm?: CrmStore; crmEmail?: CrmMail; crmDispatches?: CampaignDispatchStore; bookings?: BookingStore; connectors?: ConnectorStore; automations?: AutomationStore; subscriptions?: SubscriptionStore; courses?: CourseStore; tickets?: TicketStore; events?: EventStore; flags?: FlagStore; affiliates?: AffiliateStore; roadmap?: RoadmapStore; jobs?: JobStore; galleries?: GalleryStore; apiKeys?: ApiKeyStore; quotes?: QuoteStore; knowledge?: KnowledgeStore; directory?: DirectoryStore; shortlinks?: ShortlinkStore; alerts?: AlertStore; seoAudit?: SeoAuditStore; gamification?: GamificationStore; qa?: QaStore; fundraisers?: FundraiserStore; chat?: ChatStore; scheduler?: SchedulerStore; surveys?: SurveyStore; vault?: VaultStore; classifieds?: ClassifiedStore; certificates?: CertificateStore; emailStudio?: EmailTemplateStore; esign?: EsignStore; redirectStore?: RedirectStore; licenses?: LicenseStore; podcasts?: PodcastStore
   status?: CmsContext['status']; experiments?: CmsContext['experiments']; social?: CmsContext['social']; portal?: CmsContext['portal']; invoices?: CmsContext['invoices']
   geoLocator?: CmsContext['geoLocator']; consent?: CmsContext['consent']; feedback?: CmsContext['feedback']; smartTables?: CmsContext['smartTables']; brandKit?: CmsContext['brandKit']
   webhookPortal?: CmsContext['webhookPortal']; onboarding?: CmsContext['onboarding']; taskRunner?: CmsContext['taskRunner']; loyalty?: CmsContext['loyalty']; importers?: CmsContext['importers']
   apiMappings?: CmsContext['apiMappings']; visualFlows?: CmsContext['visualFlows']
   craft?: CmsContext['craft']
-  platform?: CmsContext['platform']
+  platform?: CmsContext['platform']; projectConfig?: ProjectConfigDeps; pageReleases?: ReleasesDeps['pageReleases']; adminAudit?: { sites: AdminSitesDeps['sites']; audit: AuditStore; authorizer?: Authorizer; replay?: (siteId: string, id: string) => Promise<unknown> }
+  apiCollections?: Parameters<typeof createApiCollectionsRouter>[0]
 }
 /** App Hono : sécurité, résolution de domaine (Host), CORS dynamique, routes cœur CMS, plugins. */ export function createApp(deps: AppDeps = {}): Hono {
   const app = new Hono()
@@ -92,9 +95,8 @@ export interface AppDeps {
     allowHeaders: ['Content-Type', 'Authorization', 'X-Site-Slug', 'Idempotency-Key'],
     credentials: !allowedOrigins.includes('*'),
   }))
+  if (deps.apiKeys) app.use('*', createApiKeyQuotaMiddleware(deps.apiKeys))
   app.get('/', (c) => c.json({ name: 'universal-stack-api', status: 'running', health: '/health', studio: '/studio', ...(deps.plugins?.length ? { plugins: deps.plugins.map((p) => p.name) } : {}) }))
   app.route('/', createHealthRouter(deps.health ?? { checkDb: checkDatabaseHealth, checkRedis: checkRedisHealth }))
-  if (deps.documents && deps.mediaDam) app.route('/', createCmsCraftProOpsRouter({ ...deps.documents, mediaDam: deps.mediaDam, authorizer: deps.documents.authorizer ?? deps.authorizer })); if (deps.documents) app.route('/', createCmsAuthoringProRouter({ ...deps.documents, notifications: deps.documents.notifications, shareSecret: resolveCmsShareSecret(process.env.CMS_SHARE_TOKEN_SECRET, process.env.AUTH_SECRET), authorizer: deps.documents.authorizer ?? deps.authorizer })); if (deps.craft && deps.cms) app.route('/', createCmsCpSummaryRouter({ craft: deps.craft, sites: deps.cms.sites, authorizer: deps.authorizer })); registerCmsAppRoutes(app, deps)
-  registerErrorHandlers(app)
-  return app
+  if(deps.analytics&&deps.analyticsFunnels&&deps.cms) app.route('/',createAnalyticsAdminRouter({analytics:deps.analytics,analyticsFunnels:deps.analyticsFunnels,sites:deps.cms.sites,authorizer:deps.authorizer})); if(deps.apiCollections) app.route('/',createApiCollectionsRouter(deps.apiCollections)); if (deps.documents && deps.mediaDam) app.route('/', createCmsCraftProOpsRouter({ ...deps.documents, mediaDam: deps.mediaDam, authorizer: deps.documents.authorizer ?? deps.authorizer })); if (deps.documents) app.route('/', createCmsAuthoringProRouter({ ...deps.documents, notifications: deps.documents.notifications, shareSecret: resolveCmsShareSecret(process.env.CMS_SHARE_TOKEN_SECRET, process.env.AUTH_SECRET), authorizer: deps.documents.authorizer ?? deps.authorizer })); if (deps.craft && deps.cms) app.route('/', createCmsCpSummaryRouter({ craft: deps.craft, sites: deps.cms.sites, authorizer: deps.authorizer })); if (deps.projectConfig) app.route('/', createProjectConfigRouter(deps.projectConfig)); if (deps.adminAudit) app.route('/', createAdminAuditRouter(deps.adminAudit)); if (deps.releases && deps.pageReleases) deps.releases.pageReleases = deps.pageReleases; registerCmsAppRoutes(app, deps); registerErrorHandlers(app); return app
 }

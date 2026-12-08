@@ -40,6 +40,9 @@ export function createAdminWebhooksRouter(deps: AdminWebhooksDeps): Hono {
     return c.json({ items: items.map(({ secret, ...rest }) => ({ ...rest, hasSecret: secret.length > 0 })) })
   })
 
+  router.get('/api/v1/admin/sites/:siteSlug/edge-hooks', async (c) => { await auth.authorize(c, 'site:read'); const site = await siteOr404(c.req.param('siteSlug')), items = await deps.webhooks.listBySite(site.id); return c.json({ items: items.map(({ secret, ...rest }) => ({ ...rest, hasSecret: secret.length > 0 })) }) })
+  router.post('/api/v1/admin/sites/:siteSlug/edge-hooks', async (c) => { await auth.authorize(c, 'site:write'); const site = await siteOr404(c.req.param('siteSlug')), input = WebhookInputSchema.parse(await c.req.json().catch(() => ({}))); await assertPublicHttpUrl(input.url, { resolver: deps.ipResolver }); const created = await deps.webhooks.create(site.id, { ...input, secret: input.secret ?? `whsec_${randomBytes(24).toString('base64url')}` }); return c.json({ ...created, secret: undefined, hasSecret: created.secret.length > 0 }, 201) })
+
   router.post('/api/v1/admin/sites/:siteSlug/webhooks', async (c) => {
     await auth.authorize(c, 'site:write')
     const site = await siteOr404(c.req.param('siteSlug'))

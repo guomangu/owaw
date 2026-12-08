@@ -7,14 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { useRouter } from 'expo-router';
-import { useStudioSiteSlug } from './use-studio-site-slug';
 import { NotificationInboxDrawer } from './notification-inbox-drawer';
 
 /** Enveloppe d'écran Studio : fond `neutral100`, en-tête façon HeaderLayout, contenu centré. */
 export function ScreenShell({ title, headTitle, headerRight, breadcrumb, children }: { title: string; headTitle?: string; headerRight?: ReactNode; breadcrumb?: ReactNode; children: ReactNode }) {
   const theme = useTheme();
-  const router=useRouter(),slug=useStudioSiteSlug();
+  const slug=typeof window==='undefined'?'':(/^\/studio\/([^/?#]+)/.exec(window.location.pathname)?.[1]??'');
   const [skipFocused,setSkipFocused]=useState(false),[inboxOpen,setInboxOpen]=useState(false);
   const mode=useSyncExternalStore(
     callback=>{if(typeof window==='undefined')return()=>{};window.addEventListener('craft-theme-mode',callback);return()=>window.removeEventListener('craft-theme-mode',callback)},
@@ -34,8 +32,8 @@ export function ScreenShell({ title, headTitle, headerRight, breadcrumb, childre
       ]}>
       <View role={'main' as never} id="studio-main" tabIndex={-1} accessibilityLabel="Contenu principal" style={styles.inner}>
         <Pressable accessibilityRole="link" onFocus={()=>setSkipFocused(true)} onBlur={()=>setSkipFocused(false)} onPress={()=>document.getElementById('studio-main')?.focus()} style={[styles.skip,skipFocused&&styles.skipFocus,{backgroundColor:colors?.card??theme.backgroundElement,borderColor:colors?.border??theme.border}]}><ThemedText style={{color:colors?.text??theme.text}}>Aller au contenu principal</ThemedText></Pressable>
-        <View accessibilityLiveRegion="polite" accessibilityLabel="Mises à jour du panneau" style={styles.live}><ThemedText>{title}</ThemedText></View>
-        <View style={[styles.globalHeader,{backgroundColor:colors?.card??theme.backgroundElement,borderColor:colors?.border??theme.border}]}><View style={styles.breadcrumb}><ThemedText style={{color:colors?.muted??theme.textSecondary}}>Studio  ›  {slug}  ›  </ThemedText>{breadcrumb??<ThemedText>{title}</ThemedText>}</View><View style={styles.globalActions}><Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={()=>setInboxOpen(true)}><ThemedText>♧ Notifications</ThemedText></Pressable><Pressable accessibilityRole="link" accessibilityLabel="Profil et réglages" onPress={()=>router.push(`/studio/${slug}/settings` as never)}><ThemedText>◉ Profil</ThemedText></Pressable></View></View>
+        <View accessibilityLiveRegion="polite" accessibilityLabel={`Panneau ${title}`} style={styles.live} />
+        <View style={[styles.globalHeader,{backgroundColor:colors?.card??theme.backgroundElement,borderColor:colors?.border??theme.border}]}><View style={styles.breadcrumb}>{breadcrumb??<ThemedText style={{color:colors?.muted??theme.textSecondary}}>Studio  ›  {slug}  ›  {title}</ThemedText>}</View><View style={styles.globalActions}><Pressable accessibilityRole="button" accessibilityLabel="Notifications" onPress={()=>setInboxOpen(true)}><ThemedText>♧ Notifications</ThemedText></Pressable><Pressable accessibilityRole="link" accessibilityLabel="Profil et réglages" onPress={()=>{if(typeof window!=='undefined')window.location.assign(`/studio/${slug}/settings`)}}><ThemedText>◉ Profil</ThemedText></Pressable></View></View>
         <View style={styles.header}>
           <ThemedText accessibilityRole="header" aria-level={1} type="subtitle" style={[styles.heading, { color: colors?.text??theme.text }]}>{title}</ThemedText>
           {headerRight}

@@ -16,7 +16,7 @@ export const ReleaseInputSchema = z.object({
 export const ItemInputSchema = z.object({
   docRowId: z.string().uuid(),
   entityUid: z.string().min(1).max(80),
-})
+}).or(z.object({ pageId: z.string().min(1).max(120) }))
 
 export interface ReleasesDeps {
   sites: SiteStore
@@ -26,7 +26,16 @@ export interface ReleasesDeps {
   events?: EventBus
   enqueue?: (queue: string, name: string, payload: unknown, opts?: { jobId?: string; delay?: number }) => Promise<unknown>
   tx?: <T>(fn: () => Promise<T>) => Promise<T>
+  pageReleases?: {
+    snapshot(siteId: string, pageId: string): Promise<unknown>
+    addItem(releaseId: string, item: { pageId: string; snapshot: unknown }): Promise<unknown>
+    publish(releaseId: string, publishDocuments: () => Promise<unknown>): Promise<unknown>
+  }
   authorizer?: Authorizer
+}
+
+export function publishReleaseBundle(deps: ReleasesDeps, releaseId: string, publishDocuments: () => Promise<unknown>) {
+  return deps.pageReleases ? deps.pageReleases.publish(releaseId, publishDocuments) : publishDocuments()
 }
 
 export async function siteOr404(deps: ReleasesDeps, c: Context) {

@@ -19,6 +19,7 @@ import { ChoiceRow } from '@/cms/studio/choice-row';
 import { ContentTableView } from '@/cms/studio/content-table-view';
 import { ElementSelectorModal } from '@/cms/studio/element-selector-modal';
 import { IndexSourcesPanel } from '@/cms/studio/index-sources-panel';
+import { useCmsRealtime } from '@/cms/hooks/use-cms-realtime';
 
 /** Atelier Contenus : création de fiches + cartes + édition inline (verrou, workflow, révisions, i18n). */
 export default function ContentScreen() {
@@ -38,6 +39,7 @@ export default function ContentScreen() {
     ? cmsContent.getSingle(slug, entityUid, s).then((doc) => ({ items: [doc], total: 1, limit: 1, offset: 0 })).catch(() => ({ items: [], total: 0, limit: 1, offset: 0 }))
     : cmsContent.list(slug, entityUid, { status: 'all', limit: 50, populate: ['*'] }, s), [slug, entityUid, entity?.kind]), `cms:${slug}:${entityUid}:${mode}`);
   const site = useCmsQuery(useCallback((s: AbortSignal) => cmsAdmin.getSite(slug, s), [slug]), `admin:${slug}:site`);
+  const live = useCmsRealtime(slug, useCallback((event) => { if (!event.entityUid || event.entityUid === entityUid) docs.reload(); }, [docs.reload, entityUid]));
   const docEditor = usePreviewEdit(slug, docs.reload);
   const entityFields = entity?.fields ?? [];
   const openedSingle = useRef<string | null>(null);
@@ -46,6 +48,7 @@ export default function ContentScreen() {
 
   return <ScreenShell title={`Contenus : ${entity?.displayName ?? entityUid}`}>
     <View style={{flexDirection:width<760?'column':'row',alignItems:'flex-start',gap:12}}><IndexSourcesPanel active={entityUid} sources={(entities.data?.items??[]).map(item=>({uid:item.uid,label:item.displayName,kind:(item.kind==='single'?'single':(['channel','structure','custom'].includes((item as unknown as {kind:string}).kind)?(item as unknown as {kind:'channel'|'structure'|'custom'}).kind:'channel'))}))} onSelect={uid=>router.push(`/studio/${slug}/content/${uid}` as never)}/><View style={{flex:1,minWidth:0,gap:12}}>
+        <ThemedText accessibilityLabel="Realtime live sync">● {live ? 'SSE live sync connecté' : 'SSE reconnexion…'}</ThemedText>
         <ChoiceRow options={(entities.data?.items ?? []).map((item) => `${item.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${item.displayName}`)} selected={`${entity?.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${entity?.displayName ?? entityUid}`} onSelect={(label) => { const selected = entities.data?.items.find((item) => `${item.kind === 'single' ? 'Fiche unique' : 'Collection'} · ${item.displayName}` === label); if (selected) router.push(`/studio/${slug}/content/${selected.uid}`); }} />
         <View style={local.header}><Pressable onPress={()=>setSelector(true)}><ThemedText>Choisir un élément</ThemedText></Pressable><ElementSelectorModal visible={selector} elements={(docs.data?.items??[]).map(doc=>({id:doc.id,label:doc.slug??doc.id}))} onClose={()=>setSelector(false)} onSelect={id=>{const doc=docs.data?.items.find(d=>d.id===id);if(doc)docEditor.open(doc,'')}} />
           
@@ -58,7 +61,7 @@ export default function ContentScreen() {
         {creating && entity ? <DocCreateBubble siteSlug={slug} entity={entity} onCreated={() => { setCreating(false); docs.reload(); }} onClose={() => setCreating(false)} /> : null}
         {entity?.kind === 'single' ? (docs.data?.items[0] ? null : <Pressable onPress={() => void cmsContent.putSingle(slug, entityUid, { data: {} }).then(docs.reload)}><ThemedText>Créer et modifier la fiche unique</ThemedText></Pressable>) : <><DisplayModePicker mode={mode} onChange={setMode} /><LivePreviewPane siteSlug={slug} onEdit={docEditor.onEdit} /><ContentTableView siteSlug={slug} entityUid={entityUid} documents={docs.data?.items ?? []} fields={entityFields} site={site.data ?? null} onOpen={(doc) => docEditor.open(doc, '')} onReload={docs.reload} /></>}
         {docEditor.editing ? (
-          <DocEditorOverlay siteSlug={slug} entityUid={entityUid} doc={docEditor.editing.doc} site={site.data ?? null} fields={entityFields} onSaved={docEditor.handleSaved} onClose={docEditor.close} />
+          <DocEditorOverlay siteSlug={slug} entityUid={entityUid} doc={docEditor.editing.doc} site={site.data ?? null} fields={entityFields} focusField={docEditor.editing.field} onSaved={docEditor.handleSaved} onClose={docEditor.close} />
         ) : null}
       
     </View></View>
