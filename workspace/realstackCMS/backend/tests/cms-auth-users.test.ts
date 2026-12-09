@@ -1,5 +1,0 @@
-import './cms-auth-users.part1.js'
-import './cms-auth-users.part2.js'
-import './cms-auth-users.part3.js'
-import './cms-auth-users.part4.js'
-import './cms-auth-users.part5.js'

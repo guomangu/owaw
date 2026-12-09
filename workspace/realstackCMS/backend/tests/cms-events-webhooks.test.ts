@@ -1,5 +1,0 @@
-import './cms-events-webhooks.part1.js'
-import './cms-events-webhooks.part2.js'
-import './cms-events-webhooks.part3.js'
-import './cms-events-webhooks.part4.js'
-import './cms-events-webhooks.part5.js'

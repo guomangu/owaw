@@ -1,12 +1,8 @@
 .env
-codex-home/auth.json
-codex-home/*.lock
-codex-home/*.sqlite*
-codex-home/models_cache.json
-codex-home/sessions/
-codex-home/tmp/
+/codex-home/**
+!/codex-home/config.toml.example
 cache/
 runtime/node_modules/
 plugins/codex-executor/data/
-workspace/*/
-!workspace/.agents/
+/workspace/*
+!/workspace/.gitkeep

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * neon-handoff: Passation de pouvoir Concepteur #n -> Concepteur #(n+1).
- * Conserve strictement <= 3 types d'agents tout en libérant RAM et contexte :
- * synthétise la vérité sur disque (HANDOFF.md + historique JSON), préserve les
- * thread_id Codex cache chauds, et prépare (ou lance avec --spawn) Concepteur #(n+1).
+ * neon-handoff: Prépare une passation vers une nouvelle conversation ChatGPT Luna.
+ * Prépare une passation portable entre conversations sans lancer de nouveau processus :
+ * synthétise l’état utile sur disque et fournit un prompt à reprendre dans une
+ * nouvelle conversation ChatGPT.
  */
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,12 +17,12 @@ function parseArgs(argv) {
   const opts = {
     dir: process.cwd(), dirSet: false, summary: '', contracts: '', next: '',
     urls: '', reason: 'context_saturated', fromConv: '', out: 'HANDOFF.md',
-    json: false, spawnNext: false, foreground: false,
+    json: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') {
-      console.log('Usage: neon-handoff [project_dir] [--summary TXT] [--contracts TXT] [--next TXT] [--urls TXT] [--reason TXT] [--from-conv ID] [--out FILE] [--json] [--spawn] [--foreground]');
+      console.log('Usage: neon-handoff [project_dir] [--summary TXT] [--contracts TXT] [--next TXT] [--urls TXT] [--reason TXT] [--from-conv ID] [--out FILE] [--json]');
       process.exit(0);
     } else if (a === '--summary' && argv[i + 1]) opts.summary = argv[++i];
     else if (a === '--contracts' && argv[i + 1]) opts.contracts = argv[++i];
@@ -32,8 +32,6 @@ function parseArgs(argv) {
     else if (a === '--from-conv' && argv[i + 1]) opts.fromConv = argv[++i];
     else if (a === '--out' && argv[i + 1]) opts.out = argv[++i];
     else if (a === '--json') opts.json = true;
-    else if (a === '--spawn') opts.spawnNext = true;
-    else if (a === '--foreground') opts.foreground = true;
     else if (!a.startsWith('-') && !opts.dirSet) { opts.dir = path.resolve(a); opts.dirSet = true; }
   }
   return opts;
@@ -66,7 +64,7 @@ function main() {
   const remaining = ck.loop?.remaining_hours ?? ck.supervision?.dev_hours ?? '?';
   const budget = ck.loop?.dev_budget_hours ?? ck.supervision?.dev_hours ?? '?';
   const handoffPath = path.isAbsolute(o.out) ? o.out : path.join(o.dir, o.out);
-  const bootstrapPrompt = `Lis @${path.basename(handoffPath)}, @MASTER_PLAN.md et exécute neon-loop-checkpoint ${o.dir} --json. Ne ré-audite pas ce qui est marqué VERROUILLÉ/VERT. Reprends en tant que Concepteur-Analyste #${toGen} dans la boucle tri-agent (max 3 types, >= 3 Développeurs-Workers sur gros objectifs, attente groupée neon-wait-jobs sans --any, audit Testeur-Contrôleur).`;
+  const bootstrapPrompt = `Lis @${path.basename(handoffPath)} et exécute neon-loop-checkpoint ${o.dir} --json. Reprends comme orchestrateur-concepteur ChatGPT gpt-6-luna medium. Respecte prompt_orchestrator.md et les consignes du projet, vérifie l’état Git et poursuis les objectifs non terminés. N’active pas de mode multi-agent sans demande explicite.`;
 
   const lines = [
     `# HANDOFF — Concepteur #${fromGen} -> Concepteur #${toGen} (${slug})`,
@@ -86,7 +84,7 @@ function main() {
     ...(lanes.length
       ? ['| Lane | `thread_id` | Cache Hit | Contexte | Statut |', '| :--- | :--- | ---: | ---: | :--- |',
           ...lanes.map((l) => `| \`${l.lane}\` | \`${l.thread_id || '-'}\` | ${l.cache_hit_pct ?? 0}% | ${l.context_tokens ?? 0} tok | ${l.last_status || '-'} |`)]
-      : ['- Aucune lane enregistrée pour l’instant (lancer `>= 3` lanes via `codex_batch_exec`).']),
+      : ['- Aucune lane enregistrée pour l’instant.']),
     '',
     '## 4. Prochain Objectif du Concepteur #' + toGen,
     ...(nextList.length ? nextList.map((n) => `- ${n}`) : ['- Enrichir organiquement `MASTER_PLAN.md` tant que `remaining_hours > 0`, puis `neon-prod-verify`.']),
@@ -101,29 +99,16 @@ function main() {
     reason: o.reason, from_conv: o.fromConv || null, git_head: head,
     remaining_hours: remaining, handoff_file: handoffPath, spawned: false,
   };
-  let agyCmd = `agy --add-dir "${o.dir}" -p "${bootstrapPrompt.replace(/"/g, '\\"')}"`;
-  if (o.spawnNext) {
-    const logFile = path.join(LOOPS_DIR, `${slug}-gen-${toGen}.log`);
-    const child = spawn('agy', ['--add-dir', o.dir, '-p', bootstrapPrompt], {
-      cwd: o.dir,
-      detached: !o.foreground,
-      stdio: o.foreground ? 'inherit' : ['ignore', fs.openSync(logFile, 'a'), fs.openSync(logFile, 'a')],
-    });
-    if (!o.foreground) child.unref();
-    record.spawned = true;
-    record.spawn_pid = child.pid ?? null;
-    record.log_file = logFile;
-  }
 
   prevState.current_generation = toGen;
   prevState.history = [...(prevState.history || []), record].slice(-25);
   fs.writeFileSync(stateFile, JSON.stringify(prevState, null, 2) + '\n', 'utf8');
 
-  const out = { ...record, state_file: stateFile, bootstrap_prompt: bootstrapPrompt, agy_command: agyCmd };
+  const out = { ...record, state_file: stateFile, bootstrap_prompt: bootstrapPrompt };
   if (o.json) console.log(JSON.stringify(out, null, 2));
   else {
     console.log(`[handoff] Concepteur #${fromGen} -> #${toGen} prêt : ${handoffPath}`);
-    console.log(`[handoff] Commande nouvelle session : ${agyCmd}`);
+    console.log(`[handoff] Prompt à reprendre dans une nouvelle conversation ChatGPT :\n${bootstrapPrompt}`);
   }
 }
 

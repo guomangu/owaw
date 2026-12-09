@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ==============================================================================
-# Central idempotent installer, relocator & configurator for Neon + Codex Luna.
+# Central idempotent installer, relocator & configurator for ChatGPT/Codex Luna.
 # Safe to re-run anytime after moving the folder or updating .env.
 # ==============================================================================
 
@@ -61,7 +61,7 @@ warn() { echo "[install] WARN: $*" >&2; }
 die()  { echo "[install] ERREUR: $*" >&2; exit 1; }
 
 # 1. Arborescence portable & droits d'exécution
-mkdir -p "$PORTABLE_ROOT"/{runtime,codex-home,plugins/codex-executor/data/loops,cache/github,bin,workspace/.agents/rules,workspace/.agents/skills}
+mkdir -p "$PORTABLE_ROOT"/{runtime,codex-home,plugins/codex-executor/data/loops,cache/github,bin,workspace}
 
 chmod +x "$PORTABLE_ROOT/install.sh" "$PORTABLE_ROOT/env.sh" "$PORTABLE_ROOT/doctor.sh"
 for _bin in "$PORTABLE_ROOT"/bin/neon-*; do
@@ -138,6 +138,10 @@ model_reasoning_effort = "$CODEX_DEFAULT_REASONING_EFFORT"
 approval_policy = "$CODEX_APPROVAL_POLICY"
 sandbox_mode = "$CODEX_SANDBOX_MODE"
 suppress_unstable_features_warning = true
+
+[mcp_servers.codex-worker]
+command = "node"
+args = ["$PORTABLE_ROOT/plugins/codex-executor/server/index.mjs", "--data-dir=$PORTABLE_ROOT/plugins/codex-executor/data"]
 EOF
   if [ -n "${NEON_BROWSEROS_MCP_URL:-}" ]; then
     cat << EOF >> "$tmp_cfg"
@@ -196,26 +200,10 @@ if [ "$PORTABLE_AUTH_OK" -eq 0 ]; then
   warn "Aucune session OAuth active dans $CODEX_HOME — exécuter 'neon-codex login' (ou './install.sh --login')."
 fi
 
-# 7. Liaison & vérification des plugins Antigravity
-mkdir -p "$HOME/.gemini/config/plugins"
-ln -sfn "$PORTABLE_ROOT/plugins/codex-executor" "$HOME/.gemini/config/plugins/codex-executor"
-ln -sfn "$PORTABLE_ROOT/plugins/neon-supervisor" "$HOME/.gemini/config/plugins/neon-supervisor"
-log "Plugins Antigravity liés dans $HOME/.gemini/config/plugins/"
-
-if command -v agy >/dev/null 2>&1; then
-  AGY_LIST_JSON="$(agy plugin list --json 2>/dev/null || echo '[]')"
-  for p in codex-executor neon-supervisor; do
-    agy plugin validate "$PORTABLE_ROOT/plugins/$p" --strict >/dev/null
-    STATE="$(printf '%s' "$AGY_LIST_JSON" | node -e "const fs=require('fs');const name=process.argv[1];try{const arr=JSON.parse(fs.readFileSync(0,'utf8'));const x=arr.find(i=>i.name===name);console.log(x?(x.enabled===false?'disabled':'enabled'):'missing')}catch{console.log('unknown')}" "$p")"
-    if [ "$STATE" = "disabled" ]; then
-      log "Activation du plugin Antigravity : $p"
-      agy plugin enable "$p" >/dev/null 2>&1 || warn "Impossible d'activer $p via CLI ; activez-le dans Antigravity."
-    fi
-  done
-  log "Validation stricte Antigravity OK (codex-executor, neon-supervisor)"
-else
-  warn "CLI 'agy' introuvable dans le PATH — liens posés, mais validation agy ignorée."
-fi
+# 7. Le serveur codex-worker est enregistré dans codex-home/config.toml.
+# Aucune dépendance à un IDE ou à un plugin hôte n'est nécessaire.
+mkdir -p "$PORTABLE_ROOT/plugins/codex-executor/data/loops" "$PORTABLE_ROOT/workspace"
+log "Serveur MCP codex-worker configuré pour le CODEX_HOME portable"
 
 # 8. Exposition globale des commandes neon-* dans ~/.local/bin (sans écraser codex système)
 if [ "$LINK_PATH_BINS" -eq 1 ]; then

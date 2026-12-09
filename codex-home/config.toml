@@ -1,9 +1,0 @@
-# Managed by install.sh from .env (ChatGPT OAuth + gpt-6-luna)
-model = "gpt-6-luna"
-model_reasoning_effort = "medium"
-approval_policy = "never"
-sandbox_mode = "workspace-write"
-suppress_unstable_features_warning = true
-
-[mcp_servers.browseros-neo]
-url = "http://127.0.0.1:9010/mcp"

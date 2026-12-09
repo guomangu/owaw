@@ -1,5 +1,0 @@
-import './cms-media-dam.part1.js'
-import './cms-media-dam.part2.js'
-import './cms-media-dam.part3.js'
-import './cms-media-dam.part4.js'
-import './cms-media-dam.part5.js'

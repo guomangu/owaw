@@ -1,5 +1,0 @@
-import './cms-rag.part1.js'
-import './cms-rag.part2.js'
-import './cms-rag.part3.js'
-import './cms-rag.part4.js'
-import './cms-rag.part5.js'

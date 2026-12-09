@@ -1,5 +1,0 @@
-import './cms-seo.part1.js'
-import './cms-seo.part2.js'
-import './cms-seo.part3.js'
-import './cms-seo.part4.js'
-import './cms-seo.part5.js'

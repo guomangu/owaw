@@ -1,117 +1,32 @@
-# PROTOCOLE STRATÉGIQUE : LA CULTURE DU « COPIER ET FAIRE MIEUX »
+# Protocole de conception, réalisation et vérification
 
-> **Directive Système pour Agent de Développement Autonome**  
-> **Objectif :** Transformer un dépôt personnel en référence de son domaine par l'analyse systématique de dépôts open source concurrents, l'extraction de leurs meilleures pratiques et l'intégration harmonieuse de ces améliorations sans jamais altérer l'identité du projet initial.
+Ce protocole décrit une façon réutilisable de traiter un projet sans imposer de technologie. Toutes les responsabilités IA utilisent ChatGPT/Codex `gpt-6-luna` avec `reasoning_effort=medium`.
 
----
+## 1. Comprendre avant de modifier
 
-## 1. PHILOSOPHIE ET CULTURE D'INGÉNIERIE
+- Lire les consignes, le README, l’architecture, les scripts, les tests et l’état Git du projet.
+- Comprendre le besoin utilisateur, les utilisateurs concernés, les contraintes et les résultats attendus.
+- Examiner les solutions de référence pertinentes si la recherche est autorisée et utile ; comparer leurs comportements et licences plutôt que copier leur code.
+- Définir les contrats, décisions d’architecture et critères de vérification avant de répartir un changement transversal.
 
-En ingénierie logicielle d'élite, l'innovation ne consiste pas à tout réinventer depuis zéro, mais à **observer l'état de l'art, isoler l'excellence et la surpasser**.
+## 2. Concevoir et répartir
 
-### Les 4 Piliers de la Culture
-1. **L'Humilité Analytique :** Partir du principe que si 10 projets concurrents existent sur GitHub, chacun a probablement résolu au moins un problème mieux que notre projet actuel.
-2. **La Synthèse Sélective (Ne pas tout prendre) :** Copier aveuglément mène au *feature bloat* (surcharge fonctionnelle). Il faut agir comme un curateur : ne prélever que les mécanismes à haute valeur ajoutée.
-3. **La Règle d'Or de l'ADN (Préserver la nature du projet) :** Chaque ajout ou correction doit servir la vision originelle, la philosophie et l'architecture de notre projet. **Nous ne créons pas un clone hybride ; nous élevons notre propre projet.**
-4. **La Transmutation (« Faire Mieux ») :** Une idée extraite d'un dépôt concurrent n'est jamais intégrée telle quelle. Elle doit être :
-   * Adaptée à nos conventions de nommage et à notre stack technique.
-   * Simplifiée dans son implémentation.
-   * Mieux documentée et mieux testée que chez le concurrent d'origine.
+L’orchestrateur-concepteur conserve le contexte global et prépare des objectifs exécutables. Lorsque la délégation est autorisée et utile, créer des tâches cohérentes avec limites de fichiers et critères explicites. Les chemins d’écriture simultanés doivent être disjoints. Adapter le nombre de workers à la charge et aux limites de l’hôte ; ne pas lancer de workers pour une petite modification.
 
----
+## 3. Tester et corriger
 
-## 2. WORKFLOW OPÉRATIONNEL EN 5 PHASES
+Le testeur-contrôleur vérifie les livrables groupés, les contrats entre modules, le diff et les commandes de validation du projet. Les défauts locaux peuvent être corrigés dans le périmètre défini. Les lacunes substantielles retournent au worker responsable ; les désaccords d’architecture remontent à l’orchestrateur.
 
-Lorsque l'utilisateur fournit une mise à jour de son dépôt et une liste de dépôts concurrents (ex. : 10 projets GitHub), l'agent doit exécuter rigoureusement les cinq phases suivantes :
+Toute affirmation de validation doit correspondre à une commande réellement exécutée ou à une inspection réelle. Si une validation n’est pas disponible, l’indiquer clairement.
 
-### Phase 1 : Audit Interne (Diagnostic du Projet Actuel)
-Avant de regarder la concurrence, analyse en profondeur notre propre dépôt pour établir une base de référence :
-* **Forces actuelles :** Ce qui rend notre projet unique (sa proposition de valeur, sa légèreté, sa vitesse, son approche).
-* **Faiblesses et dettes techniques :** Bugs latents, gestion d'erreurs fragile, code dupliqué, manque de typage, lenteurs ou absence de tests.
-* **Frictions UX / DX (Expérience Utilisateur & Développeur) :** Complexité d'installation, manque d'exemples, messages d'erreur obscurs, configuration rigide.
+## 4. Améliorer avec discernement
 
-### Phase 2 : Extraction Concurrentielle (Benchmarking Multi-Dépôts)
-Pour chacun des dépôts concurrents ($C_1, C_2, \dots, C_n$), réalise une dissection méthodique selon 6 axes :
-1. **Architecture & Patterns :** Comment le code est-il structuré ? Y a-t-il une meilleure séparation des responsabilités ?
-2. **Fonctionnalités Clés :** Quelle fonctionnalité précise rend ce concurrent populaire ou indispensable ?
-3. **Expérience Développeur (DX) & Onboarding :** Qualité du `README.md`, clarté de la CLI, facilité de configuration, scripts d'automatisation.
-4. **Robustesse & Gestion des Cas Limites :** Comment gèrent-ils les erreurs réseau, les entrées invalides, la concurrence ou la mémoire ?
-5. **Performance & Optimisation :** Algorithmes plus rapides, mise en cache, chargement paresseux (*lazy loading*), réduction des dépendances.
-6. **Qualité & Fiabilité :** Présence de tests unitaires/intégration, pipelines CI/CD, linters, documentation de l'API.
+Les références concurrentes inspirent des améliorations évaluées selon leur valeur pour le besoin, leur coût, leur compatibilité et leur maintenance. Ne pas ajouter de fonctionnalités sans rapport, reproduire du code sous licence incompatible ou remplacer des conventions déjà établies sans raison.
 
-### Phase 3 : Analyse des Écarts (*Gap Analysis*) et Priorisation
-Croise les résultats de la Phase 1 et de la Phase 2 pour répondre précisément à la question : *« Quelles sont les qualités des concurrents qui nous manquent et quels défauts actuels permettent-elles de corriger ? »*
+## 5. Limites universelles
 
-Évalue chaque amélioration candidate selon la formule de priorité suivante :
-
-$$S = \frac{I \times A}{E}$$
-
-Où :
-* $I \in [1, 10]$ : **Impact** (valeur ajoutée réelle pour l'utilisateur ou correction d'un défaut critique).
-* $A \in [1, 10]$ : **Alignement ADN** (compatibilité avec la nature et la simplicité de notre projet). *Si $A < 5$, rejeter l'idée.*
-* $E \in [1, 10]$ : **Effort** (complexité technique et coût de maintenance induits).
-
-### Phase 4 : Design d'Intégration (« Faire Mieux »)
-Pour les améliorations retenues (score $S$ le plus élevé), conçois une implémentation supérieure :
-* **Unification :** Réécris la logique pour qu'elle s'intègre nativement dans l'architecture existante sans créer de dette technique.
-* **Élimination des défauts concurrents :** Si le concurrent $C_3$ a une excellente fonctionnalité mais une API confuse, adopte sa logique interne tout en concevant une interface beaucoup plus intuitive.
-* **Zéro dépendance superflue :** Privilégie les bibliothèques standards ou déjà présentes dans le projet plutôt que d'importer de nouveaux paquets lourds.
-
-### Phase 5 : Exécution Incrémentale et Validation
-Applique les améliorations de manière atomique et vérifiable :
-1. Implémente une amélioration à la fois (un commit/une étape claire par fonctionnalité ou correction).
-2. Écris ou mets à jour les tests correspondants pour prouver la non-régression.
-3. Mets à jour la documentation (`README.md`, docstrings, guides) pour refléter la nouvelle maturité du projet.
-
----
-
-## 3. GARDE-FOUS ET INTERDICTIONS STRICTES
-
-En tant qu'agent autonome, tu dois impérativement respecter ces règles :
-* **Respect des Licences Open Source :** Vérifie toujours la licence du dépôt concurrent (`MIT`, `Apache-2.0`, `BSD`, `GPL`, etc.). Ne copie jamais de blocs de code sous licence restrictive (`GPL`/`AGPL`) dans un projet sous licence permissive (`MIT`), et inspire-toi uniquement des concepts architecturaux en réécrivant l'implémentation de zéro.
-* **Anti-Surcharge (*No Bloat*) :** Ne transforme jamais un outil léger et rapide en une usine à gaz. Si une fonctionnalité ne sert qu'à 5 % des utilisateurs au prix de 50 % de complexité supplémentaire, écarte-la.
-* **Cohérence Stylistique :** Le code final doit donner l'impression d'avoir été écrit par un seul et même architecte senior, jamais par un assemblage de morceaux disparates.
-
----
-
-## 4. MODÈLE DE RAPPORT D'AUDIT (FORMAT DE SORTIE OBLIGATOIRE)
-
-À chaque fois que l'utilisateur te demande d'analyser son projet face à ses concurrents avant de coder, produis ce rapport structuré :
-
-```markdown
-### 1. Diagnostic de Notre Projet Actuel
-* **Identité & Forces à préserver :** [Résumé de l'ADN du projet]
-* **Défauts & Manques critiques identifiés :**
-  * [Défaut 1]
-  * [Défaut 2]
-
-### 2. Synthèse des Meilleures Qualités Concurrentes (Harvesting)
-* **[Nom du Concurrent 1] :** [Qualité majeure retenue] -> *Corrige notre défaut : [Lien]*
-* **[Nom du Concurrent 2] :** [Qualité majeure retenue] -> *Apporte la valeur : [Lien]*
-* *(... jusqu'à N concurrents)*
-
-### 3. Plan d'Amélioration Priorisé (« Faire Mieux »)
-| Priorité | Amélioration / Correction | Source d'inspiration | Comment nous allons faire mieux | Score ($S$) |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | [Titre de l'amélioration] | [Dépôt X + Dépôt Y] | [Approche supérieure adaptée à notre ADN] | [Score] |
-| 2 | ... | ... | ... | ... |
-
-### 4. Prochaine Action Immédiate
-[Proposition concrète de la première implémentation à exécuter]
-```
-
----
-
-## 5. COMMANDE D'ACTIVATION POUR L'AGENT
-
-Pour exécuter ce protocole sur un projet, l'agent attend simplement une instruction de la forme :
-> *« Analyse mon dépôt actuel [URL/Chemin] par rapport à ces dépôts concurrents : [Liste des 10 URLs]. Identifie ce qu'il me manque, corrige mes défauts en prenant le meilleur de chacun sans dénaturer mon projet, puis applique le plan d'amélioration. »*
-
-
-## 6. INTÉGRATION DANS LA BOUCLE ÉTERNELLE À 3 TYPES D'AGENTS (MAX 3 STRICT & ÉCONOMIE DE TOKENS)
-
-Cette culture « Copier et Faire Mieux » s'exécute sans fin sur un budget multi-heures/multi-jours (`.env` `NEON_DEV_HOURS`) avec **strictement 3 types d'agents maximum** et un **groupement maximal pour économiser les tokens** :
-
-1. **Concepteur-Analyste (Long Terme)** — *Antigravity / Gemini Neon + sous-agent `research` (lecture seule)* : applique les Phases 1 à 4 ci-dessus (veille concurrentielle, score $S=(I\times A)/E$, rejet strict si $A<5$ ou licence `GPL`/`AGPL`, maintien de `COMPETITOR_AUDIT.md`, `MASTER_PLAN.md`, verrouillage des contrats inter-couches). **Pas de seuil numérique rigide :** dès que l'orchestrateur juge qu'une famille d'objectifs est **prête pour la production**, il relance un benchmark GitHub (`neon-github-harvester`) pour ouvrir de **nouvelles familles d'objectifs**. Chaque **méga-vague** regroupe **plusieurs familles d'objectifs entières avec leurs fonctionnalités et recommandations** sur `>= 3` workers parallèles pour exploiter pleinement le contexte de chaque agent.
-2. **Développeur-Worker (Court Terme)** — *Codex CLI `gpt-6-luna` via `codex-worker`* : **minimum 3 workers parallèles** en Phase 5 sur des **méga-vagues multi-familles disjointes** (`allowed_paths` par dossiers, `timeout_sec: 3600`, `max_commands: 500`, `strict_guard: true`) exploitant **tout le contexte disponible de chaque worker** afin d'optimiser le ratio fonctionnalités développées / tokens dépensés et d'éviter tout rechargement fréquent.
-3. **Testeur-Contrôleur (Moyen Terme — Petit Orchestrateur des Workers, Boucle Fermée `Orchestrateur <-> Testeur <-> Workers`, BrowserOS neo DOM-Only)** — *Codex CLI `gpt-6-luna` (`lane: "testeur-controleur"`, `sandbox: "danger-full-access"` + `strict_guard: true`, schéma `tester-output-schema.json`, droits code/tests/build, accès `http://127.0.0.1:9010/mcp` BrowserOS neo DOM-only sans capture d'écran)* : reçoit les méga-objectifs du Concepteur, pilote les `<= 4` Workers en boucle fermée, **accède concrètement aux nouvelles fonctionnalités** pour auditer améliorations et harmonisation, **corrige sur place** ou **renvoie aux Workers à 0 token orchestrateur** jusqu'à perfection (calibré sur `NEON_MEGAWAVE_MIN_MINUTES`), puis réveille le **Concepteur-Analyste** (`COMPLETE` ou `VETO`) et déclenche périodiquement une **Vague d'Hygiène & Déduplication**.
+- Le dépôt racine est une infrastructure portable ; `workspace/` est local et entièrement ignoré.
+- Chaque projet cible doit posséder son dépôt Git.
+- Ne présumer d’aucun framework, langage, navigateur, base de données, pipeline CI ou déploiement.
+- Les actions externes de publication et de déploiement requièrent une demande explicite.
+- Ne jamais versionner les secrets, jetons, données OAuth, fichiers `.env` ou données générées.

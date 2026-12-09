@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * neon-loop-checkpoint: Compact supervision brief for Gemini Neon.
+ * neon-loop-checkpoint: Compact project checkpoint for the ChatGPT Luna orchestrator.
  * Centralizes .env timing/cycle budget tracking alongside lanes, recent jobs, git state, and MASTER_PLAN.md.
  */
 import { execFileSync } from 'node:child_process';

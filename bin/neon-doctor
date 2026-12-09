@@ -59,7 +59,7 @@ command -v git >/dev/null 2>&1 && ok "$(git --version)" || fail "git manquant"
 command -v curl >/dev/null 2>&1 && ok "curl disponible" || warn "curl manquant"
 command -v jq >/dev/null 2>&1 && ok "jq $(jq --version)" || warn "jq manquant (optionnel)"
 command -v rg >/dev/null 2>&1 && ok "rg ($(command -v rg))" || warn "rg indisponible"
-command -v agy >/dev/null 2>&1 && ok "Antigravity CLI (agy)" || warn "agy CLI absent du PATH"
+ok "Aucun IDE hôte requis"
 
 echo ""
 echo "[2/5] Codex CLI, Configuration & Sandbox Linux"
@@ -102,41 +102,12 @@ else
 fi
 
 echo ""
-echo "[3/5] Plugins Antigravity, Liens & CLI globale"
-AGY_PLUGIN_LIST_JSON=""
-if command -v agy >/dev/null 2>&1; then
-  AGY_PLUGIN_LIST_JSON="$(agy plugin list --json 2>/dev/null || echo '[]')"
+echo "[3/5] Serveur MCP codex-worker & CLI globale"
+if [ -f "$PORTABLE_ROOT/plugins/codex-executor/server/index.mjs" ] && grep -q '^\[mcp_servers\.codex-worker\]' "$CODEX_HOME/config.toml" 2>/dev/null; then
+  ok "Serveur MCP codex-worker configuré dans $CODEX_HOME/config.toml"
+else
+  fail "Entrée MCP codex-worker absente — lancer $PORTABLE_ROOT/install.sh --sync-config"
 fi
-
-for p in codex-executor neon-supervisor; do
-  PLUGIN_DIR="$PORTABLE_ROOT/plugins/$p"
-  LINK_DIR="$HOME/.gemini/config/plugins/$p"
-  if [ -d "$PLUGIN_DIR" ]; then
-    if [ -L "$LINK_DIR" ] && [ "$(readlink -f "$LINK_DIR")" = "$(readlink -f "$PLUGIN_DIR")" ]; then
-      ok "Plugin lié globalement : $p -> $PLUGIN_DIR"
-    else
-      warn "Lien global absent ou différent pour $p ($LINK_DIR) -> lancer $PORTABLE_ROOT/install.sh"
-    fi
-    if command -v agy >/dev/null 2>&1 && command -v node >/dev/null 2>&1; then
-      FINDINGS="$(agy plugin validate "$PLUGIN_DIR" --strict --json 2>/dev/null | node -e "const fs=require('fs');try{const d=JSON.parse(fs.readFileSync(0,'utf8'));console.log((d.findings||[]).length)}catch{console.log(1)}")"
-      if [ "$FINDINGS" = "0" ]; then
-        ok "agy plugin validate --strict ($p): 0 findings"
-      else
-        fail "agy plugin validate --strict ($p) a détecté $FINDINGS anomalie(s)"
-      fi
-      ENABLED_STATE="$(printf '%s' "$AGY_PLUGIN_LIST_JSON" | node -e "const fs=require('fs');const name=process.argv[1];try{const arr=JSON.parse(fs.readFileSync(0,'utf8'));const p=arr.find(x=>x.name===name);console.log(p?(p.enabled===false?'disabled':'enabled'):'missing')}catch{console.log('unknown')}" "$p")"
-      if [ "$ENABLED_STATE" = "enabled" ]; then
-        ok "Plugin actif dans Antigravity : $p"
-      elif [ "$ENABLED_STATE" = "disabled" ]; then
-        warn "Plugin désactivé dans Antigravity ($p) -> agy plugin enable $p"
-      elif [ "$ENABLED_STATE" = "missing" ]; then
-        warn "Plugin non détecté par agy plugin list ($p)"
-      fi
-    fi
-  else
-    fail "Plugin introuvable : $PLUGIN_DIR"
-  fi
-done
 
 if [ -L "$HOME/.local/bin/neon-doctor" ] && [ "$(readlink -f "$HOME/.local/bin/neon-doctor")" = "$(readlink -f "$PORTABLE_ROOT/bin/neon-doctor")" ] && [ -x "$HOME/.local/bin/neon-wait-jobs" ] && [ -x "$HOME/.local/bin/neon-prod-verify" ] && [ -x "$HOME/.local/bin/neon-handoff" ]; then
   ok "CLI globale exposée dans $HOME/.local/bin/neon-* (dont neon-wait-jobs, neon-prod-verify & neon-handoff)"
@@ -145,7 +116,7 @@ else
 fi
 
 echo ""
-echo "[4/5] Serveur MCP codex-worker & Tests"
+echo "[4/5] Vérification du serveur MCP codex-worker"
 if [ "$QUICK" -eq 1 ]; then
   if node "$PORTABLE_ROOT/plugins/codex-executor/server/test-mcp.mjs" --unit >/dev/null 2>&1; then
     ok "Suite MCP offline + guardrails OK (--unit)"
@@ -175,7 +146,7 @@ if command -v curl >/dev/null 2>&1; then
   if curl -fsS --max-time 1 "$NEON_BROWSEROS_MCP_URL" >/dev/null 2>&1 || curl -s --max-time 1 -o /dev/null "$BROWSEROS_BASE" 2>/dev/null; then
     ok "BrowserOS neo joignable sur $NEON_BROWSEROS_MCP_URL"
   else
-    warn "BrowserOS neo hors ligne sur $NEON_BROWSEROS_MCP_URL (démarrer BrowserOS ou utiliser le navigateur Antigravity pour la QA visuelle)"
+    warn "BrowserOS neo hors ligne sur $NEON_BROWSEROS_MCP_URL (démarrer BrowserOS ou ignorer cette intégration facultative)"
   fi
   if curl -fsS --max-time 1 "${NEON_CDP_URL}/json/version" >/dev/null 2>&1; then
     ok "Chrome DevTools CDP (a2a-gateway) joignable sur $NEON_CDP_URL"

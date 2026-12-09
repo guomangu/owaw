@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# neon-project-init: Prepare any workspace project for Neon + Codex Luna supervision.
+# Prepare a project with a small, technology-neutral planning scaffold.
 _SELF="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")"
 _PORTABLE_ROOT="$(cd "$(dirname "$_SELF")/.." && pwd)"
 # shellcheck source=../env.sh
@@ -10,38 +10,18 @@ source "$_PORTABLE_ROOT/env.sh"
 TARGET_DIR=""
 INIT_GIT=1
 PROJECT_NAME=""
-
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --no-git) INIT_GIT=0 ;;
     --name)
-      if [ "$#" -lt 2 ]; then
-        echo "Erreur: --name requiert une valeur." >&2
-        exit 1
-      fi
-      PROJECT_NAME="$2"
-      shift
-      ;;
-    --name=*)
-      PROJECT_NAME="${1#--name=}"
-      ;;
+      [ "$#" -ge 2 ] || { echo "Erreur: --name requiert une valeur." >&2; exit 1; }
+      PROJECT_NAME="$2"; shift ;;
+    --name=*) PROJECT_NAME="${1#--name=}" ;;
     -h|--help)
-      echo "Usage: neon-project-init [project_dir] [--name NAME] [--no-git]"
-      exit 0
-      ;;
-    -*)
-      echo "Option inconnue: $1" >&2
-      echo "Usage: neon-project-init [project_dir] [--name NAME] [--no-git]" >&2
-      exit 1
-      ;;
+      echo "Usage: neon-project-init [project_dir] [--name NAME] [--no-git]"; exit 0 ;;
+    -*) echo "Option inconnue: $1" >&2; exit 1 ;;
     *)
-      if [ -z "$TARGET_DIR" ]; then
-        TARGET_DIR="$1"
-      else
-        echo "Argument inattendu: $1" >&2
-        exit 1
-      fi
-      ;;
+      if [ -z "$TARGET_DIR" ]; then TARGET_DIR="$1"; else echo "Argument inattendu: $1" >&2; exit 1; fi ;;
   esac
   shift
 done
@@ -53,72 +33,52 @@ PROJECT_NAME="${PROJECT_NAME:-$(basename "$TARGET_DIR")}"
 
 if [ "$INIT_GIT" -eq 1 ] && [ ! -d "$TARGET_DIR/.git" ]; then
   git -C "$TARGET_DIR" -c init.defaultBranch=main init -q
-  echo "[neon-project-init] Initialized git repository (branch: main) in $TARGET_DIR"
+  echo "[neon-project-init] Dépôt Git initialisé dans $TARGET_DIR"
 fi
 
 if [ ! -f "$TARGET_DIR/MASTER_PLAN.md" ]; then
-  cat << EOF > "$TARGET_DIR/MASTER_PLAN.md"
-# MASTER_PLAN — $PROJECT_NAME
+  cat << EOF_PLAN > "$TARGET_DIR/MASTER_PLAN.md"
+# Plan de travail — $PROJECT_NAME
 
-> **Objectif :** [Décrire la proposition de valeur & l'ADN du projet]
-> **Paradigme :** Boucle éternelle à **3 types d'agents maximum** économique en tokens (**Concepteur-Analyste** Long Terme · **>= 3 Développeurs-Workers** Court Terme sur gros objectifs · **Testeur-Contrôleur** Moyen Terme `gpt-6-luna` auto-correctif + QA DOM-only), pilotée par achèvement groupé (\`neon-wait-jobs\`, sans \`--any\`, zéro timer aveugle), bornée par \`.env\` (\`${NEON_DEV_HOURS}h\` = \`${NEON_DEV_MINUTES} min\`, worker timeout \`${NEON_WORKER_TIMEOUT_SEC}s\`, modèle \`${CODEX_DEFAULT_MODEL}\`)
+## Objectif
+Décrire le résultat attendu et les utilisateurs concernés.
 
-## Garde-Fous Structurels & Économie de Tokens
-- Aucun 4e type d'agent : toute sous-tâche appartient à Concepteur-Analyste, Développeur-Worker ou Testeur-Contrôleur.
-- Minimum **3 workers parallèles disjoints** à chaque ordre du Concepteur, avec **objectifs immenses** amortissant le chargement de contexte en cache chaud (\`codex_resume\` pour correctifs ciblés).
-- Ne jamais éditer \`MASTER_PLAN.md\` / \`COMPETITOR_AUDIT.md\` pendant qu'un worker actif tourne (collision Watchdog \`auto_revert_violations\`).
-- Chaque vague passe en **un seul lot groupé** un **Audit de Contrat Inter-Lanes** : défaut mineur $\rightarrow$ Workers (\`codex_resume\`), défaut majeur $\rightarrow$ Concepteur-Analyste ; **Vague Hygiène & Refactoring** tous les 2–3 jalons.
-> **Créé le :** $(date +%Y-%m-%d)
+## Contraintes et conventions du projet
+- Lire et compléter à partir des consignes et de l’architecture existantes.
 
-## Répartition des Lanes Parallèles (Disjointes)
-| Lane | \`allowed_paths\` | \`forbidden_paths\` | Rôle |
-| :--- | :--- | :--- | :--- |
-| \`core-engine\` | \`src/core/\` | \`.env\` | Logique métier & modèles |
-| \`api-backend\` | \`backend/\` | \`frontend/\`, \`.env\` | API, persistance, workers |
-| \`ui-frontend\` | \`frontend/\` | \`backend/\`, \`.env\` | Interface & UX |
-| \`tests-e2e\` | \`tests/\`, \`e2e/\` | \`src/\` | Tests unitaires, intégration, E2E |
+## Critères d’acceptation
+- [ ] Définir des résultats observables avec l’utilisateur.
 
-## Jalons & Tâches
-### Jalon 1 — Benchmarking & Architecture
-- [ ] Auditer les dépôts concurrents GitHub via \`neon-github-harvester\` et remplir \`COMPETITOR_AUDIT.md\`
-- [ ] Valider les specs et interfaces avant délégation Codex
+## État initial
+- Résumer l’architecture, l’état Git, les risques et les commandes de validation disponibles.
 
-### Jalon 2 — Implémentation Massive & Tests Continus
-- [ ] Déléguer des Work Orders complets aux `lane`s disjointes via \`codex-worker\` (\`gpt-6-luna\`)
-- [ ] Suivre l'achèvement précoce via \`neon-wait-jobs\` et vérifier tests unitaires + intégration à chaque cycle
+## Jalons
+- [ ] Analyse et conception
+- [ ] Réalisation
+- [ ] Vérification selon les commandes du projet
+- [ ] Documentation et livraison demandée
 
-### Jalon 3 — Zero-to-Production, E2E & Validation Finale
-- [ ] Valider les parcours réels dans le navigateur (BrowserOS neo / Antigravity, 0 erreur console/hydratation/réseau)
-- [ ] Valider le déploiement et les checks finaux avec \`neon-prod-verify .\` (\`ready_for_production: true\`)
-
-### Jalon 4 — Expansion Continue Organique Tri-Agent (Tant que \`remaining_hours > 0\`)
-- [ ] **Concepteur-Analyste (Long Terme)** : nouvel audit concurrentiel ciblé, priorisation \$S=(I\\times A)/E\$ (rejet \$A<5\$), verrouillage des contrats inter-couches
-- [ ] **Développeur-Worker (Court Terme)** : implémentation massive par lanes disjointes et tests locaux
-- [ ] **Testeur-Contrôleur (Moyen Terme — Véto)** : audit de cohérence Backend ↔ Frontend ↔ DB ↔ Docs, QA navigateur live et validation production
-- [ ] **Vague Hygiène Périodique (Anti-Entropie)** : factorisation, limites de taille fichiers, purge code mort, synchro docs & commit atomique
-- [ ] Enchaîner de nouvelles vagues d'approfondissement (nouveaux benchmarks concurrents, couverture E2E/sécurité/perfs, finition UX/DX, documentation) jusqu'à épuisement du budget temps \`NEON_DEV_HOURS\`
-EOF
-  echo "[neon-project-init] Created $TARGET_DIR/MASTER_PLAN.md"
+## Décisions d’architecture
+- À compléter si le projet en a besoin.
+EOF_PLAN
+  echo "[neon-project-init] Plan de travail créé"
 fi
 
 if [ ! -f "$TARGET_DIR/COMPETITOR_AUDIT.md" ]; then
-  cat << EOF > "$TARGET_DIR/COMPETITOR_AUDIT.md"
-# Audit Concurrentiel — $PROJECT_NAME (« Copier et Faire Mieux »)
+  cat << EOF_AUDIT > "$TARGET_DIR/COMPETITOR_AUDIT.md"
+# Références et solutions comparables — $PROJECT_NAME
 
-### 1. Diagnostic de Notre Projet Actuel
-* **Identité & Forces à préserver :**
-* **Défauts & Manques critiques identifiés :**
+La recherche comparative est facultative. Ne l’utiliser que si elle aide à répondre au besoin.
 
-### 2. Synthèse des Meilleures Qualités Concurrentes (Harvesting)
-* **[Concurrent 1] (\`licence\`) :**
+## Références examinées
+| Projet ou source | Licence | Points utiles | Limites |
+| --- | --- | --- | --- |
 
-### 3. Plan d'Amélioration Priorisé (« Faire Mieux »)
-| Priorité | Amélioration / Correction | Source | Comment faire mieux | \$I\$ | \$A\$ | \$E\$ | Score (\$S\$) |
-| :--- | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-
-### 4. Prochaine Action Immédiate
-EOF
-  echo "[neon-project-init] Created $TARGET_DIR/COMPETITOR_AUDIT.md"
+## Améliorations retenues
+| Besoin | Idée | Adaptation au projet | Coût et risques |
+| --- | --- | --- | --- |
+EOF_AUDIT
+  echo "[neon-project-init] Fichier de références créé"
 fi
 
-echo "[neon-project-init] Project ready at $TARGET_DIR"
+echo "[neon-project-init] Projet prêt : $TARGET_DIR"
