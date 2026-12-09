@@ -9,12 +9,19 @@ import { confirmAction } from '@/cms/studio/confirm-action';
 import { EntityCardEditor } from '@/cms/studio/entity-card-editor';
 import { EntityCreateBubble } from '@/cms/studio/entity-create-bubble';
 import { FieldLayoutTab } from '@/cms/studio/field-layout-tab';import { cmsCraft } from '@/cms/api/cms-craft-client';
+import type { LayoutField } from '@/cms/studio/field-layout-designer';
 import { FieldAddBubble } from '@/cms/studio/field-add-bubble';
 import { FieldLayoutUiElements } from '@/cms/studio/field-layout-ui-elements';
 import { FieldConfigPanel } from '@/cms/studio/field-config-panel';
 import { EntitySettingsBubble } from '@/cms/studio/entity-settings-bubble';
 import { EntityFoldersPanel } from '@/cms/studio/entity-folders-panel';
 import type { CmsEntityType, CmsField } from '@/cms/types';
+
+const layoutOf = (field: CmsField): LayoutField => {
+  const config = field.uiHints?.__craft as { tabName?: string | null; widthPct?: number } | undefined;
+  const width = config?.widthPct;
+  return { name: field.name, tabName: config?.tabName ?? 'Contenu', widthPct: width === 25 || width === 50 || width === 75 || width === 100 ? width : 100 };
+};
 
 /** Atelier 1 — Entités, champs & liens (cartes L2 + bulles progressives, <= 95 lignes). */
 export default function EntitiesScreen() {
@@ -59,7 +66,7 @@ export default function EntitiesScreen() {
       </View>)}
     </AsyncSection>
     <EntityCreateBubble siteSlug={slug} onCreated={reload} />
-    {data?.items[0] ? <><FieldLayoutTab fields={data.items[0].fields.map(field=>({name:field.name,tabName:'Contenu',widthPct:100 as const}))} onChange={fields=>void cmsCraft.layout(slug,data.items[0].uid,{fields}).catch(()=>undefined)}/><FieldLayoutUiElements onAdd={(element,text)=>void cmsCraft.layout(slug,data.items[0].uid,{fields:data.items[0].fields.map(field=>({name:field.name,tabName:'Contenu',widthPct:100})),uiElements:[{element,text}]}).catch(()=>undefined)}/></> : null}
+    {data?.items[0] ? <><FieldLayoutTab key={data.items[0].uid} fields={data.items[0].fields.map(layoutOf)} onChange={fields=>void cmsCraft.layout(slug,data.items[0].uid,{fields}).catch(()=>undefined)}/><FieldLayoutUiElements onAdd={(element,text)=>void cmsCraft.layout(slug,data.items[0].uid,{fields:data.items[0].fields.map(layoutOf),uiElements:[{element,text}]}).catch(()=>undefined)}/></> : null}
   </ScreenShell>;
 }
 

@@ -7,6 +7,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { cmsMedia, type CmsMediaItem } from '@/cms/api/cms-media-client';
 import { focalFromTap } from './focal-math';
+import { StudioBtn } from './studio-btn';
 
 /** Carte média DAM : miniature (preset thumb), tap pour poser le point focal, suppression. */
 export function MediaCard({
@@ -63,7 +64,7 @@ export function MediaCard({
         {focalMode ? <ThemedText style={styles.focalHint}>tap = point focal ({item.focalX}, {item.focalY})</ThemedText> : null}
       </Pressable>
       <ThemedText style={styles.name} numberOfLines={1}>{item.filename}</ThemedText>
-      {onToggle ? <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: selected }} onPress={onToggle}><ThemedText>{selected ? '☑ Sélectionné' : '□ Sélectionner'}</ThemedText></Pressable> : null}
+      {onToggle ? <StudioBtn accessibilityRole="checkbox" accessibilityState={{ checked: selected }} variant={selected ? 'primary' : 'secondary'} onPress={onToggle}><ThemedText style={{ color: selected ? '#fff' : theme.text }}>{selected ? '✓ Sélectionné' : 'Sélectionner'}</ThemedText></StudioBtn> : null}
       {onDetails ? <Pressable accessibilityRole="button" onPress={onDetails}><ThemedText>Détails</ThemedText></Pressable> : null}
       <Pressable accessibilityRole="button" disabled={busy} onPress={() => void remove()} style={styles.del}>
         <ThemedText style={styles.delText}>Supprimer</ThemedText>

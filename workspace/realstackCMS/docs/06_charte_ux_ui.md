@@ -86,6 +86,7 @@ Une **unique couche de verre dépoli translucide** (faible opacité teintée + l
 - **Smart Tables & palette :** les tables exposent tri/requête et export CSV lisible ; le lanceur `Cmd/Ctrl+K` s’ouvre au clavier, filtre les destinations et conserve le focus dans une boîte de dialogue accessible.
 - **Qualité des écrans Studio :** boutons contrastés AA et visibles, termes/breadcrumbs réellement cliquables, cartes imbriquées bornées, formulaires utilisables au clavier ; la recherche `⌘K` et l’Inbox Notifications doivent s’ouvrir sans erreur réseau ou runtime.
 - **Audit Web V2 :** pages publiques conservent leurs métadonnées SEO ; routes Studio restent `noindex` ; absences retournent 404 ; vérifier le reflow à 375/768/1280 px et les quatre états chargement/succès/vide/erreur, sans erreur console/API.
+- **Layout de champs & entités :** conserver des tests ciblés sur FieldLayoutDesigner (onglets/largeurs) et EntityCreateBubble (UID normalisé, champs initiaux, rappel de liste) ; corriger le composant source avant de réactiver une spec dont le module manque.
 
 ## 7. Checklist UI avant Mise en Production
 
